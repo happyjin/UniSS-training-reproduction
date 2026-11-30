@@ -3,6 +3,7 @@ hsmm_anchor.walk), freeze the prefix committed AFTER read t's decision (L = n + 
 committing, and let the drafter translate the WHOLE audio greedily from it: prompt = drafter head + d0[:k0], k0 = the last
 token boundary of d0's text at or before L (zh; en: k0 = L), the rolled-back span d0[k0:L] enforced by structured decoding and
 stripped (= hsc boundary healing). cf = join(d0[:L]) + continuation. Rows {"id", "t", "L", "k0", "cf", "ok"}.
+--before (P1 on-policy calibration): L = n, the prefix committed before read t's decision.
     <vllm python> -m experiments.sst_hsmm_v1.cf_decode --blocks <blocks.jsonl> --items <items.jsonl> --direction d --out <jsonl>
 Refuses to overwrite."""
 from __future__ import annotations
@@ -25,6 +26,7 @@ def main():
     ap.add_argument("--blocks", required=True); ap.add_argument("--items", required=True)
     ap.add_argument("--direction", required=True, choices=("en2zh", "zh2en")); ap.add_argument("--out", required=True)
     ap.add_argument("--thinker", default=WAVE17); ap.add_argument("--gpu-mem", type=float, default=0.6)
+    ap.add_argument("--before", action="store_true", help="P1 on-policy: freeze the prefix committed BEFORE read t (L = n)")
     a = ap.parse_args()
     if Path(a.out).exists():
         raise SystemExit(f"refuse to overwrite {a.out}")
@@ -58,7 +60,7 @@ def main():
             if "lp0" not in x:
                 continue
             d0 = units(x["draft"], zh)
-            L = n + x["cv_new"]
+            L = n if a.before else n + x["cv_new"]
             k0 = L
             if zh and L > 0:
                 te = tends(join(d0, zh))
@@ -70,7 +72,7 @@ def main():
                 kw["structured_outputs"] = StructuredOutputsParams(regex=re.escape(suf) + r"[\s\S]*")
             reqs.append(({"prompt": head + join(d0[:k0], zh), "multi_modal_data": {"audio": au}}, SamplingParams(**kw)))
             meta.append((r["id"], x["t"], L, k0, join(d0[:L], zh), suf))
-            n = L
+            n = n + x["cv_new"]
     print("requests", len(reqs), flush=True)
     llm = LLM(model=a.thinker, gpu_memory_utilization=a.gpu_mem, max_model_len=8192, limit_mm_per_prompt={"audio": 1},
               seed=20261130, tensor_parallel_size=1)
