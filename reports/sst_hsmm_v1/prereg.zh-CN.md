@@ -1495,3 +1495,7 @@ L = −(1/n) · log Σ_z exp( Σ log w/(1−w) 转移 + Σ 发射 − λ_L Σ mi
   - Hy-SimulMT 本身只输出文本。它的官方推理代码 SimulInfer 的语音后端是 Qwen3-TTS-12Hz-0.6B-Base（vLLM-Omni，用源说话人的 x-vector 克隆）。因此 Hy-SimulMT 改为"提交块 → Qwen3-TTS-0.6B-Base"：沿用 `experiments/baselines_hysimulmt_qwen3tts_v1` 的设置，每块一次请求，参考音频为源音频从句首到首次提交（≥1 s），x-vector-only，checkpoint 自带的采样设置，一个种子 20261112，不计合成耗时。之后做 speech-only ASR，用 ext_score（同一 dip 播放器）打分。新标签 ext_hystd / ext_hysc。
   - 已跑完的 p3v2hystd（以及中途停掉的 p3v2hysc），即"Hy 文本 + 我们的 talker"，不进论文的 Hy-SimulMT 行。至多作为附录诊断，单独标注"文本来自 Hy-SimulMT，语音来自我们的 talker"。
   - 同一 drafter 上的策略对照（LA-2、TAF、离线等）仍用我们的 talker：它们比较的是我们系统里的提交规则，不属于外部系统。
+- **69-A 判定（19:22 CET，按登记规则）：** v2cf 对 p3hk 的结果（按簇 bootstrap）：
+  - en2zh：ASR-BLEU −0.00 [−0.23, +0.22]，speech LAAL −0.041 s [−0.06, −0.03]；
+  - zh2en：ASR-BLEU +0.01 [−0.29, +0.43]，speech LAAL −0.032 s [−0.05, −0.02]。
+  两个方向都满足"ASR-BLEU ≥ p3hk − 0.2 且 LAAL ≤ p3hk + 0.05 s"，所以**论文主系统改为 v2cf**：用反事实存活标签锚定，dev 选出的 θ 为 en2zh 0.70、zh2en 0.65。p3hk（记录策略标签）作为对照行。消融（69-F）和监督基线（69-B）都用记录策略标签，与 h14 同族比较，文中写明。
