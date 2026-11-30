@@ -1491,3 +1491,7 @@ L = −(1/n) · log Σ_z exp( Σ log w/(1−w) 转移 + Σ 发射 − λ_L Σ mi
 **排除并在论文中说明：** StreamSpeech（只支持 CVSS Fr/Es/De→En）、Hibiki（只支持 Fr→En），以及 LiveInterpret 2.0 / SimulS2ST-Omni（权重未公开）。
 
 **预测：** Seamless 与 X-Translator 的 ASR-BLEU 明显低于所有 Qwen3-Omni 系统（RealSI 句级已有结果：Seamless 约 15 / 14，X-Translator 约 25 / 16）；Hy-SimulMT 的时延更低、质量更低；TAF 每读计算量最大；v2off 比 ASC 高约 2–4 ASR-BLEU，时延高约 2–3 s。
+- **70 修订（18:12 CET，用户 18:0x 指示"外部基线没有 talker 时用原版的，不要用我的 talker，否则会混淆方法"）：** 外部系统一律用它们自己的语音生成。
+  - Hy-SimulMT 本身只输出文本。它的官方推理代码 SimulInfer 的语音后端是 Qwen3-TTS-12Hz-0.6B-Base（vLLM-Omni，用源说话人的 x-vector 克隆）。因此 Hy-SimulMT 改为"提交块 → Qwen3-TTS-0.6B-Base"：沿用 `experiments/baselines_hysimulmt_qwen3tts_v1` 的设置，每块一次请求，参考音频为源音频从句首到首次提交（≥1 s），x-vector-only，checkpoint 自带的采样设置，一个种子 20261112，不计合成耗时。之后做 speech-only ASR，用 ext_score（同一 dip 播放器）打分。新标签 ext_hystd / ext_hysc。
+  - 已跑完的 p3v2hystd（以及中途停掉的 p3v2hysc），即"Hy 文本 + 我们的 talker"，不进论文的 Hy-SimulMT 行。至多作为附录诊断，单独标注"文本来自 Hy-SimulMT，语音来自我们的 talker"。
+  - 同一 drafter 上的策略对照（LA-2、TAF、离线等）仍用我们的 talker：它们比较的是我们系统里的提交规则，不属于外部系统。
