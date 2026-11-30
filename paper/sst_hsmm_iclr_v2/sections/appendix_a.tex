@@ -1,0 +1,111 @@
+\section{Implementation Details and Hyperparameters}
+\label{app:hparams}
+
+\paragraph{Drafter and decoding.}
+The drafter is the thinker of Qwen3-Omni-30B-A3B-Instruct~\citep{xu2025qwen3omni}.
+A noise-robust low-rank adapter on its audio encoder, trained on noisy UniST audio, is merged with interpolation weight 0.5~\citep{wortsman2022robust}; the language model itself is not fine-tuned.
+System B uses the same thinker without the adapter.
+The drafter is frozen in all experiments of this paper.
+Drafts are decoded greedily with vLLM (at most 160 new tokens); the raw-view prompt, the enhanced-view prompt and the verifier prompt of a read are batched.
+Units are Chinese characters for Chinese output and whitespace-delimited words for English output.
+Reads are $\Delta = 1$\,s apart; the last read covers the remainder of the utterance.
+
+\paragraph{Enhanced view.}
+DeepFilterNet3~\citep{schroeter2023deepfilternet} is run at every read on the audio heard so far, with its state reset, so the view is strictly causal.
+Re-enhancing the whole prefix costs time that grows with the utterance; its measured CPU time is included in the compute analysis (\cref{sec:compute}).
+
+\paragraph{Support verifier.}
+Low-rank adapter with rank 16 and scaling 32 on the query, key, value and output projections of all 48 text layers; audio encoder frozen.
+AdamW, learning rate $10^{-4}$, 50 warm-up steps, cosine decay, 1{,}000 steps of 16 sentences on 8 GPUs (about 56 minutes on H200), seed 20261125.
+All reads of a sentence are teacher-forced in one batch.
+At inference, the adapter is served as a LoRA request on the same engine as the drafter.
+Confidence bins for $s_{i,t}$ and $c_{i,t}$ use the smallest token probability $p$ in the unit: $p \ge 0.9$, $0.5 \le p < 0.9$, $p < 0.5$.
+
+\paragraph{Latent-state model.}
+$\phi_0$ and $\phi$ are multilayer perceptrons $5 \rightarrow 16 \rightarrow 1$ with $\tanh$ activations.
+Inputs are $[r_t, e_t, \min(k,15)/10, \min(t\Delta, 30\,\text{s})/10, \ell]$ with $k$ the age.
+$r_t$ is the mean over 20\,ms frames of the new second of the energy ratio between enhanced and raw audio, clipped to $[0,1]$; near-silent frames count as 1, so $r_t$ is low when the enhancer removes much energy.
+$e_t$ is the share of raw frames above $-40$\,dBFS.
+Emission features are $[1, r_t, r_t^2, \ell]$, and $[1, \ell]$ for drafter confidence; $\epsilon = 10^{-3}$, $\beta = 1$; emissions are initialised uniformly.
+Training uses Adam with learning rate $10^{-2}$, mini-batches of 4{,}096 position sequences, 60 epochs and seed 20261125, on CPU in minutes.
+Rollouts come from LA-2+CV on 3{,}000 noisy UniST sentences per direction, merged across directions into one training set.
+The training-time filtering posterior agrees with the online filter to $4 \times 10^{-7}$.
+
+\paragraph{Discriminative baselines.}
+All use the same certificates, inputs, rollouts, labels and 80/20 split by utterance as the latent-state model, one setting each, seed 20261125.
+Logistic regression and the MLP (one $\tanh$ layer of 32 units) see the one-hot certificates of the current read, the inputs $\bm{u}_t$, and for the MLP six summary features of the position's history (shares of agreement, cross-view agreement, support and high confidence; trailing agreement run; length); 30 epochs, Adam $10^{-2}$, batch 4{,}096.
+The GRU (32 units) reads the position's sequence of certificates and inputs and predicts survival at every read; 30 epochs, Adam $3 \cdot 10^{-3}$, batch 512 sequences.
+The discriminative latent-state model keeps the architecture of \cref{sec:hsmm} and drops the likelihood term of~\eqref{eq:anchor}.
+The constant-hazard variant feeds zero inputs to $\phi_0, \phi$.
+
+\paragraph{Operating points.}
+Every learned posterior is run on the development set for $\theta \in \{0.60, 0.65, 0.70, 0.75, 0.80, 0.85\}$.
+Among the values whose BLEU on both development sets is within 0.30 of \ours{} at $\theta = 0.75$, the one with the lowest mean proxy speech delay is selected; if none qualifies, the value with the highest BLEU.
+\ours{} itself is reported at $\theta = 0.75$ (quality point) and at the latency point $\theta = 0.60$ for \enzh{}; for \zhen{} the same rule selects $\theta = 0.75$, so there is no separate latency point.
+Rule-based policies have no parameter except hold-$k$, which is reported at three values per direction ($k \in \{3, 6, 9\}$ characters, $\{2, 4, 6\}$ words).
+All values were fixed before any test run.
+
+\paragraph{Boundary healing.}
+Token boundaries are the character offsets at which the drafter's tokenizer splits the commit read's draft.
+The rolled-back span is enforced through vLLM structured decoding (a regular expression that must start with the span) and removed from the output.
+
+\paragraph{Talker rate.}
+The talker accepts a discrete speaking-rate token.
+All systems except B raise it by one step globally and by three steps for the block written after the source has ended.
+
+\section{Position Bookkeeping}
+\label{app:bookkeeping}
+
+Positions are indexed by their offset in the draft.
+A position first appears at the first read whose draft is longer than its index while it is uncommitted.
+If a later draft is shorter, the position receives no observation at that read and its age does not advance; this happens in 1--2\% of training sequences.
+Temporal agreement is missing at first appearance.
+A revision of a position's content is observed as disagreement and does not reset its state.
+A sequence ends at the read at which the position is committed; positions never committed before the final read receive one more observation, their agreement with the final draft.
+59\% of the training positions are committed at a non-final read, and no sequence has more than 16 observations.
+Because the model filters each position separately, its posteriors are not monotone along the prefix: 80--84\% of development reads contain some $\pi_{i+1,t} > \pi_{i,t}$ (19--30\% of adjacent pairs, mean excess 0.07--0.10).
+The commit rule~\eqref{eq:rule} only commits runs in which every position passes, so decisions always respect the nesting of survival.
+
+\section{Data and Benchmarks}
+\label{app:data}
+
+\paragraph{Training data.}
+UniST zh$\leftrightarrow$en rows~\citep{uniss2025} whose source and target speech pass automatic transcription checks (Qwen3-ASR-1.7B, error $\le 5\%$), with source durations of 3--15\,s.
+Rows whose source or target text overlaps any evaluation or test source are removed.
+We take 20{,}000 rows per direction for the verifier and a disjoint held-out pool for development.
+Each training sample stays clean with probability 0.5; otherwise one background type (music, crowd or sound effects) is mixed in.
+The background-to-voice ratio is sampled from quantiles of an open development benchmark, never from test data.
+
+\paragraph{Support times.}
+Source and target words are time-aligned with Qwen3-ForcedAligner, and target words are linked to source words by OmniAlign.
+The support time of a target word is the earliest prefix after which the backbone's log-probability of the word stays within $\log 2$ of its final value, and never earlier than the moment its links with confidence $\ge 0.9$ have been heard.
+A reference token is supported at read $\rho_j = \lceil \text{support time} / \Delta \rceil$, made monotone by a running maximum.
+The targets therefore inherit the backbone's sense of when a word is predictable, not only when it has been said.
+
+\paragraph{Development set.}
+646 \enzh{} and 1{,}000 \zhen{} held-out spontaneous UniST sentences, each in a clean and a noisy version (edev), and 300 CoVoST~2 development sentences per direction, each clean and noisy (cvdev, 600 items).
+
+\paragraph{Test sets.}
+RealSI~\citep{cheng2024realsi}: 346 \enzh{} and 431 \zhen{} sentences, clean and mixed with held-out backgrounds.
+One \enzh{} clean sentence on which the drafter degenerates into repetition is removed for all systems; keeping it changes the five-condition mean ASR-BLEU of any system by at most 0.13, in favour of \ours{}.
+OpenBroadcast-SI (OBSI): CoVoST~2 test speech~\citep{wang2020covost2}, concatenated into streams of 2--4 speakers and scored on 585 (\enzh{}) and 678 (\zhen{}) windows per condition.
+The \emph{id-noise} condition mixes held-out clips of MUSAN-style music and noise and FSD50K events, background types seen in training.
+The \emph{ood-noise} condition uses instrumental FMA-small music, DEMAND crowded environments and ESC-50 sound effects, corpora never used in training.
+All three OBSI conditions share the same speech.
+All corpora are used under their research licences; ESC-50 is licensed for non-commercial use only.
+
+\section{Statistics and Evaluation Details}
+\label{app:stats}
+
+\paragraph{Metrics.}
+Text is normalised before BLEU: English is NFKC-normalised, lower-cased and stripped of punctuation except apostrophes; Chinese is converted to simplified characters with OpenCC, NFKC-normalised, stripped of punctuation and split into characters (so Latin words in Chinese output are scored letter by letter).
+BLEU is sacreBLEU 2.5.1~\citep{post2018call} with the \texttt{zh} tokenizer for Chinese and \texttt{13a} for English, computed per condition and averaged over the five conditions.
+ASR uses Whisper-large-v3 for English and Paraformer-zh for Chinese on the speech-only output.
+COMET is wmt22-comet-da~\citep{rei2022comet} on the ASR transcript (ASR-COMET) and on the text.
+Speech LAAL takes each unit's playback start on the simulated playback timeline: blocks are synthesised in write order and played as soon as the previous audio has finished.
+
+\paragraph{Uncertainty.}
+Differences between systems are paired.
+Bootstrap resampling draws clusters of source speech with replacement: a RealSI sentence together with its noisy copy, and an OBSI window together with its two noisy copies.
+On every resample the per-condition metrics (corpus BLEU from per-item statistics; item means for latency and pauses) and their five-condition mean are recomputed; we report 2.5 and 97.5 percentiles of 1{,}000 resamples.
+Held-out calibration metrics resample utterances (all positions and reads of an utterance together).
