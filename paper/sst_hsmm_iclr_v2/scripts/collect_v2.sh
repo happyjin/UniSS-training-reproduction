@@ -7,7 +7,7 @@ PYQ=/opt/dlami/nvme/jasonleeeli/conda_envs/qwen3omni/bin/python
 mkdir -p $P $L
 for f in boot_main boot_abl boot_base heldout comet; do [ -e $P/$f.json ] && { echo "exists $P/$f.json"; exit 1; }; done
 EXT=("ext:ext/seam/run_{d}" "ext:ext/xt" "ext:ext/hytts/hy-std-w4" "ext:ext/hytts/hy-sc-w4" "ext:ext/omni/run_{d}")
-SYS=(B_b p3v2la2 p3v2la3 p3v2hk1 p3v2hk2 p3v2hk3 p3v2lacv p3v2gs p3v2gj p3v2taf p3v2una p3v2lr p3v2mlp p3v2gru p3v2disc p3hk p3v2t85 p3hk2 p3v2lat p3v2orc p3v2off "${EXT[@]}")
+SYS=(B_b p3v2la2 p3v2la3 p3v2hk1 p3v2hk2 p3v2hk3 p3v2lacv p3v2gs p3v2gj p3v2taf p3v2una p3v2lr p3v2mlp p3v2gru p3v2disc p3hk p3v2t85 p3hk2 p3v2lat p3v2orc p3v2off p3v2cf85 p3v2cf95 "${EXT[@]}")
 PYTHONPATH=. OMP_NUM_THREADS=8 $PYQ -m experiments.sst_hsmm_v1.v2_boot --ref p3v2cf --sys "${SYS[@]}" --unit pair --n 1000 --out $P/boot_main.json > $L/boot_main.log 2>&1 &
 PYTHONPATH=. OMP_NUM_THREADS=8 $PYQ -m experiments.sst_hsmm_v1.v2_boot --ref p3hk --sys p3v2nv p3v2ncv p3v2nt p3v2nc p3v2nr --unit pair --n 1000 --out $P/boot_abl.json > $L/boot_abl.log 2>&1 &
 PYTHONPATH=. OMP_NUM_THREADS=8 $PYQ -m experiments.sst_hsmm_v1.v2_boot --ref p3v2bla2 --sys p3v2base B_b --unit pair --n 1000 --out $P/boot_base.json > $L/boot_base.log 2>&1 &

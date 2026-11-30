@@ -44,7 +44,7 @@ POL = [("LA-2~\\citep{liu2020low,polak2022cuni}", "p3v2la2"), ("LA-3", "p3v2la3"
        ("TAF, speech adaptation~\\citep{ouyang2025taf}", "p3v2taf"), ("Latent-state model, max.\\ likelihood", "p3v2una")]
 EST = [("Logistic regression", "p3v2lr"), ("MLP", "p3v2mlp"), ("GRU", "p3v2gru"), ("Latent-state model, discriminative only", "p3v2disc"),
        ("\\ours{}, logged labels", "p3hk"), ("\\ours{}, logged labels, $\\theta{=}0.85$", "p3v2t85")]
-MAIN = [("\\ours{} (counterfactual labels)", REF)]
+MAIN = [("\\ours{} (counterfactual labels, dev-selected $\\theta$)", REF), ("\\ours{}, $\\theta{=}0.85$", "p3v2cf85"), ("\\ours{}, $\\theta{=}0.95$", "p3v2cf95")]
 OFF = [("Same drafter, full utterance", "p3v2off"), ("Qwen3-Omni native~\\citep{xu2025qwen3omni}", "ext:ext/omni/run_{d}")]
 
 
@@ -175,10 +175,14 @@ for ax, d in zip(axs, DIRS):
         ax.plot(*zip(*sorted(hk)), color=grey, lw=0.8, ls=":")
     for s in ("p3v2lr", "p3v2mlp", "p3v2gru", "p3v2disc"):
         pt(s, marker="D", color=green, ms=4)
-    asc = [p for p in (pt(s, marker="o", color=blue, ms=5) for s in (["p3hk2"] if d == "en2zh" else []) + ["p3hk", "p3v2t85"]) if p[1] is not None]
+    lg = [p for p in (pt(s, marker="o", color=blue, ms=4, mfc="none") for s in (["p3hk2"] if d == "en2zh" else []) + ["p3hk", "p3v2t85"]) if p[1] is not None]
+    if lg:
+        ax.plot(*zip(*sorted(lg)), color=blue, lw=0.7, ls=":")
+    asc = [p for p in (pt(s, marker="o", color=blue, ms=5) for s in (REF, "p3v2cf85", "p3v2cf95")) if p[1] is not None]
     if asc:
-        ax.plot(*zip(*sorted(asc)), color=blue, lw=1)
+        ax.plot(*zip(*sorted(asc)), color=blue, lw=1.2)
     pt(REF, marker="*", color=blue, ms=12)
+    pt("p3v2la3", marker="s", color=grey, ms=5)
     for s in [e[1] for e in EXT]:
         pt(s, marker="^", color=orange, ms=6)
     for s in ("p3v2off",):
