@@ -26,6 +26,8 @@ QM = ("d2", "EndOffset", "NP_in", "PT_in")
 
 
 def load(name, d, first):
+    if name.startswith("ext:"):              # change 70: external systems scored by ext_score.py (<run>/<d>/per_item.jsonl)
+        return {r["id"]: r for r in map(json.loads, open(D0 / name[4:] / d / "per_item.jsonl", encoding="utf-8"))}
     if name in ("B_b", "N"):
         PS.R = D0 / first
         return PS.load(name, d)
@@ -41,7 +43,7 @@ def main():
     a = ap.parse_args()
     if Path(a.out).exists():
         raise SystemExit(f"refuse to overwrite {a.out}")
-    first = next(s for s in [a.ref] + a.sys if s not in ("B_b", "N"))
+    first = next(s for s in [a.ref] + a.sys if s not in ("B_b", "N") and not s.startswith("ext:"))
     names = list(dict.fromkeys([a.ref] + a.sys))
     out = {"unit": a.unit, "ref": a.ref, "n_boot": a.n, "dirs": {}}
     for d in PS.DIRS:
