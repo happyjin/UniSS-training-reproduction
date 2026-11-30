@@ -1451,3 +1451,17 @@ L = −(1/n) · log Σ_z exp( Σ log w/(1−w) 转移 + Σ 发射 − λ_L Σ mi
   - 收益只出现在 RealSI 两格，OBSI 三格约为 0；
   - 5 格平均能否过线，取决于 RealSI 上的幅度。
 - **消融：** pfx1 有效时，再补"B_b + 上下文"（只报告）。
+
+## change 69（ICLR v2 补充实验，2026-11-30 15:55 CET，用户 15:4x 批准"开始执行下一版 LaTeX 和实验补充方案，8 卡尽量并行"；任何下列数字之前登记）
+计划见 `iclr_v2_revision_plan_20261130.zh-CN.md`。所有项目都是**报告**，不再按 change 55 的判定改主系统；唯一例外是 69-A（见下）。
+- **统一流水线（P0-C）：** 新 Thinker `hsc31_si_thinker`（由 `make_hsc31.py` 从 hsc30 生成，不改 hsc30），`--policy` 只替换提交切点，草稿、两个视角、verifier、healing 的计算都与 ASC 相同。所有新测试都用 healing（`heal@x`，两个方向都用；zh2en 上不会触发）和 U1T3 语速（p3d3_report 模板），drafter = wave17，测试流程 = p3hk。
+  - 规则：la2 = max(n, agreed)；la3 = max(n, min(agreed, LCP(d, d_{t-2})))；la2cv = max(n, min(agreed, cv))；holdk = max(n, len(d) − k)；gate_sup = max(n, min(max(agreed, sv0), cv))；gate_joint = 同上，sv = min(sv0, n + d0 中 lp > log 0.5 的前导单位数, n + d_sap 中 lp > log 0.5 的前导单位数)；oracle = max(n, LCP(d, 同一愈合前缀下整句音频的贪心续写))（只作分析上界）。
+  - 测试（固定设定，不选点）：v2la2、v2la3、v2lacv、v2gs、v2gj；v2una（h9 参数，variant n1，θ 0.80，= p3n1 的 dev 规则）；hold-k 三点 v2hk1/v2hk2/v2hk3：en2zh k = 3/6/9 字，zh2en k = 2/4/6 词；ASC 曲线点 v2t85（θ 0.85）；v2lat：zh2en 用纯阈值的低时延点（在 pfb0 的 dev 运行上用 pf_analyze 规则选 θ，不再用 blocking-aware），en2zh 用 heal@0.60（= p3hk2 的 en2zh 配置，作为完整的重复运行，估计运行间噪声）；v2orc：oracle 策略（报告为上界）。
+  - verifier-as-translator（p3t）：只重跑 talker（U1T3）及其后各步 → v2tr。
+- **69-A 反事实标签（P0-A）：** 对 h1 rollout 的每个非最终读 t，冻结 t 读决策后的已提交前缀（zh 退回到 token 边界，用结构化解码补出），整句音频贪心解码 → y^cf,t；标签 Y^cf = [y^(t)_{1:i} 是 y^cf,t 的前缀]。报告与现有标签的分歧（总体 / 是否之后被提交 / 年龄 / 方向）。用 Y^cf 重训锚定 HSMM（其余同 h14）→ v2cf：dev（pfb0 同网格 0.85–0.60，pf_analyze 规则）→ 测试。**唯一可能改主系统的项：** 若 v2cf 在两个方向上 ASR-BLEU 都 ≥ p3hk − 0.2 且 speech LAAL 都 ≤ p3hk + 0.05 s，论文主系统改用 Y^cf 训练的版本（估计目标更干净）；否则保留 h14，Y^cf 结果写进附录。
+- **69-B 监督基线（P0-B）：** 同一 h1 rollout、同一 80/20 划分（sha1(id) % 5 == 0 为 held-out）、同一标签（现有标签；69-A 完成后再加 Y^cf 一套）、同一 4 证书 + 5 输入。模型：LR（当前观测 one-hot + u）；MLP（再加历史摘要，32 隐层）；GRU（位置观测序列，32 隐层）；只用判别项的 HSMM（likelihood 权重 0）；常数 hazard 的 HMM（hazard 网络不接输入）。每个模型只用一个设置，种子 20261125。held-out：ECE（10 等宽箱）、NLL、Brier、AUC，按句聚类 bootstrap（1000 次）。在线：同一阈值规则，pfb0 同网格的 dev + pf_analyze 选点 → 测试 v2lr、v2gru、v2disc，以及 MLP 与常数 hazard 中 held-out NLL 更好的一个（v2mlp 或 v2ch）。数据效率（只算 held-out）：5/10/25/50/100% 训练序列（按句抽样），HSMM 与 GRU / MLP。
+- **69-F 消融（P0-F）：** 去掉 verifier（sq 记为缺失）、跨视角（v 缺失）、时间一致（a 缺失）、置信度（qN 缺失）、可靠度输入（r = vad = 1），各自重训锚定 HSMM（其余同 h14），在线同样遮蔽。dev 同网格：报告固定 θ = 0.75 与 pf_analyze 选点两套；测试只跑选出的点：v2nv、v2ncv、v2nt、v2nc、v2nr。
+- **69-E 统计（零 GPU）：** 按源语音聚类的配对 bootstrap（RealSI clean/noisy 同一句为一簇；OBSI 三个条件同一窗口为一簇；5 格均值按簇重采样），ASC 对 LA-2、LA-2+CV、无锚定（v1 行与 v2 统一流水线行都算）。非劣界：ΔASR-BLEU 的 95% 下界 > −0.3。
+- **69-D 计算时延（P0-D）：** 在测试子集（每方向 RealSI-clean 与 OBSI-ood 各 100 句，按 id 排序取前 100）上，单路、不跨句批处理、1 张 H200，重放各系统（v2la2、v2lacv、p3hk）实际测试运行的每一读提示，计时各模块；DFN3 每读 CPU 时间取 views 索引记录；计算感知 speech LAAL = 每读提交时刻加该读计算时间（超过 Δ 时后续读顺延）。报告 p50/p95、RTF、首音时延、计算感知 LAAL。
+- **P1：** 在策略校准（pfb0 dev 的 ASC θ0.75 运行，用 69-A 方式生成反事实目标）；ASR-COMET（主表所有系统，沿用 pv3/pf_comet 脚本）；语义审计（数字 / 专名 / 否定，自动）；英文 token 边界计数、healing 开销；RealSI 排除句敏感性；ASC 在基础 drafter 上（v2base：B 的 drafter，h14 参数直接用，θ 0.75）。
+- **预测：** la2/lacv 加 healing 后 en2zh 各涨约 0.3–0.6；ASC 对 LA-2+CV 的 en2zh 质量差变为 −0.2~−0.5、时延优势 ≈ 0.4 s 保持；zh2en 不变。GRU 的 held-out AUC 与 HSMM 相差 ≤ 0.02；常数 hazard 与去可靠度输入在 OBSI ood 噪声上更差。Y^cf 与现有标签的分歧 5–15%，集中在之后被提交的位置。
