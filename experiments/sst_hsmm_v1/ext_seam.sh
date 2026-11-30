@@ -7,6 +7,7 @@ R=eval_outputs/sst_hsmm_v1/ext/seam; LOGD=logs/sst_hsmm_v1/ext_seam
 PYS=/opt/dlami/nvme/jasonleeeli/venvs/s2st_baselines/bin/python
 PYE=/opt/dlami/nvme/jasonleeeli/conda_envs/uniss-eval/bin/python
 PYQ=/opt/dlami/nvme/jasonleeeli/conda_envs/qwen3omni/bin/python
+export SSL_CERT_FILE=/opt/dlami/nvme/jasonleeeli/venvs/s2st_baselines/lib/python3.11/site-packages/certifi/cacert.pem  # conda python3.11 lacks CA certs
 log() { echo "$(TZ=Europe/Prague date '+%F %T %Z') $*"; }
 for d in en2zh zh2en; do [ -e $R/$d ] && { echo "exists $R/$d" >&2; exit 1; }; done
 mkdir -p $LOGD
