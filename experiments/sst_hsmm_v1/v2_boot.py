@@ -27,7 +27,8 @@ QM = ("d2", "EndOffset", "NP_in", "PT_in")
 
 def load(name, d, first):
     if name.startswith("ext:"):              # change 70: external systems scored by ext_score.py (<run>/<d>/per_item.jsonl)
-        return {r["id"]: r for r in map(json.loads, open(D0 / name[4:] / d / "per_item.jsonl", encoding="utf-8"))}
+        sub = name[4:].format(d=d) if "{d}" in name else f"{name[4:]}/{d}"     # e.g. ext:ext/seam/run_{d}
+        return {r["id"]: r for r in map(json.loads, open(D0 / sub / "per_item.jsonl", encoding="utf-8"))}
     if name in ("B_b", "N"):
         PS.R = D0 / first
         return PS.load(name, d)
