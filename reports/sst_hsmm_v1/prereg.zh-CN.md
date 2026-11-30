@@ -1468,3 +1468,26 @@ L = −(1/n) · log Σ_z exp( Σ log w/(1−w) 转移 + Σ 发射 − λ_L Σ mi
 - **69 补记（15:58 CET，看测试数字之前）：** 按 change 45 的低时延选点规则（edev，参照 base@0.75，BLEU ≥ 参照 − 0.30 中代理 D2 最低）和 pf_analyze 规则，zh2en 的纯阈值都只选出 θ = 0.75（θ 0.70 的 edev BLEU 低 0.45）。因此 zh2en 没有单独的纯阈值低时延点；v2lat 两个方向（en2zh heal@0.60、zh2en heal@0.75）都作为已有测试（p3hk2 en2zh、p3hk zh2en）的完整重复运行，用于估计运行间噪声。
 - **69 补记 2（16:25 CET，任何 v2base 数字之前）：** B 的 drafter 是原版 Qwen3-Omni-30B-A3B-Instruct 的 thinker（wave17 = 原版 + 合并的抗噪音频编码器 LoRA，LLM 部分未微调；v1 稿写"fine-tuned for S2ST"有误，v2 更正）。v2base = hsc31 + 原版 thinker + h14 + heal@0.75（两方向）；同时加同流水线对照 v2bla2 = 原版 thinker + `--policy la2` + heal@0.75，用来看 ASC 相对 LA-2 的增益在另一个 drafter 上是否保持。两者都只报告。
 - **69 补记 3（16:30 CET，任何在策略校准数字之前）：** 在策略校准要评价"提交决策"本身，反事实前缀应冻结在 t 读决策**之前**（L = n），否则本读提交的位置按构造必然存活。cf_decode 加 `--before`，对 pfb0 dev 的 ASC θ0.75 运行再解码一遍（12 个任务）。指标：本读被提交单位的反事实存活率（提交精度），以及未提交位置的校准；按 θ 附近分箱。
+
+## change 70（外部基线 + 离线对照，2026-11-30 16:40 CET，用户 16:3x 要求"增加外部 baselines 和 offline 对比，外部 baseline 只做推理"；任何下列输出之前登记）
+所有外部系统都用官方权重和官方推理代码，只做推理，每个系统一个设置（官方默认；系统自带两种原生模式的报两种），测试集只打分、不调参，我们自己的系统不因这些结果改动。全部在 v2 的 5 格测试集（RealSI clean / noisy，OBSI clean / id / ood）、两个方向上运行，用同一套打分：
+- 只对语音部分做 ASR（Whisper-large-v3 / Paraformer-zh），官方 BLEU 归一化；
+- 用同一个 dip 播放器在播放时间线上算 speech LAAL、EndOffset、停顿（不计算耗时，与我们的主口径相同）；
+- 按簇配对 bootstrap，与 ASC 比较（同 change 69-E）；
+- 只有使用我们 talker 的系统报说话人相似度。
+
+**外部同传系统：**
+- **ext_seam：** SeamlessStreaming（官方 SimulEval agent，`experiments/s2st_baselines_v1/seamless/run_seamless.py`），官方默认 decision_threshold 0.5 / min_starting_wait_w2vbert 192 / min_unit_chunk_size 50；自带 TTS，语音段的写出时刻 = 读到的源时刻。
+- **v2hystd / v2hysc：** Hy-SimulMT-30B-A3B（官方 SimulInfer，`experiments/baselines_hysimulmt_v1`），两种原生模式 standard / short_chunk。输出的文本提交块走我们的流水线第 2–7 步（Kalman 目标 + AbS 音色、UniSS talker U1T3、ASR、播放、打分），只替换"策略 + 翻译"。
+- **ext_xt：** X-Translator（Qwen3-ASR-1.7B + LMT-60-8B + X-Voice，官方 release 默认设置），自带 TTS，P1（服务搭建较重，GPU 空出来再跑）。
+
+**同一 drafter 上的文献策略：**
+- **v2taf：** TAF（Ouyang et al. 2025）的语音改编。每个非最终读，同一模型转写已听音频，文本续写 K = 8 个源语言未来，在同一愈合前缀下分别翻译；提交 d0 中被过半数未来译文支持的最长前缀。实现：hsc31 `--policy holdk`、heal@0 加 `--taf 8`，即切点 = max(n, vote)。只报告。
+
+**离线对照：**
+- **v2off：** 同一 drafter 读完整句再翻（hsc31 `--policy holdk`、heal@1000，即非最终读不提交），之后走同一 talker 流水线。给出同一系统的质量上限与对应时延。
+- **ext_omni：** Qwen3-Omni-30B-A3B-Instruct 原生离线 S2ST（自带 thinker + talker，`experiments/s2st_baselines_v1/qwen3omni_native_cvss.py` 改为读测试条目），语音在源结束时写出。
+
+**排除并在论文中说明：** StreamSpeech（只支持 CVSS Fr/Es/De→En）、Hibiki（只支持 Fr→En），以及 LiveInterpret 2.0 / SimulS2ST-Omni（权重未公开）。
+
+**预测：** Seamless 与 X-Translator 的 ASR-BLEU 明显低于所有 Qwen3-Omni 系统（RealSI 句级已有结果：Seamless 约 15 / 14，X-Translator 约 25 / 16）；Hy-SimulMT 的时延更低、质量更低；TAF 每读计算量最大；v2off 比 ASC 高约 2–4 ASR-BLEU，时延高约 2–3 s。
