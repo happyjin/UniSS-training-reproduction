@@ -46,6 +46,17 @@ def main():
         r["blocks"] = bl
         out_rows.append(r)
     play_dir.mkdir(parents=True)
+    import numpy as np  # the player's reader (wave) needs 16 kHz PCM16: convert other formats (e.g. float WAV of Qwen3-Omni)
+    for r in out_rows:
+        for k in ("speech_path", "source_audio_path"):
+            info = sf.info(r[k])
+            if info.subtype != "PCM_16" or info.samplerate != 16000 or info.channels != 1:
+                x, sr = sf.read(r[k], dtype="float32", always_2d=True); x = x.mean(axis=1)
+                if sr != 16000:
+                    import librosa
+                    x = librosa.resample(x, orig_sr=sr, target_sr=16000)
+                q = play_dir / "pcm16" / k / f"{r['id']}.wav"; q.parent.mkdir(parents=True, exist_ok=True)
+                sf.write(q, np.clip(x, -1, 1), 16000, subtype="PCM_16"); r[k] = str(q.resolve()); nfix += 0
     with open(play_dir / "results.jsonl", "x", encoding="utf-8") as fh:
         fh.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in out_rows)
     subprocess.run([sys.executable, "-m", "experiments.voice_onset_v1.s0_apply", "--run", str(play_dir), "--dir", a.dir, "--policy", "dip",
