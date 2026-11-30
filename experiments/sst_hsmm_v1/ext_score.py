@@ -25,7 +25,7 @@ def main():
     a = ap.parse_args()
     run = Path(a.run)
     play_dir = run / "play_in"
-    if play_dir.exists() or (run / "per_item.jsonl").exists():
+    if play_dir.exists() or (run / "per_item.jsonl").exists() or (run / "play.jsonl").exists():
         raise SystemExit(f"refuse to overwrite {play_dir}")
     rows = [json.loads(l) for l in open(run / "results.jsonl", encoding="utf-8") if l.strip()]
     out_rows, nfix = [], 0
