@@ -1,5 +1,14 @@
-\section{Proof of Proposition~\ref{prop:threshold}}
+\section{Single-Unit Threshold Rule}
 \label{app:proof}
+
+\begin{proposition}[Single-unit threshold rule]
+\label{prop:threshold}
+Consider one unit whose survival $Y \in \{0,1\}$ is unknown.
+At each read the committer either commits, paying $\kappa > 0$ if $Y = 0$, or waits, paying $\lambda > 0$ and receiving new evidence.
+Assume the evidence is conditionally i.i.d.\ given $Y$, that a non-surviving unit may be revealed by revision at a constant rate, and that the horizon is unbounded.
+Then a constant $\theta^\star \in [0,1]$ exists such that committing at the first read with $P(Y = 1 \mid \text{evidence}) \ge \theta^\star$ is Bayes-optimal.
+\end{proposition}
+
 
 Let $\pi \in [0,1]$ be the posterior probability that $Y = 1$.
 Because the evidence is conditionally i.i.d.\ given $Y$ and revision of a non-surviving unit occurs at a constant rate, $\pi$ is a sufficient statistic.
@@ -74,18 +83,53 @@ Comparison & Dir. & clean & noisy & clean & id noise & ood noise \\
 \end{tabular}
 \end{table}
 
+\begin{table}[h]
+\centering
+\caption{Certificate and input ablations (logged labels). Held-out AUC / ECE, and test differences to \ours{} with logged labels at each variant's dev-selected threshold ($\Delta$ASR-BLEU / $\Delta$LAAL in s).}
+\label{tab:abl}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+& & & \multicolumn{2}{c}{\enzh{}} & \multicolumn{2}{c}{\zhen{}} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Variant & AUC & ECE & $\Delta$ASR & $\Delta$LAAL & $\Delta$ASR & $\Delta$LAAL \\
+\midrule
+\tabinput{generated/tab_abl.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Computation on one H200, one stream (200 test items per direction). Per-read compute p50 / p95 (ms) and its parts; RTF of the Thinker side; speech LAAL (s) on the simulated timeline, with the Thinker's measured computation, and with talker synthesis added.}
+\label{tab:compute}
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccccccccc}
+\toprule
+Dir. & Policy & read p50/p95 & drafter & enhancer & filter & RTF & LAAL sim. & + Thinker & + talker \\
+\midrule
+\tabinput{generated/tab_compute.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \paragraph{Oracle commit layer.}
 The oracle decodes, at every read, the whole utterance from the same healed prefix and commits the longest prefix of the draft that this decode keeps.
 It uses the future and only bounds what a commit rule on this drafter can gain (\cref{sec:main}).
 
 \paragraph{Another drafter.}
-TBD (v2base vs v2bla2 on the stock Qwen3-Omni thinker).
+We replace the drafter by the stock Qwen3-Omni thinker (no robust encoder adapter) and keep the latent-state filter trained on the robust drafter's rollouts, without refitting.
+In the same pipeline, \ours{} is 0.51 [$-$0.04, +0.92] (\enzh{}) and 1.17 [+0.33, +1.96] (\zhen{}) ASR-BLEU above LA-2 at 0.03 and 0.17\,s more speech LAAL, so the gain carries over to a drafter the estimator was not trained on.
 
 \paragraph{Run-to-run variation.}
-TBD (v2lat replicates p3hk2 en2zh and p3hk zh2en).
+Repeating two complete test configurations (\enzh{} $\theta = 0.60$, \zhen{} $\theta = 0.75$) changes ASR-BLEU by $-$0.10 [$-$0.29, +0.09] and $-$0.04 [$-$0.49, +0.39] and speech LAAL by at most 0.015\,s; the pipeline is not bit-exact across runs, and differences of this size are noise.
 
 \paragraph{Data efficiency.}
-TBD (held-out NLL / ECE at 5/10/25/50/100\% of the training rollouts for the latent-state filter, MLP and GRU).
+Trained on 5, 10, 25, 50 and 100\% of the training rollouts (sampled by utterance), the anchored filter reaches held-out NLL 0.640, 0.641, 0.640, 0.642 and 0.639, the MLP 0.590, 0.589, 0.588, 0.584 and 0.584, and the GRU 0.607, 0.602, 0.612, 0.611 and 0.599.
+The structured filter has no data-efficiency advantage at this scale: the MLP trained on 5\% of the data is better calibrated than the filter trained on all of it.
 
 \paragraph{External systems.}
 SeamlessStreaming runs the official SimulEval agent with its default decision threshold 0.5, minimum starting wait 192 and unit chunk size 50 in fp32; its speech segments are written when emitted.

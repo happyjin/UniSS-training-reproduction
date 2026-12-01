@@ -1,11 +1,27 @@
-B: base drafter, LA-2 & 33.09 & 36.81 & 3.37 & 22.95 & 24.04 & 3.76 \\
+\multicolumn{7}{l}{\textit{External simultaneous S2ST systems (own speech generation)}} \\
+SeamlessStreaming~\citep{seamless2023} & 23.74 & 27.06 & 3.33 & 16.17 & 16.68 & 3.93 \\
+X-Translator~\citep{zhao2026xtranslator} & 28.84 & 31.20 & 4.19 & 19.08 & 20.48 & 4.06 \\
+Hy-SimulMT, standard~\citep{hysimulmt2026} & 30.00 & 31.29 & 3.33 & 19.62 & 22.71 & 3.74 \\
+Hy-SimulMT, short chunk & 28.24 & 29.46 & 2.99 & 18.35 & 20.53 & 3.54 \\
 \midrule
-LA-2 & 33.51 & 36.93 & 3.39 & 24.37 & 25.12 & 3.72 \\
-LA-2+CV & 34.36 & 37.98 & 3.75 & 25.59 & 26.38 & 4.09 \\
-Verifier $g$ as translator & 34.07 & 35.80 & 4.13 & 26.03 & 26.84 & 4.36 \\
-Hard gate (support) & 33.67 & 37.28 & 3.22 & 24.90 & 26.03 & 3.59 \\
-Hard gate (joint conf.) & 34.12 & 37.67 & 3.47 & 25.08 & 26.20 & 3.80 \\
-HSMM, unanchored & 33.98 & 37.54 & 3.43 & 24.96 & 26.25 & 3.80 \\
+\multicolumn{7}{l}{\textit{Commit rules on the same drafter and pipeline}} \\
+LA-2~\citep{liu2020low,polak2022cuni} & 34.33 & 37.75 & 3.32 & 24.62 & 25.28 & 3.68 \\
+LA-3 & 36.26 & 39.67 & 4.40 & 26.55 & 27.46 & 4.68 \\
+Hold-$k$, large $k$~\citep{arivazhagan2020retranslation} & 31.77 & 34.52 & 3.41 & 22.81 & 23.57 & 3.80 \\
+LA-2+CV & 35.18 & 38.84 & 3.68 & 25.56 & 26.35 & 4.05 \\
+TAF, speech adaptation~\citep{ouyang2025taf} & 33.80 & 37.07 & 3.66 & 25.83 & 26.96 & 4.30 \\
+Latent-state model, max.\ likelihood & 34.53 & 38.31 & 3.41 & 25.35 & 26.29 & 3.80 \\
 \midrule
-\ours{} (quality, $\theta{=}0.75$) & 34.52 & 38.01 & 3.28 & 25.65 & 26.47 & 3.79 \\
-\ours{} (latency) & 34.02 & 37.38 & 3.03 & 25.43 & 26.38 & 3.72 \\
+\multicolumn{7}{l}{\textit{Survival estimators on the same certificates and labels}} \\
+Logistic regression & 34.51 & 37.94 & 3.27 & 25.74 & 26.77 & 3.78 \\
+Latent-state model, discriminative only & 34.51 & 37.93 & 3.22 & 25.62 & 26.55 & 3.80 \\
+\ours{}, logged labels & 34.67 & 38.14 & 3.27 & 25.66 & 26.47 & 3.78 \\
+\midrule
+\multicolumn{7}{l}{\textit{Ours}} \\
+\ours{} (counterfactual labels, dev-selected $\theta$) & \textbf{34.69} & \textbf{38.22} & \textbf{3.23} & \textbf{25.68} & \textbf{26.41} & \textbf{3.75} \\
+\ours{}, $\theta{=}0.85$ & \textbf{35.53} & \textbf{38.94} & \textbf{3.63} & \textbf{26.09} & \textbf{27.14} & \textbf{4.14} \\
+\ours{}, $\theta{=}0.95$ & \textbf{35.85} & \textbf{39.41} & \textbf{4.09} & \textbf{26.43} & \textbf{27.52} & \textbf{4.53} \\
+\midrule
+\multicolumn{7}{l}{\textit{Offline references (speech starts after the source ends)}} \\
+Same drafter, full utterance & 36.59 & 40.03 & 6.32 & 27.02 & 27.94 & 6.14 \\
+Qwen3-Omni native~\citep{xu2025qwen3omni} & 36.40 & 39.64 & 6.29 & 25.09 & 26.92 & 6.12 \\

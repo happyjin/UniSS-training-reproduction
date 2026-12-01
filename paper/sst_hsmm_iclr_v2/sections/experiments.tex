@@ -11,35 +11,18 @@ Every commit rule in our comparisons runs on these drafts with the same verifier
 The latent-state model, verifier and drafter are each one model for both directions (\cref{app:hparams}).
 
 \paragraph{Data.}
-Training uses open data only: 20{,}000 noisy UniST~\citep{uniss2025} pairs per direction for the verifier, and LA-2+CV rollouts on 3{,}000 further noisy sentences per direction for the survival estimators.
-Operating points are selected on held-out UniST and CoVoST~2 development sets with one rule for all learned estimators (\cref{app:hparams}).
-The test benchmark has five conditions per direction: RealSI~\citep{cheng2024realsi} interpreting speech, clean and noisy, and OpenBroadcast-SI (OBSI), CoVoST~2 test speech~\citep{wang2020covost2} concatenated into multi-speaker broadcast-style streams under clean, in-distribution and out-of-distribution noise (\cref{app:data}).
-Test sets were used only for final evaluation, and every configuration was registered before its test run.
+Training uses open data only (UniST~\citep{uniss2025}); operating points are selected on held-out UniST and CoVoST~2 development sets with one rule for all learned estimators (\cref{app:hparams}).
+The test benchmark has five conditions per direction: RealSI~\citep{cheng2024realsi} interpreting speech, clean and noisy, and OpenBroadcast-SI (OBSI), CoVoST~2 test speech~\citep{wang2020covost2} in multi-speaker broadcast-style streams under clean, in-distribution and out-of-distribution noise (\cref{app:data}); every configuration was registered before its test run.
 
 \paragraph{Metrics.}
-Quality is ASR-BLEU on the speech output (Whisper-large-v3~\citep{radford2023robust} for English, Paraformer~\citep{gao2023funasr} for Chinese) and text BLEU, with sacreBLEU~\citep{post2018call}; COMET is in \cref{app:full}.
-The primary latency metric is speech LAAL~\citep{papi2022over} from each unit's playback start on the simulated playback timeline, which ignores computation; \cref{sec:compute} adds measured computation.
-Numbers are means over the five conditions.
-Differences are paired and come with 95\% bootstrap intervals that resample clusters of source speech, so the clean and noisy copies of an utterance move together (\cref{app:stats}).
+Quality is ASR-BLEU on the speech output (Whisper-large-v3~\citep{radford2023robust}, Paraformer~\citep{gao2023funasr}) and text BLEU~\citep{post2018call}; COMET is in \cref{app:full}.
+Latency is speech LAAL~\citep{papi2022over} from each unit's playback start on the simulated playback timeline; \cref{sec:compute} adds measured computation.
+Numbers are five-condition means; differences come with 95\% bootstrap intervals that resample clusters of source speech (\cref{app:stats}).
 
 \paragraph{Compared systems.}
-\emph{Commit rules on the same pipeline:}
-\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
-  \item local agreement over two and three drafts (LA-2, LA-3);
-  \item hold-$k$, which commits all but the last $k$ units~\citep{arivazhagan2020retranslation};
-  \item LA-2 capped by cross-view agreement (LA-2+CV);
-  \item two hard gates that extend LA-2 where the verifier supports the text, or where drafter and verifier are both confident;
-  \item a speech adaptation of TAF~\citep{ouyang2025taf};
-  \item the latent-state filter trained by maximum likelihood alone.
-\end{itemize}
+\emph{Commit rules on the same pipeline}: local agreement over two and three drafts (LA-2, LA-3); hold-$k$, which commits all but the last $k$ units~\citep{arivazhagan2020retranslation}; LA-2 capped by cross-view agreement (LA-2+CV); two hard gates that extend LA-2 where the verifier supports the text or where drafter and verifier are both confident; a speech adaptation of TAF~\citep{ouyang2025taf}; and the latent-state filter trained by maximum likelihood alone.
 \emph{Survival estimators} on the same certificates and labels: logistic regression, an MLP, a GRU, and the filter trained discriminatively.
-\emph{External systems}, each with its own speech generation, official weights and code, inference only:
-\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=1pt]
-  \item SeamlessStreaming~\citep{seamless2023};
-  \item X-Translator~\citep{zhao2026xtranslator};
-  \item Hy-SimulMT~\citep{hysimulmt2026} in its two native modes, spoken by its official Qwen3-TTS back end~\citep{qwen3tts2026}.
-\end{itemize}
-StreamSpeech and Hibiki do not cover English--Chinese, and LiveInterpret 2.0 is not released.
+\emph{External systems}, each with its own speech generation, official weights and code, inference only: SeamlessStreaming~\citep{seamless2023}, X-Translator~\citep{zhao2026xtranslator}, and Hy-SimulMT~\citep{hysimulmt2026} in its two native modes, spoken by its official Qwen3-TTS back end~\citep{qwen3tts2026}; StreamSpeech and Hibiki do not cover English--Chinese, and LiveInterpret 2.0 is not released.
 \emph{Offline references}: the same drafter translating full utterances through the same talker, and Qwen3-Omni's native offline speech translation.
 
 \subsection{Main Results}
@@ -47,7 +30,7 @@ StreamSpeech and Hibiki do not cover English--Chinese, and LiveInterpret 2.0 is 
 
 \begin{table}[t]
 \centering
-\caption{Test results, means of five conditions; LAAL is speech LAAL (s). External systems use their own speech generation; all other rows share drafter, verifier, healing, talker, voice and playback and differ only in how a read is cut.}
+\caption{Test results, means of five conditions; LAAL is speech LAAL (s). External systems use their own speech generation; all other rows share drafter, verifier, healing, talker, voice and playback and differ only in how a read is cut. Further rows (hard gates, MLP, GRU, other hold-$k$ values) are in \cref{tab:full}.}
 \label{tab:main}
 \small
 \setlength{\tabcolsep}{3.6pt}
@@ -82,14 +65,11 @@ System & $\Delta$ASR-BLEU & $\Delta$LAAL & $\Delta$ASR-BLEU & $\Delta$LAAL \\
 \end{table}
 
 \paragraph{Against rules on the same drafter.}
-\Cref{tab:main,tab:delta} and \cref{fig:frontier} compare all systems.
-Against local agreement, \ours{} gains 1.05 ASR-BLEU in \zhen{} at lower latency; in \enzh{} it gains 0.40, an interval that includes zero, at 0.09\,s lower latency.
-Cross-view agreement is the strongest rule.
-At \ours{}'s dev-selected operating point it is 0.51 ASR-BLEU better in \enzh{} but speaks 0.45\,s later.
-At $\theta = 0.85$, \ours{} matches its quality (TBD) and is earlier (TBD); in \zhen{} \ours{} is as good at its default point and 0.30\,s earlier.
-Hold-$k$ loses 3--12 ASR-BLEU, because a fixed hold-back cannot tell stable from unstable tails.
-LA-3 waits about one more second and sits at the slow end of the curve (TBD vs.\ $\theta = 0.95$).
-The hard gates and the maximum-likelihood filter fall on or below \ours{}'s curve.
+Against local agreement, \ours{} gains 1.06 ASR-BLEU in \zhen{} at 0.06\,s more latency; in \enzh{} it gains 0.37, an interval that includes zero, at 0.09\,s less (\cref{tab:main,tab:delta}).
+Cross-view agreement is the strongest rule: at \ours{}'s dev-selected point it is 0.49 ASR-BLEU better in \enzh{} but 0.44\,s later.
+Raising \ours{}'s threshold to 0.85 gives 0.34 [$-$0.04, +0.70] more ASR-BLEU than cross-view agreement at 0.05\,s lower latency, and in \zhen{} the dev-selected point already matches it 0.30\,s earlier, so \ours{}'s curve lies above cross-view agreement in both directions (\cref{fig:frontier}).
+LA-3 waits one more second; at that slow end it is 0.40 (\enzh{}) and 0.12 (\zhen{}, not significant) ASR-BLEU better than \ours{} at $\theta = 0.95$ and 0.32 and 0.14\,s later.
+TAF, the hard gates and the maximum-likelihood filter fall below \ours{}'s curve, and hold-$k$ loses 3--12 ASR-BLEU because a fixed hold-back cannot tell stable from unstable tails.
 
 \paragraph{Against external systems and offline references.}
 All three external systems are far below the Qwen3-Omni-based pipeline: Hy-SimulMT by 4.7--7.3, X-Translator by 5.8--6.6 and SeamlessStreaming by 9.5--10.9 ASR-BLEU, at similar or higher latency.
@@ -117,76 +97,40 @@ Estimator & ECE$\downarrow$ & NLL$\downarrow$ & Brier$\downarrow$ & AUC$\uparrow
 
 \paragraph{Anchoring to survival.}
 Trained by maximum likelihood alone, the latent-state filter is badly miscalibrated (\cref{tab:calib}): its posterior averages 0.18 while 48\% of positions survive.
-The model lets the absorbing state explain the most coherent cluster of evidence, ``verifier-supported and agreed across views'', and explains positions that agree across reads but not across views as unsettled.
 Anchoring to survival lowers ECE from 0.31 to 0.08 and is what makes a single threshold work; on test the maximum-likelihood filter is 0.13--0.34 ASR-BLEU lower and up to 0.18\,s later.
 
 \paragraph{Logged versus counterfactual labels.}
-Labels from the logging policy's final output disagree with counterfactual labels for 11.3\% of labelled positions, and for 14\% of positions that the logging policy committed later; 10.5--11.9\% of those are labelled as surviving only because a later commitment forced them.
+Labels from the logging policy's final output disagree with counterfactual labels for 11.3\% of labelled positions, mostly positions that survive only because the policy committed them later.
 Trained on counterfactual labels, \ours{} reaches the same ASR-BLEU as with logged labels ($\pm 0.01$) and speaks 0.03--0.04\,s earlier, with intervals that exclude zero; we use it as the main system.
 
 \paragraph{The estimator class.}
 Discriminative estimators on the same certificates and labels are better calibrated off-policy than the anchored filter (\cref{tab:calib}), and online they perform alike.
-Logistic regression is within 0.12 ASR-BLEU and 0.04\,s of \ours{} in both directions, the discriminatively trained filter within 0.14 and 0.05\,s, while the MLP is as accurate but 0.14--0.19\,s later and the GRU 0.27--0.38 ASR-BLEU lower.
-With 5\% of the training rollouts the MLP is already as well calibrated as with all of them (\cref{app:full}).
+Logistic regression and the discriminatively trained filter are within 0.18 ASR-BLEU and 0.05\,s of \ours{} in both directions; the MLP is as accurate but up to 0.19\,s later, the GRU slightly worse.
 The latent-state filter is therefore one interpretable way to compute the estimate, not the source of the gain; the gain comes from the certificates and the survival target.
 
 \paragraph{On-policy calibration.}
-Off-policy calibration does not certify \ours{}'s own decisions, so we re-decoded its development runs from the prefix committed before each read.
+To check \ours{}'s own decisions, we re-decoded its development runs from the prefix committed before each read.
 82\% (\enzh{}) and 80\% (\zhen{}) of the committed units survive counterfactually.
 Near the threshold the estimate is optimistic: positions with $0.6 \le \pi < 0.9$ survive 72\% and 66\% of the time, against mean estimates of 0.80 and 0.78.
 
-\begin{table}[t]
-\centering
-\caption{Certificate and input ablations (logged labels). Held-out AUC / ECE, and test differences to \ours{} with logged labels at each variant's dev-selected threshold ($\Delta$ASR-BLEU / $\Delta$LAAL in s).}
-\label{tab:abl}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcccccc}
-\toprule
-& & & \multicolumn{2}{c}{\enzh{}} & \multicolumn{2}{c}{\zhen{}} \\
-\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Variant & AUC & ECE & $\Delta$ASR & $\Delta$LAAL & $\Delta$ASR & $\Delta$LAAL \\
-\midrule
-\tabinput{generated/tab_abl.tex}
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Certificates, Inputs and Healing}
 \label{sec:abl}
 
 \paragraph{Which certificates matter?}
-Every variant in \cref{tab:abl} is selected on dev at the same quality, so a missing certificate shows up as latency.
-Without the support verifier \ours{} speaks 0.18--0.27\,s later, and without temporal or cross-view agreement 0.06--0.23\,s later.
-Drafter confidence is the weakest certificate.
-The acoustic reliability inputs do not change held-out AUC or test results; the certificates alone carry the information, and we keep the inputs only because they cost nothing.
+Every variant in \cref{tab:abl} is selected on dev at about the same quality, so a missing certificate mostly shows up as latency.
+Without the support verifier \ours{} speaks 0.14--0.23\,s later, and without temporal or cross-view agreement up to 0.19\,s later; without drafter confidence it keeps its latency but loses 0.27--0.36 ASR-BLEU.
+The acoustic reliability inputs change neither held-out AUC nor test results, so the input-driven part of the model is not where the gain lies.
 
 \paragraph{Does boundary healing help every policy?}
 In \enzh{}, 8.1\% of non-final commitments end inside a multi-character token.
-Healing adds 0.56--0.67 ASR-BLEU in \enzh{} to every policy we ran with and without it (LA-2, LA-2+CV and \ours{}), and its constraint never failed in 525 uses.
+Healing adds 0.56--0.67 ASR-BLEU in \enzh{} to every policy we ran with and without it (LA-2, LA-2+CV and \ours{}; the talker-rate change between these runs moves \enzh{} ASR-BLEU by at most 0.02), and its constraint never failed in 525 uses.
 With English output the commit units never split a token (0 of 6{,}419 commitments), so healing never triggers in \zhen{}.
 
-\begin{table}[t]
-\centering
-\caption{Computation on one H200, one stream (200 test items per direction). Per-read compute p50 / p95 (ms) and its parts; RTF of the Thinker side; speech LAAL (s) on the simulated timeline, with the Thinker's measured computation, and with talker synthesis added.}
-\label{tab:compute}
-\small
-\setlength{\tabcolsep}{2.6pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{llccccccccc}
-\toprule
-Dir. & Policy & read p50/p95 & drafter & enhancer & filter & RTF & LAAL sim. & + Thinker & + talker \\
-\midrule
-\tabinput{generated/tab_compute.tex}
-\bottomrule
-\end{tabular}}
-\end{table}
 
 \subsection{Computation-Aware Latency}
 \label{sec:compute}
 
-\Cref{tab:compute} replays the actual test trajectories of LA-2, LA-2+CV and \ours{} on a single stream, measures each read, and delays each commitment by its read's computation and the talker's synthesis.
-\ours{} runs well within real time (Thinker RTF 0.29--0.38).
-Its advantage over LA-2+CV persists when computation is counted (0.49 and 0.24\,s), because both run two views.
-Against LA-2 the 0.1\,s simulated advantage in \enzh{} disappears.
-Re-enhancing the whole prefix at every read costs about 170\,ms per read, more than the verifier (10--80\,ms) and the filter (2\,ms); a streaming enhancer would remove most of this cost.
+Replaying the test trajectories of LA-2, LA-2+CV and \ours{} on one stream (\cref{tab:compute}, \cref{app:full}), with each commitment delayed by its read's measured computation and the talker's synthesis, \ours{} runs within real time (Thinker RTF 0.29--0.38).
+Its advantage over LA-2+CV persists (0.49 and 0.24\,s), since both run two views; against LA-2, which runs one, \ours{} becomes 0.09 (\enzh{}) and 0.46\,s (\zhen{}) later.
+Re-enhancing the whole prefix at every read costs about 170\,ms, more than the verifier (10--80\,ms) and the filter (2\,ms); a streaming enhancer would remove most of it.

@@ -1,18 +1,12 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We recast prefix commitment in re-translation as estimating whether drafted content will survive, given what the drafter would write from the same committed prefix with the whole utterance.
-Four certificates (agreement across reads and across acoustic views, a speech-support verifier, and drafter confidence) carry the information; anchoring the estimate to counterfactual survival makes one threshold usable, while the choice of estimator matters little.
-With boundary healing, the resulting commit layer beats local agreement, reaches cross-view agreement's quality earlier, also when computation is counted, and leaves external SimulS2ST systems far behind.
-An oracle commit layer would gain under 1.2 ASR-BLEU more, and the offline system about 1.4--1.9, so most of the remaining quality is in the drafter, not in the commit rule.
+We recast prefix commitment in re-translation as estimating counterfactual survival from four speech certificates and committing above one threshold.
+Anchoring the estimate to survival matters, the estimator class does not; with boundary healing the commit layer beats local agreement, reaches cross-view agreement's quality earlier also when computation is counted, and leaves external systems far behind.
+An oracle commit layer would gain at most 1.2 ASR-BLEU more, so most of the remaining quality lies in the drafter.
 
 \paragraph{Limitations.}
-One language pair, one drafter family and 1\,s reads.
-The estimate is optimistic near the threshold on the system's own decisions.
-Earlier commitment adds within-utterance pauses (\cref{app:full}).
-Our main latency is computed on a simulated playback timeline; the computation-aware replay uses one stream on one GPU and a non-streaming enhancer.
-There is no listening test.
-External systems use their own speech generation, so their speaker similarity is not comparable with ours.
+One language pair, one drafter family and 1\,s reads; the estimate is optimistic near the threshold on the system's own decisions; earlier commitment adds pauses (\cref{app:full}); the main latency is simulated, and the computation-aware replay uses one stream and a non-streaming enhancer; there is no listening test.
 
 \paragraph{Ethics statement.}
 Simultaneous translation that clones the speaker's voice can be misused for impersonation.

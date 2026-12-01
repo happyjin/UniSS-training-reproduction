@@ -38,12 +38,14 @@ EXT = [("SeamlessStreaming~\\citep{seamless2023}", "ext:ext/seam/run_{d}"),
        ("X-Translator~\\citep{zhao2026xtranslator}", "ext:ext/xt"),
        ("Hy-SimulMT, standard~\\citep{hysimulmt2026}", "ext:ext/hytts/hy-std-w4"),
        ("Hy-SimulMT, short chunk", "ext:ext/hytts/hy-sc-w4")]
+POL_ALL = [("Hold-$k$, small $k$", "p3v2hk1"), ("Hold-$k$, medium $k$", "p3v2hk2"), ("Support gate", "p3v2gs"), ("Joint-confidence gate", "p3v2gj")]
 POL = [("LA-2~\\citep{liu2020low,polak2022cuni}", "p3v2la2"), ("LA-3", "p3v2la3"),
-       ("Hold-$k$, small $k$~\\citep{arivazhagan2020retranslation}", "p3v2hk1"), ("Hold-$k$, medium $k$", "p3v2hk2"), ("Hold-$k$, large $k$", "p3v2hk3"),
-       ("LA-2+CV", "p3v2lacv"), ("Support gate", "p3v2gs"), ("Joint-confidence gate", "p3v2gj"),
+       ("Hold-$k$, large $k$~\\citep{arivazhagan2020retranslation}", "p3v2hk3"),
+       ("LA-2+CV", "p3v2lacv"),
        ("TAF, speech adaptation~\\citep{ouyang2025taf}", "p3v2taf"), ("Latent-state model, max.\\ likelihood", "p3v2una")]
-EST = [("Logistic regression", "p3v2lr"), ("MLP", "p3v2mlp"), ("GRU", "p3v2gru"), ("Latent-state model, discriminative only", "p3v2disc"),
-       ("\\ours{}, logged labels", "p3hk"), ("\\ours{}, logged labels, $\\theta{=}0.85$", "p3v2t85")]
+EST = [("Logistic regression", "p3v2lr"), ("Latent-state model, discriminative only", "p3v2disc"),
+       ("\\ours{}, logged labels", "p3hk")]
+EST_ALL = [("MLP", "p3v2mlp"), ("GRU", "p3v2gru"), ("\\ours{}, logged labels, $\\theta{=}0.85$", "p3v2t85")]
 MAIN = [("\\ours{} (counterfactual labels, dev-selected $\\theta$)", REF), ("\\ours{}, $\\theta{=}0.85$", "p3v2cf85"), ("\\ours{}, $\\theta{=}0.95$", "p3v2cf95")]
 OFF = [("Same drafter, full utterance", "p3v2off"), ("Qwen3-Omni native~\\citep{xu2025qwen3omni}", "ext:ext/omni/run_{d}")]
 
@@ -112,7 +114,7 @@ for lab, s in (("vs.\\ LA-2+CV", "p3v2lacv"), ("vs.\\ LA-2", "p3v2la2")):
 # full appendix table (all systems, more metrics)
 COMET = J("comet.json") if (D / "data" / "comet.json").exists() else {}
 L = []
-for title, rows in (("External", EXT), ("Commit rules", POL), ("Estimators", EST), ("Ours", MAIN), ("Offline", OFF),
+for title, rows in (("External", EXT), ("Commit rules", POL + POL_ALL), ("Estimators", EST + EST_ALL), ("Ours", MAIN), ("Offline", OFF),
                     ("System reference", [("B (stock drafter, LA-2, source voice, default rate)", "B_b")])):
     for d in DIRS:
         L.append(f"\\multicolumn{{8}}{{l}}{{\\textit{{{title}, {DN[d]}}}}} \\\\")
@@ -123,7 +125,7 @@ for title, rows in (("External", EXT), ("Commit rules", POL), ("Estimators", EST
 
 # calibration (held-out)
 H = J("heldout.json")
-CAL = [("Max.\\ likelihood", "ml"), ("Anchored (\\ours{}, logged labels)", "h14r"), ("Discriminative only", "disc"), ("Constant hazard", "ch"),
+CAL = [("Max.\\ likelihood", "ml"), ("Anchored (\\ours{}, logged labels)", "h14r"), ("Discriminative only", "disc"),
        ("Logistic regression", "lr"), ("MLP", "mlp"), ("GRU", "gru")]
 L = []
 for lab, k in CAL:
@@ -159,7 +161,7 @@ for d in DIRS:
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-fig, axs = plt.subplots(1, 2, figsize=(10, 3.6))
+fig, axs = plt.subplots(1, 2, figsize=(10, 3.15))
 grey, blue, orange, green = "#8a8a8a", "#1f5fa8", "#c2571a", "#2e7d32"
 for ax, d in zip(axs, DIRS):
     def pt(s, **kw):
@@ -192,7 +194,17 @@ for ax, d in zip(axs, DIRS):
     ax.set_title("En→Zh" if d == "en2zh" else "Zh→En", fontsize=10)
     ax.set_xlabel("speech LAAL (s)"); ax.set_ylabel("ASR-BLEU")
     ax.grid(alpha=0.25)
-fig.tight_layout()
+from matplotlib.lines import Line2D
+H_ = [Line2D([], [], marker="s", color=grey, ls="none", label="commit rules (same pipeline)"),
+      Line2D([], [], marker="v", color=grey, ls=":", label="hold-$k$"),
+      Line2D([], [], marker="D", color=green, ls="none", ms=4, label="other survival estimators"),
+      Line2D([], [], marker="o", color=blue, mfc="none", ls=":", ms=4, label="ASC, logged labels"),
+      Line2D([], [], marker="o", color=blue, ls="-", label="ASC, counterfactual labels"),
+      Line2D([], [], marker="*", color=blue, ls="none", ms=10, label="ASC (main)"),
+      Line2D([], [], marker="^", color=orange, ls="none", label="external systems"),
+      Line2D([], [], color=grey, ls="--", label="same drafter, offline")]
+fig.legend(handles=H_, loc="lower center", ncol=4, fontsize=7.5, frameon=False, bbox_to_anchor=(0.5, -0.01))
+fig.tight_layout(rect=(0, 0.1, 1, 1))
 (D / "figures").mkdir(exist_ok=True)
 fig.savefig(D / "figures" / "frontier_v2.pdf"); fig.savefig(D / "figures" / "frontier_v2.png", dpi=200)
 print("tables + figure written")

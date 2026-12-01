@@ -20,7 +20,7 @@ The commit rule commits the longest prefix whose estimate clears a single thresh
 Two findings shape the method.
 First, the estimate must be tied to survival.
 A latent-state filter trained by maximum likelihood attaches its ``settled'' state to the most coherent cluster of evidence, not to survival, and its posterior is badly miscalibrated (expected calibration error 0.31); anchoring the same filter to survival labels lowers the error to 0.08.
-Labels taken from the logging policy's own final output are partly self-fulfilling, because later commitments force prefixes to survive; for 11\% of labelled positions they disagree with counterfactual labels obtained by re-decoding, and training on the counterfactual labels yields the same quality with earlier speech.
+Labels from the logging policy's own output are partly self-fulfilling, so we re-decode counterfactual labels.
 Second, once the certificates and the target are fixed, the estimator matters little: a logistic regression and a discriminatively trained version of the filter reach the same quality and latency as the anchored filter.
 We therefore present the filter as one interpretable estimator and attribute the gains to the certificates, the survival target and its anchoring.
 Finally, commitments can end inside a subword token and leave the next draft an unnatural token split; \emph{boundary healing} repairs the next prompt without changing what is spoken, and benefits every re-translation policy we tested.
@@ -28,7 +28,7 @@ Finally, commitments can end inside a subword token and leave the next draft an 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/frontier_v2.pdf}
-  \caption{Quality and speech latency on the test benchmark (five-condition means). Grey: commit rules on the same drafter and pipeline (squares; hold-$k$ triangles joined); green: other survival estimators on the same certificates and labels; blue: \ours{} with logged labels at three thresholds (line) and the main system with counterfactual labels (star); orange: external systems with their own speech generation; dashed: the same drafter translating full utterances.}
+  \caption{Quality and speech latency on the test benchmark (five-condition means). \ours{}'s curve lies above every rule on the same drafter except at the slow end, and far above the external systems}
   \label{fig:frontier}
 \end{figure}
 

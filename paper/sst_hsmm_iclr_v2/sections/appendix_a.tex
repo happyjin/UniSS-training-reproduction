@@ -1,6 +1,30 @@
 \section{Implementation Details and Hyperparameters}
 \label{app:hparams}
 
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, >=Latex, node distance=3.2mm,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, minimum height=9mm, text width=14mm},
+  ours/.style={box, fill=blue!8, draw=blue!60!black},
+  arr/.style={->, semithick}]
+\node[box, text width=12.5mm] (x) {read $t$\\raw/enh.};
+\node[box, right=of x] (d) {drafter $f$\\$\hat{\bm{y}}^{(t)}, \hat{\bm{y}}'^{(t)}$};
+\node[ours, above=2.5mm of d] (g) {verifier $g$\\(\S\ref{sec:cert})};
+\node[box, right=of d, text width=16mm] (c) {certificates\\$a, v, s, c$};
+\node[ours, right=of c, text width=16mm] (h) {anchored filter\\$\pi_{i,t}$ (\S\ref{sec:hsmm}--\ref{sec:anchor})};
+\node[box, above=2.5mm of h, text width=17mm, minimum height=6mm] (u) {inputs $\bm{u}_t$};
+\node[ours, right=of h, text width=13mm] (r) {commit\\$\pi \ge \theta$ (\S\ref{sec:rule})};
+\node[ours, right=of r, text width=13mm] (k) {healing\\(\S\ref{sec:heal})};
+\node[box, right=of k, text width=11mm] (t) {talker\\speech};
+\draw[arr] (x) -- (d); \draw[arr] (x.north) |- (g.west); \draw[arr] (d) -- (c); \draw[arr] (g.east) -| (c.north);
+\draw[arr] (c) -- (h); \draw[arr] (u) -- (h); \draw[arr] (h) -- (r); \draw[arr] (r) -- (k); \draw[arr] (k) -- (t);
+\draw[arr, dashed] (k.south) -- ++(0,-4.5mm) -| node[pos=0.22, below]{healed forced prefix for read $t{+}1$} (d.south);
+\end{tikzpicture}
+\caption{\ours{} at one read. A frozen drafter writes drafts from a raw and an enhanced view; four certificates per position and acoustic inputs are filtered by a latent-state model anchored to survival; the longest prefix with $\pi_{i,t} \ge \theta$ is committed. Blue: our components.}
+\label{fig:overview}
+\end{figure}
+
 \paragraph{Drafter and decoding.}
 The drafter is the thinker of Qwen3-Omni-30B-A3B-Instruct~\citep{xu2025qwen3omni}.
 A noise-robust low-rank adapter on its audio encoder, trained on noisy UniST audio, is merged with interpolation weight 0.5~\citep{wortsman2022robust}; the language model itself is not fine-tuned.

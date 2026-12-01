@@ -6,6 +6,6 @@ The estimate is computed from four certificates whose reliability depends on the
 We fit it with a latent-state filter anchored to counterfactual survival labels; maximum likelihood alone is badly miscalibrated, while a logistic regression on the same certificates and labels performs on par, so the gain lies in the certificates and the survival target rather than in the estimator.
 A boundary-healing step stops commitments that end inside a subword token from corrupting the next draft, and helps any re-translation policy.
 We evaluate in one pipeline, with the same drafter, talker and healing for every commit rule, on real interpreting speech and on clean and noisy broadcast-style streams in both English--Chinese directions, against three external simultaneous systems and two offline references, and with computation-aware latency.
-On the same pipeline it is 1.0 ASR-BLEU above local agreement in \zhen{} and 0.4 in \enzh{} (not significant) at equal or lower latency, and at matched quality it speaks 0.10 (\enzh{}) and 0.30\,s (\zhen{}) earlier than cross-view agreement, an advantage that persists when computation is counted.
-External systems are 4.7--10.9 ASR-BLEU lower at similar latency.
+On the same pipeline it is 1.1 ASR-BLEU above local agreement in \zhen{} and 0.4 in \enzh{} (not significant) at equal or lower latency; its quality--latency curve lies above cross-view agreement in both directions, and at its default point it speaks 0.44 (\enzh{}) and 0.30\,s (\zhen{}) earlier, also when computation is counted.
+Three external systems are 4.7--10.9 ASR-BLEU lower at similar or higher latency.
 \end{abstract}

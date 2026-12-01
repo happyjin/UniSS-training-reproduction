@@ -31,31 +31,8 @@ Both rules are deterministic in agreement events: they cannot weigh evidence by 
 \section{Anchored Survival Commitment}
 \label{sec:method}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
-  font=\footnotesize, >=Latex, node distance=3.2mm,
-  box/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, minimum height=9mm, text width=14mm},
-  ours/.style={box, fill=blue!8, draw=blue!60!black},
-  arr/.style={->, semithick}]
-\node[box, text width=12.5mm] (x) {read $t$\\raw/enh.};
-\node[box, right=of x] (d) {drafter $f$\\$\hat{\bm{y}}^{(t)}, \hat{\bm{y}}'^{(t)}$};
-\node[ours, above=2.5mm of d] (g) {verifier $g$\\(\S\ref{sec:cert})};
-\node[box, right=of d, text width=16mm] (c) {certificates\\$a, v, s, c$};
-\node[ours, right=of c, text width=16mm] (h) {anchored filter\\$\pi_{i,t}$ (\S\ref{sec:hsmm}--\ref{sec:anchor})};
-\node[box, above=2.5mm of h, text width=17mm, minimum height=6mm] (u) {inputs $\bm{u}_t$};
-\node[ours, right=of h, text width=13mm] (r) {commit\\$\pi \ge \theta$ (\S\ref{sec:rule})};
-\node[ours, right=of r, text width=13mm] (k) {healing\\(\S\ref{sec:heal})};
-\node[box, right=of k, text width=11mm] (t) {talker\\speech};
-\draw[arr] (x) -- (d); \draw[arr] (x.north) |- (g.west); \draw[arr] (d) -- (c); \draw[arr] (g.east) -| (c.north);
-\draw[arr] (c) -- (h); \draw[arr] (u) -- (h); \draw[arr] (h) -- (r); \draw[arr] (r) -- (k); \draw[arr] (k) -- (t);
-\draw[arr, dashed] (k.south) -- ++(0,-4.5mm) -| node[pos=0.22, below]{healed forced prefix for read $t{+}1$} (d.south);
-\end{tikzpicture}
-\caption{\ours{} at one read. A frozen drafter writes drafts from a raw and an enhanced view; four certificates per position and acoustic inputs are filtered by a latent-state model anchored to survival; the longest prefix with $\pi_{i,t} \ge \theta$ is committed. Blue: our components.}
-\label{fig:overview}
-\end{figure}
 
-\ours{} replaces the agreement rule by three learned parts and one decoding step (\cref{fig:overview}).
+\ours{} replaces the agreement rule by three learned parts and one decoding step (overview in \cref{fig:overview}, \cref{app:hparams}).
 The drafter $f$ is never modified, and its draft from the raw view is the only source of committed content.
 
 \subsection{Certificates of Settledness, Including a Speech-Support Verifier}
@@ -165,19 +142,9 @@ n_t = n_{t-1} + \max\big\{k \ge 0 : \pi_{n_{t-1}+j,\,t} \ge \theta \ \text{ for 
 \label{eq:rule}
 \end{equation}
 the longest uncommitted run whose posterior clears $\theta$; temporal and cross-view agreement enter only as evidence and no longer as hard caps.
-A classical result motivates this form.
-
-\begin{proposition}[Single-unit threshold rule]
-\label{prop:threshold}
-Consider one unit whose survival $Y \in \{0,1\}$ is unknown.
-At each read the committer either commits, paying $\kappa > 0$ if $Y = 0$, or waits, paying $\lambda > 0$ and receiving new evidence.
-Assume the evidence is conditionally i.i.d.\ given $Y$, that a non-surviving unit may be revealed by revision at a constant rate, and that the horizon is unbounded.
-Then a constant $\theta^\star \in [0,1]$ exists such that committing at the first read with $P(Y = 1 \mid \text{evidence}) \ge \theta^\star$ is Bayes-optimal.
-\end{proposition}
-
-The proof (\cref{app:proof}) is the one-sided analogue of the optimality of the sequential probability ratio test~\citep{wald1948optimum}.
+A classical result motivates this form: if the evidence about one unit's survival were conditionally i.i.d., waiting cost a constant per read and the horizon were unbounded, committing at the first read whose posterior clears a constant threshold would be Bayes-optimal (\cref{prop:threshold}, \cref{app:proof}), the one-sided analogue of the sequential probability ratio test~\citep{wald1948optimum}.
 The deployed problem violates these assumptions: evidence quality varies with the audio, the horizon is finite, positions are coupled through the prefix and the playback queue, and the latent state switches rather than being fixed.
-Calibration is therefore necessary for a single threshold to mean the same thing at every read, but not sufficient for optimality; two reads with equal posteriors can warrant different actions when the next read differs in how informative it will be.
+Calibration is therefore necessary for a single threshold to mean the same thing at every read, but not sufficient for optimality.
 We use the proposition only to motivate the form of~\eqref{eq:rule}, select $\theta$ once on development data, and evaluate the full prefix policy empirically.
 
 \subsection{Boundary Healing for Subword Drafters}
