@@ -1,0 +1,257 @@
+\section{Single-Unit Threshold Rule}
+\label{app:proof}
+
+\begin{proposition}[Single-unit threshold rule]
+\label{prop:threshold}
+Consider one unit whose survival $Y \in \{0,1\}$ is unknown.
+At each read the committer either commits, paying $\kappa > 0$ if $Y = 0$, or waits, paying $\lambda > 0$ and receiving new evidence.
+Assume the evidence is conditionally i.i.d.\ given $Y$, that a non-surviving unit may be revealed by revision at a constant rate, and that the horizon is unbounded.
+Then a constant $\theta^\star \in [0,1]$ exists such that committing at the first read with $P(Y = 1 \mid \text{evidence}) \ge \theta^\star$ is Bayes-optimal.
+\end{proposition}
+
+
+Let $\pi \in [0,1]$ be the posterior probability that $Y = 1$.
+Because the evidence is conditionally i.i.d.\ given $Y$ and revision of a non-surviving unit occurs at a constant rate, $\pi$ is a sufficient statistic.
+Its one-step transition does not depend on time.
+Committing costs $C(\pi) = \kappa(1 - \pi)$.
+Waiting costs $\lambda$, followed by either a revision, which ends the problem at no further cost, or a new posterior $\pi'$.
+
+Fix any policy $\sigma$, that is, a map from observation histories to actions.
+Conditioned on $Y$, its expected total cost $J_\sigma(Y)$ does not depend on the prior.
+Hence its expected cost under prior $\pi$, $J_\sigma(\pi) = \pi J_\sigma(1) + (1-\pi) J_\sigma(0)$, is affine in $\pi$.
+The optimal value $V(\pi) = \inf_\sigma J_\sigma(\pi)$ is an infimum of affine functions and therefore concave.
+The same argument applies to the continuation value $W(\pi)$, the infimum over policies that wait at the first step.
+By the Bellman equation $V(\pi) = \min\{C(\pi), W(\pi)\}$, it is optimal to commit exactly on the set $\mathcal{S} = \{\pi : C(\pi) \le W(\pi)\}$.
+The function $W - C$ is concave, being concave minus affine.
+Moreover $W(1) \ge \lambda > 0 = C(1)$.
+The super-level set $\{\pi : W(\pi) - C(\pi) \ge 0\}$ of a concave function is an interval, and this one contains $1$, so $\mathcal{S} = [\theta^\star, 1]$ for some $\theta^\star$.
+Since $W$ does not depend on time under stationarity and an unbounded horizon, $\theta^\star$ is constant.
+The optimal policy commits at the first read with $\pi \ge \theta^\star$.
+This is the one-sided version of the classical Bayes solution to sequential testing~\citep{wald1948optimum,degroot1970optimal,shiryaev1978optimal}. \hfill$\square$
+
+The deployed problem violates these assumptions: evidence quality varies with the audio, the horizon is finite, positions are coupled through the prefix and the playback queue, and the latent state switches rather than being fixed.
+Calibration is therefore necessary for a single threshold to mean the same thing at every read, but not sufficient for optimality, and we evaluate the full prefix policy empirically.
+When evidence quality changes over time, or the horizon is finite, $W$ depends on time and the optimal threshold may drift.
+The HSMM absorbs part of this non-stationarity through the age and time inputs of its hazard and the reliability inputs of its emissions.
+Coupling between units, for example through the shared playback queue or blocked positions, also violates the assumptions.
+\Cref{app:anatomy} and the computation-aware replay (\cref{sec:compute}) examine such couplings empirically.
+
+\section{Voice and Talker Pipeline}
+\label{app:voice}
+
+All systems with our talker except B condition it on a voice prompt chosen at the first write, from the source audio heard so far (causal).
+A speaker-embedding posterior is computed by a closed-form isotropic Kalman update~\citep{kalman1960new} over per-second TitaNet embeddings~\citep{koluguri2022titanet}.
+Each segment embedding is projected by a learned linear residual map and weighted by a learned, reliability-dependent precision.
+This filter was trained end to end in earlier work of ours on open LibriSpeech and AISHELL-1 mixtures.
+Its posterior mean at the first write is the target of an analysis-by-synthesis search over the talker's global voice tokens~\citep{wang2025spark}.
+The search scores re-synthesised candidates by cosine similarity to the target.
+The same model also contains a learned onset gate; we do not use it, because it learned never to wait.
+Compared with a target computed from the whole prompt, the Kalman target gives equal or slightly lower speaker similarity (by at most 0.01).
+The similarity and PESQ gains over B in \cref{app:full} come mainly from the search, which is identical for all non-B rows.
+B uses the source speech as the voice prompt.
+
+\section{Additional Results}
+\label{app:full}
+\label{app:rules}
+
+\paragraph{Per condition.}
+\Cref{tab:cellsbb} splits the gain over B and the three ladder steps by test condition.
+
+\begin{table}[h]
+\centering
+\caption{Per condition, on the items of \cref{tab:main}: \ours{} minus B and the three ladder steps of \cref{tab:ladder}, $\Delta$ASR-BLEU / $\Delta$speech LAAL (s); bold: 95\% cluster-bootstrap interval excludes zero.}
+\label{tab:cellsbb}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{llccccc}
+\toprule
+& & \multicolumn{2}{c}{RealSI} & \multicolumn{3}{c}{OBSI} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Comparison & Dir. & clean & noisy & clean & id noise & ood noise \\
+\midrule
+\tabinput{generated/tab_cells_bb_v3.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Order of the ladder.}
+\Cref{tab:ladder} adds the adapter before the commit module.
+In the other order, the commit module on the stock drafter gives +0.52 [+0.02, +0.99] (\enzh{}) and +1.17 [+0.33, +1.99] (\zhen{}) ASR-BLEU at +0.03 [$-$0.02, +0.08] and +0.16 [+0.10, +0.22]\,s, and the adapter on top gives +0.24 [$-$0.24, +0.78] and +1.47 [+0.61, +2.42] at $-$0.12 [$-$0.17, $-$0.08] and $-$0.17 [$-$0.23, $-$0.12]\,s.
+The filter was trained on rollouts of the adapted drafter and is used on the stock drafter without refitting, so its gain carries over to a drafter it was not trained on.
+
+\paragraph{Other commit rules on the same pipeline.}
+All rules below run with the adapter, healing, verifier, talker settings and playback of \ours{}; only the cut of each read differs (\cref{tab:full,tab:delta}).
+Against LA-2, \ours{} gains 1.05 ASR-BLEU in \zhen{} at 0.06\,s more latency and 0.37 in \enzh{} (interval includes zero) at 0.09\,s less: this is the commit-module step of \cref{tab:ladder}.
+Cross-view agreement (LA-2+CV) is the strongest rule.
+At \ours{}'s dev-selected point it is 0.49 ASR-BLEU better in \enzh{} but 0.44\,s later; raising \ours{}'s threshold to 0.85 gives 0.34 [$-$0.04, +0.70] more ASR-BLEU than LA-2+CV at 0.05\,s lower latency, and in \zhen{} the dev-selected point already matches it 0.30\,s earlier.
+LA-3 waits one more second; at that slow end it is 0.40 (\enzh{}) and 0.12 (\zhen{}, not significant) ASR-BLEU better than \ours{} at $\theta = 0.95$ and 0.32 and 0.14\,s later.
+TAF, the hard gates and the maximum-likelihood filter fall below \ours{}'s curve, and hold-$k$ loses 3--12 ASR-BLEU because a fixed hold-back cannot tell stable from unstable tails.
+
+\begin{table}[h]
+\centering
+\caption{All systems, five-condition means: ASR-BLEU, text BLEU, speech LAAL (s), EndOffset (s), within-utterance pauses per utterance (NP) and their total duration (PT, s), and ASR-COMET.}
+\label{tab:full}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+System & ASR-BLEU & BLEU & LAAL & EO & NP & PT & ASR-COMET \\
+\midrule
+\tabinput{generated/tab_full.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\ours{} minus each system on the same pipeline and the offline reference: $\Delta$ASR-BLEU and $\Delta$speech LAAL (s) with 95\% cluster-bootstrap intervals; bold intervals exclude zero.}
+\label{tab:delta}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{\enzh{}} & \multicolumn{2}{c}{\zhen{}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+System & $\Delta$ASR-BLEU & $\Delta$LAAL & $\Delta$ASR-BLEU & $\Delta$LAAL \\
+\midrule
+\tabinput{generated/tab_delta.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Per condition: \ours{} minus LA-2+CV and minus LA-2, $\Delta$ASR-BLEU / $\Delta$speech LAAL (s); bold: 95\% cluster-bootstrap interval excludes zero.}
+\label{tab:cells}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{llccccc}
+\toprule
+& & \multicolumn{2}{c}{RealSI} & \multicolumn{3}{c}{OBSI} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Comparison & Dir. & clean & noisy & clean & id noise & ood noise \\
+\midrule
+\tabinput{generated/tab_cells.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Boundary healing on other policies.}
+In \enzh{}, 8.1\% of non-final commitments end inside a multi-character token.
+Healing adds 0.56--0.67 ASR-BLEU in \enzh{} to every policy we ran with and without it (LA-2, LA-2+CV and \ours{}; the talker-rate change between these runs moves \enzh{} ASR-BLEU by at most 0.02), and its constraint never failed in 525 uses.
+With English output the commit units never split a token (0 of 6{,}419 commitments), so healing never triggers in \zhen{}.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.78\linewidth]{figures/reliability_v3.pdf}
+  \caption{Reliability of survival estimates. Left: held-out positions of the logging policy (54{,}285 position--reads, logged labels). Right: \ours{}'s own development runs, re-decoded counterfactually. Bins with at least 200 positions.}
+  \label{fig:rel}
+\end{figure}
+
+\paragraph{Calibration and ablations.}
+\Cref{fig:rel} shows reliability diagrams, \cref{tab:calib} the held-out calibration behind them, and \cref{tab:abl} the held-out AUC and ECE of the certificate ablations of \cref{fig:forest}.
+
+\begin{table}[h]
+\centering
+\caption{Held-out calibration of survival estimators (54{,}285 uncommitted position--reads of LA-2+CV rollouts, logged labels; utterance-cluster 95\% interval for ECE).}
+\label{tab:calib}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Estimator & ECE$\downarrow$ & NLL$\downarrow$ & Brier$\downarrow$ & AUC$\uparrow$ & ECE 95\% CI \\
+\midrule
+\tabinput{generated/tab_calib.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Certificate and input ablations (logged labels). Held-out AUC / ECE, and test differences to \ours{} with logged labels at each variant's dev-selected threshold ($\Delta$ASR-BLEU / $\Delta$LAAL in s).}
+\label{tab:abl}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+& & & \multicolumn{2}{c}{\enzh{}} & \multicolumn{2}{c}{\zhen{}} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Variant & AUC & ECE & $\Delta$ASR & $\Delta$LAAL & $\Delta$ASR & $\Delta$LAAL \\
+\midrule
+\tabinput{generated/tab_abl.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Computation on one H200, one stream (200 test items per direction). Per-read compute p50 / p95 (ms) and its parts; RTF of the Thinker side; speech LAAL (s) on the simulated timeline, with the Thinker's measured computation, and with talker synthesis added.}
+\label{tab:compute}
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccccccccc}
+\toprule
+Dir. & Policy & read p50/p95 & drafter & enhancer & filter & RTF & LAAL sim. & + Thinker & + talker \\
+\midrule
+\tabinput{generated/tab_compute.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Oracle commit layer.}
+The oracle decodes, at every read, the whole utterance from the same healed prefix and commits the longest prefix of the draft that this decode keeps.
+It uses the future and only bounds what a commit rule on this drafter can gain (\cref{sec:main}).
+
+\paragraph{Run-to-run variation.}
+Repeating two complete test configurations (\enzh{} $\theta = 0.60$, \zhen{} $\theta = 0.75$) changes ASR-BLEU by $-$0.10 [$-$0.29, +0.09] and $-$0.04 [$-$0.49, +0.39] and speech LAAL by at most 0.015\,s; the pipeline is not bit-exact across runs, and differences of this size are noise.
+
+\paragraph{Data efficiency.}
+Trained on 5, 10, 25, 50 and 100\% of the training rollouts (sampled by utterance), the anchored filter reaches held-out NLL 0.640, 0.641, 0.640, 0.642 and 0.639, the MLP 0.590, 0.589, 0.588, 0.584 and 0.584, and the GRU 0.607, 0.602, 0.612, 0.611 and 0.599.
+The structured filter has no data-efficiency advantage at this scale: the MLP trained on 5\% of the data is better calibrated than the filter trained on all of it.
+
+\paragraph{External systems.}
+SeamlessStreaming runs the official SimulEval agent with its default decision threshold 0.5, minimum starting wait 192 and unit chunk size 50 in fp32; its speech segments are written when emitted.
+X-Translator runs its release configuration (Qwen3-ASR-1.7B, LMT-60-8B, X-Voice) on a simulated source clock.
+Hy-SimulMT-30B-A3B runs through SimulInfer's own policy in its standard and short-chunk modes; each committed block is spoken by Qwen3-TTS-12Hz-0.6B-Base with an x-vector clone of the source heard up to the first commitment, as in SimulInfer's speech back end.
+Qwen3-Omni's native offline system uses its own thinker, talker and preset voice.
+All external outputs are scored with our ASR and the same playback simulator; computation is not counted for any system in the main tables.
+
+\section{Latency Anatomy}
+\label{app:anatomy}
+
+A unit is written correctly and stable within 0.07--0.15\,s, but about half of the units then wait one more read before commitment; half-second reads cut speech LAAL by almost a second but cost 9--10 BLEU without retraining the estimator.
+Across the tested variants, an additional read after estimated stabilisation accounts for much of the remaining decision delay; this is an empirical observation about the tested certificates and rules, not an information-theoretic limit (\cref{sec:main} gives the oracle bound).
+
+\section{Development Log and Negative Results}
+\label{app:negative}
+
+Every change was registered in a dated log before its numbers were computed.
+The test sets were scored only for registered configurations.
+The following designs were registered, run, and did not improve the system:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{A blocking-aware threshold} (a simplification of Weitzman's reservation-value rule~\citep{weitzman1979optimal}) commits an uncertain position together with the confident run behind it; on dev it acts like a slightly lower threshold, so v2 uses the plain threshold throughout.
+  \item \textbf{Unsupervised HSMMs with per-direction parameters} were replaced by one joint model, to satisfy the single-model constraint; neither was calibrated without anchoring.
+  \item \textbf{Correlation-aware emissions}: a joint categorical over the certificate tuple, conditioned on the previous read's evidence. ECE fell from 0.310 to 0.208, but AUC dropped by 0.010.
+  \item \textbf{A risk-budget prefix rule} allowed commitment across a single low-posterior dip. Development BLEU fell by 2.6--3.9: the dips are real revision points.
+  \item \textbf{Queue-aware commitment} commits only when the playback queue would otherwise idle. It gives fewer pauses but 0.13--0.22\,s more speech LAAL.
+  \item \textbf{Sampled-continuation consistency} ($K = 6$ samples per read) runs in real time, with per-read 95th-percentile overhead of 236--286\,ms. AUC on anticipated units rose by only 0.010--0.015.
+  \item \textbf{Regret-based commitment}: early commits are costly when wrong (sentence BLEU $-6$ to $-8$ for non-surviving units), but harm is predictable only at AUC 0.69--0.74; \textbf{half-second reads}: see \cref{app:anatomy}.
+  \item \textbf{Training the drafter to stop at the support boundary}, i.e.\ using the verifier as translator, is 0.6--0.8\,s slower (\cref{tab:main}).
+  \item \textbf{Token-level reinforcement learning} with counterfactual branching, and \textbf{evolution strategies}, were tried for the drafter. Pre-checks showed that the pipeline is chaotic under floating-point perturbation: null branches differ in 1.6--2.5\% of units, which swamps the learning signal.
+  \item \textbf{Character-exact evidence}: marginalising the drafter's first-token probability over tokens compatible with a healed prefix changed neither BLEU nor latency.
+  \item \textbf{A source-future adapter on the drafter}: a LoRA trained to translate full utterances and, at a random read, to transcribe the heard audio and continue with the next second of source speech; the HSMM was refitted on its rollouts.
+  At a fixed threshold it commits 0.31\,s earlier on development data and 0.34\,s earlier on test data, so source anticipation does let content settle sooner.
+  Its development BLEU rose by 0.9--3.7 points, but \enzh{} test ASR-BLEU fell by 2.5 points at the same threshold, and the loss is concentrated on the broadcast streams (text BLEU $-1.9$ to $-2.3$) rather than on real interpreting ($-0.4$ to $+0.5$).
+  Whole-utterance decoding on held-out read speech explains the loss: outputs grow 3--5\% longer because the adapter keeps continuing past the end of complete audio, i.e.\ the model cannot tell truncated from finished input.
+  Halving the adapter, decoding the final read with the base drafter, capping commitments by agreement with the base drafter, and moving to the quality threshold all stay on or below the base drafter's quality--latency curve.
+  \item \textbf{A prefix-to-full translation adapter} (partial audio $\rightarrow$ full reference), used only on non-final reads, gives a direction-dependent result.
+  On \zhen{} it matches the quality point's ASR-BLEU ($+0.10$; per-condition 95\% intervals all include 0) with speech LAAL lower in all five conditions (mean $-0.12$\,s; interval excludes 0 in four).
+  On \enzh{}, where clause order changes most, its drafts are revised more often and ASR-BLEU falls by 0.8.
+  \item \textbf{Anticipation as evidence}: agreement between the prefix-to-full draft and the base draft as a fifth emission, with the base draft still the committed text.
+  It raises held-out AUC by 0.024 but worsens ECE to 0.124; on test it is $-0.55$ ASR-BLEU on \enzh{}, with the whole loss on the broadcast streams.
+  The reliability of anticipation learned in-domain does not transfer.
+  \item \textbf{Minimum-Bayes-risk drafting} (chrF utility, greedy plus 6--8 samples): at the final read only it changes a third of the tails but not ASR-BLEU ($+0.08$ / $-0.02$); at every read it adds 0.33--0.42 ASR-BLEU at 0.12--0.14\,s more speech LAAL, which is on the same quality--latency curve.
+\end{itemize}

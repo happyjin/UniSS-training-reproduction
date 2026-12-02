@@ -1,0 +1,178 @@
+{
+ "tok": {
+  "p3h8/en2zh": {
+   "nonfinal_commits": 6568,
+   "inside_token": 535,
+   "share": 0.08145554202192448
+  },
+  "p3h8/zh2en": {
+   "nonfinal_commits": 6419,
+   "inside_token": 0,
+   "share": 0.0
+  },
+  "p3hk/en2zh": {
+   "nonfinal_commits": 6664,
+   "inside_token": 525,
+   "share": 0.07878151260504201
+  },
+  "p3hk/zh2en": {
+   "nonfinal_commits": 6384,
+   "inside_token": 0,
+   "share": 0.0
+  }
+ },
+ "heal": {
+  "en2zh": {
+   "heal_set": 525,
+   "heal_fail": 0,
+   "mid_commits": 525,
+   "commits_nonfinal": 6664,
+   "reads_nonfinal": 13069
+  },
+  "zh2en": {
+   "heal_set": 0,
+   "heal_fail": 0,
+   "mid_commits": 0,
+   "commits_nonfinal": 0,
+   "reads_nonfinal": 14745
+  }
+ },
+ "mono": {
+  "en2zh": {
+   "reads": 9934,
+   "reads_with_violation": 0.8351117374672841,
+   "pairs": 96480,
+   "violating_pairs": 0.19267205638474294,
+   "mean_violation": 0.07213787723922749
+  },
+  "zh2en": {
+   "reads": 13833,
+   "reads_with_violation": 0.7969348659003831,
+   "pairs": 87058,
+   "violating_pairs": 0.30160352868202805,
+   "mean_violation": 0.10174433484404159
+  }
+ },
+ "book": {
+  "en2zh": {
+   "sequences": 82343,
+   "observations": 250286,
+   "mean_len": 3.0395540604544404,
+   "share_gt16": 0.0,
+   "share_with_gap": 0.02085180282476956,
+   "share_committed_nonfinal": 0.5870687247246275,
+   "labelled": 168830
+  },
+  "zh2en": {
+   "sequences": 55491,
+   "observations": 166584,
+   "mean_len": 3.002000324376926,
+   "share_gt16": 0.0,
+   "share_with_gap": 0.012416427889207259,
+   "share_committed_nonfinal": 0.5932133138707177,
+   "labelled": 111726
+  }
+ },
+ "drop": {
+  "en2zh/B_b": {
+   "dropped": {
+    "asr": 33.09094929464052,
+    "text": 36.81317812819894
+   },
+   "kept": {
+    "asr": 33.096675214734276,
+    "text": 36.81839168099958
+   }
+  },
+  "en2zh/N": {
+   "dropped": {
+    "asr": 34.360147047113934,
+    "text": 37.978644992978445
+   },
+   "kept": {
+    "asr": 34.23886328279298,
+    "text": 37.70844482211048
+   }
+  },
+  "en2zh/p3x": {
+   "dropped": {
+    "asr": 33.53764065884121,
+    "text": 36.959249202012884
+   },
+   "kept": {
+    "asr": 33.41177954991083,
+    "text": 36.69148072220019
+   }
+  },
+  "en2zh/p3h8": {
+   "dropped": {
+    "asr": 33.98512209422819,
+    "text": 37.431894751330745
+   },
+   "kept": {
+    "asr": 33.98810144126261,
+    "text": 37.43386257496247
+   }
+  },
+  "en2zh/p3hk": {
+   "dropped": {
+    "asr": 34.52458828120145,
+    "text": 38.006875912759746
+   },
+   "kept": {
+    "asr": 34.52755899733212,
+    "text": 38.00862118751488
+   }
+  },
+  "zh2en/B_b": {
+   "dropped": {
+    "asr": 22.95476870097707,
+    "text": 24.045240285945017
+   },
+   "kept": {
+    "asr": 22.95476870097707,
+    "text": 24.045240285945017
+   }
+  },
+  "zh2en/N": {
+   "dropped": {
+    "asr": 25.59117324387463,
+    "text": 26.37939965812751
+   },
+   "kept": {
+    "asr": 25.59117324387463,
+    "text": 26.37939965812751
+   }
+  },
+  "zh2en/p3x": {
+   "dropped": {
+    "asr": 24.365865498572937,
+    "text": 25.117997983552804
+   },
+   "kept": {
+    "asr": 24.365865498572937,
+    "text": 25.117997983552804
+   }
+  },
+  "zh2en/p3h8": {
+   "dropped": {
+    "asr": 25.38122781676314,
+    "text": 26.525179432571065
+   },
+   "kept": {
+    "asr": 25.38122781676314,
+    "text": 26.525179432571065
+   }
+  },
+  "zh2en/p3hk": {
+   "dropped": {
+    "asr": 25.645308475367592,
+    "text": 26.468313792483933
+   },
+   "kept": {
+    "asr": 25.645308475367592,
+    "text": 26.468313792483933
+   }
+  }
+ }
+}

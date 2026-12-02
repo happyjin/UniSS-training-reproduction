@@ -1,0 +1,43 @@
+\section{Introduction}
+\label{sec:intro}
+
+Simultaneous speech-to-speech translation (SimulS2ST) must start speaking the translation before the speaker has finished.
+Recent speech language models such as Qwen3-Omni~\citep{xu2025qwen3omni} translate speech accurately when they hear the whole utterance.
+The most direct way to run them simultaneously is re-translation~\citep{arivazhagan2020retranslation,machacek2023turning}: every $\Delta$ seconds the model re-drafts the full translation from all audio heard so far, and a commit rule decides how much of the draft is handed to the speech synthesizer.
+The standard system pairs an unmodified model with local agreement~\citep{liu2020low,polak2022cuni}, which commits the longest common prefix of the two most recent drafts.
+
+Two things limit this system, and we address both.
+First, the drafter mishears in noise, and no commit rule can repair content the drafter never writes correctly.
+Adapting the language model to noisy speech is the obvious fix, but it also moves the translations towards the register of the adaptation data.
+We adapt only the audio encoder and leave the language model untouched.
+Second, agreement is a weak proxy for correctness.
+A full-sentence model completes partial input with a plausible guess, and two consecutive guesses often coincide, so local agreement commits anticipations that a later read overturns.
+Adding further checks as hard constraints removes some of these errors, but each check delays speech.
+
+We therefore ask what the commit rule should predict.
+Committing position $i$ at read $t$ is harmless exactly when the drafter, continuing from what is already committed but hearing the whole utterance, would write the same prefix anyway.
+We call this event \emph{counterfactual survival} and estimate its probability for every uncommitted position from four certificates:
+agreement across reads; agreement between a raw and an enhanced view of the audio; a learned \emph{support verifier} that judges whether the heard speech already expresses the content; and the drafter's own confidence.
+How far each certificate can be trusted depends on the acoustics, so an input-driven latent-state filter combines them.
+The commit rule commits the longest prefix whose estimate clears a single threshold.
+The estimate must be tied to survival: trained by maximum likelihood alone, the filter is badly miscalibrated (expected calibration error 0.31).
+Anchoring it to survival labels lowers the error to 0.08, and re-decoded counterfactual labels avoid the self-fulfilling labels of the logging policy.
+Finally, commitments can end inside a subword token and leave the next draft an unnatural token split.
+\emph{Boundary healing} repairs the next prompt without changing what is spoken.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/teaser_v3.pdf}
+  \caption{Quality and speech latency on the test benchmark (five-condition means). Arrows add our components to the baseline B one at a time (\cref{tab:ladder}); the blue curve is \ours{} at three thresholds. Grey squares are other commit rules on our full pipeline; triangles are published systems with their own speech generation.}
+  \label{fig:frontier}
+\end{figure}
+
+We call the resulting system \ours{} (\emph{Anchored Survival Commitment}) and evaluate it in both English--Chinese directions, with one bidirectional model for every trained component, on real interpreting speech~\citep{cheng2024realsi} and on broadcast-style streams under clean, in-distribution and out-of-distribution noise.
+Against the same system without our components, \ours{} gains 1.4 (\enzh{}) and 2.7 (\zhen{}) ASR-BLEU at equal or lower simulated speech latency, and published SimulS2ST systems stay 4.7--10.9 ASR-BLEU below (\cref{fig:frontier}).
+Our contributions are:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item An encoder-only noise-robust adapter that improves the drafter's perception without changing its language model (\cref{sec:enc}).
+  \item Commitment as estimation of counterfactual survival with a single threshold, from four certificates whose reliability depends on the acoustics, including a speech-support verifier; an input-driven latent-state filter anchored to counterfactual survival labels combines them (\cref{sec:setting,sec:cert,sec:hsmm,sec:anchor,sec:rule}).
+  \item Boundary healing for subword drafters (\cref{sec:heal}).
+  \item An evaluation in one pipeline. It includes a step-by-step ladder from the baseline with confidence intervals, component ablations, published systems, offline references and computation-aware latency (\cref{sec:exp}).
+\end{itemize}

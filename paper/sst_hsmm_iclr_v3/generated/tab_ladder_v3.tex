@@ -1,0 +1,10 @@
+B (absolute) & 33.33 & 3.36 & 22.95 & 3.76 \\
+\midrule
+\quad + boundary healing, talker rate, voice prompt & \textbf{+0.61}\,{\tiny[+0.20, +0.99]} & \textbf{$-$0.04}\,{\tiny[$-$0.06, $-$0.01]} & +0.07\,{\tiny[$-$0.49, +1.02]} & +0.01\,{\tiny[$-$0.01, +0.02]} \\
+\quad + noise-robust encoder adapter (\cref{sec:enc}) & +0.39\,{\tiny[$-$0.19, +1.04]} & 0.00\,{\tiny[$-$0.03, +0.03]} & \textbf{+1.59}\,{\tiny[+0.74, +2.38]} & \textbf{$-$0.07}\,{\tiny[$-$0.11, $-$0.04]} \\
+\quad + survival commit module, replacing LA-2 & +0.37\,{\tiny[$-$0.16, +0.90]} & \textbf{$-$0.09}\,{\tiny[$-$0.14, $-$0.04]} & \textbf{+1.05}\,{\tiny[+0.53, +1.64]} & \textbf{+0.06}\,{\tiny[+0.01, +0.12]} \\
+\qquad certificates + latent-state model, max.\ likelihood & +0.21\,{\tiny[$-$0.26, +0.64]} & \textbf{+0.09}\,{\tiny[+0.04, +0.14]} & \textbf{+0.72}\,{\tiny[+0.29, +1.20]} & \textbf{+0.12}\,{\tiny[+0.07, +0.16]} \\
+\qquad + anchoring to survival (\cref{sec:anchor}) & +0.14\,{\tiny[$-$0.24, +0.49]} & \textbf{$-$0.14}\,{\tiny[$-$0.17, $-$0.10]} & +0.32\,{\tiny[$-$0.17, +0.75]} & $-$0.02\,{\tiny[$-$0.06, +0.01]} \\
+\qquad + counterfactual labels & +0.02\,{\tiny[$-$0.21, +0.24]} & \textbf{$-$0.04}\,{\tiny[$-$0.06, $-$0.02]} & +0.01\,{\tiny[$-$0.29, +0.43]} & \textbf{$-$0.03}\,{\tiny[$-$0.05, $-$0.02]} \\
+\midrule
+\textbf{Full system minus B} & \textbf{+1.36}\,{\tiny[+0.73, +2.05]} & \textbf{$-$0.13}\,{\tiny[$-$0.18, $-$0.07]} & \textbf{+2.71}\,{\tiny[+1.90, +3.99]} & 0.00\,{\tiny[$-$0.07, +0.06]} \\

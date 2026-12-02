@@ -1,0 +1,18 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+An encoder-only adapter that improves what the drafter hears, an anchored survival estimate from four speech certificates that decides what is committed, and boundary healing raise re-translation SimulS2ST by 1.4 and 2.7 ASR-BLEU over the same system without them, at equal or lower simulated latency; each is significant in at least one direction.
+Most of the remaining quality lies in the drafter (an oracle commit layer adds at most 1.2 ASR-BLEU).
+
+\paragraph{Limitations.}
+One language pair, one drafter family and 1\,s reads; the first ladder step changes healing and two talker settings at once; the estimate is optimistic near the threshold; earlier commitment adds pauses (\cref{app:full}); latency is simulated, and counting computation with our non-streaming enhancer removes the latency advantage over B (\cref{sec:compute}); no listening test.
+
+\paragraph{Ethics statement.}
+Simultaneous translation that clones the speaker's voice can be misused for impersonation.
+Our voice pipeline only conditions on the current speaker's own speech, heard before the first output; deployments should obtain the speaker's consent and disclose that the voice is synthetic.
+All training data are openly licensed research corpora, and the test sets are used for evaluation only.
+
+\paragraph{Reproducibility statement.}
+\Cref{app:hparams} lists all hyperparameters and the operating-point rule, \cref{app:enc} the encoder adapter, \cref{app:data} the data construction, \cref{app:stats} the metrics and the bootstrap, \cref{app:bookkeeping} the position bookkeeping, and \cref{app:proof} the proof of \cref{prop:threshold}.
+Every configuration, including the external systems, was registered in a dated log before its test run (\cref{app:negative}).
+We will release code, the encoder adapter, the trained verifier and estimators, the benchmark construction scripts and the playback simulator.

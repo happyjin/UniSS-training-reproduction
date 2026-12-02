@@ -1,0 +1,24 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Read/write policies.}
+Fixed policies such as wait-$k$~\citep{ma2019stacl} read a constant lead before each write.
+Adaptive policies learn when to write through monotonic attention~\citep{arivazhagan2019monotonic,ma2020mma}.
+The Hidden Markov Transformer~\citep{zhang2023hmt} treats the moment of each target token as a latent variable.
+Other policies use cross-attention for offline speech models~\citep{papi2023attention,papi2023alignatt,papi2024streamatt} or prompt and fine-tune LLMs~\citep{koshkin2024transllama,ouyang2025taf,cheng2025liveinterpret}.
+We instead keep a full-sentence speech LLM frozen and decide how much of its revisable draft to commit, as in re-translation with local agreement or a fixed hold-back of the last $k$ units~\citep{arivazhagan2020retranslation,liu2020low,polak2022cuni,machacek2023turning}.
+TAF~\citep{ouyang2025taf} commits what translations of sampled source futures agree on (speech adaptation in \cref{app:rules}).
+HMT learns when to write inside the translator; \ours{} estimates, from outside a frozen drafter, whether drafted content will survive.
+
+\paragraph{Simultaneous speech-to-speech translation.}
+SimulS2ST systems include StreamSpeech~\citep{zhang2024streamspeech}, Seamless~\citep{seamless2023}, Hibiki~\citep{labiausse2025hibiki}, cascades such as X-Translator~\citep{zhao2026xtranslator}, and LLM-based systems~\citep{deng2025simuls2s,hysimulmt2026,cheng2025liveinterpret}.
+We compare with the ones that support English--Chinese and release weights, each with its own speech generation (\cref{sec:setup}).
+Speech LLMs with an integrated talker~\citep{xu2025qwen3omni,uniss2025} make re-translation attractive, because quality comes from an offline model whose language model stays unmodified; we adapt only its audio encoder with a low-rank adapter~\citep{hu2022lora} and merge it by weight interpolation~\citep{wortsman2022robust}.
+Committed text also waits for the talker and earlier audio, so we measure length-adaptive average lagging~\citep{papi2022over} on the playback timeline.
+
+\paragraph{Latent-state models, calibration and stopping.}
+HSMMs model explicit durations~\citep{yu2010hsmm}, and input-output HMMs let exogenous inputs drive transitions and emissions~\citep{bengio1995iohmm}; both are classically fitted with EM~\citep{dempster1977em,rabiner1989tutorial}.
+Hybrid generative--discriminative objectives combine the two likelihoods~\citep{bishop2007generative}.
+We use one to fix the meaning of a latent state whose filtering posterior feeds a decision.
+Posterior thresholds solve sequential decisions with linear waiting cost~\citep{wald1948optimum,degroot1970optimal,shiryaev1978optimal}, but only on calibrated posteriors~\citep{guo2017calibration}.
+Prompts that end inside a subword token are handled by character- and byte-level marginalisation~\citep{vieira2025characters,phan2025exact} and token healing~\citep{lundberg2023tokenhealing}; re-translation creates them at every read.

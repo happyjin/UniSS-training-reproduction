@@ -1,0 +1,116 @@
+\section{Experiments}
+\label{sec:exp}
+
+We ask four questions.
+\textbf{RQ1}: Is the full system better than the same system without our components, and than published systems?
+\textbf{RQ2}: Where does the gain come from?
+\textbf{RQ3}: What matters inside the commit module?
+\textbf{RQ4}: Does the result hold when computation is counted?
+
+\subsection{Setup}
+\label{sec:setup}
+
+\paragraph{Systems.}
+The baseline B is the same re-translation system without any of our components: the stock Qwen3-Omni thinker~\citep{xu2025qwen3omni} as drafter, LA-2 as commit rule, no healing, and the talker (UniSS~\citep{uniss2025}) at its default speaking rate with the source speech as voice prompt.
+\ours{} adds, in this order, (i) boundary healing together with two talker settings that we do not claim as contributions (a faster speaking rate and a voice prompt chosen causally from the source, \cref{app:voice}), (ii) the encoder adapter, and (iii) the survival commit module with the verifier and the filter anchored on counterfactual labels.
+Reads are $\Delta = 1$\,s apart, DeepFilterNet3~\citep{schroeter2023deepfilternet} produces the enhanced view causally, and every trained component is one model for both directions.
+We also run published systems with official weights and their own speech generation: SeamlessStreaming~\citep{seamless2023}, X-Translator~\citep{zhao2026xtranslator}, and Hy-SimulMT~\citep{hysimulmt2026} in both modes, spoken by its Qwen3-TTS back end~\citep{qwen3tts2026}, and two offline references: the same drafter on full utterances through our talker, and Qwen3-Omni's native offline speech translation.
+Other commit rules on our pipeline (LA-3, LA-2+CV, hold-$k$, hard gates, TAF) are in \cref{fig:frontier} and \cref{app:rules}.
+
+\paragraph{Data and metrics.}
+Training uses open data only (UniST~\citep{uniss2025}); $\theta$ is selected on held-out UniST and CoVoST~2 development sets (\cref{app:hparams}).
+The test benchmark has five conditions per direction (\cref{app:data}): RealSI~\citep{cheng2024realsi} interpreting speech, clean and noisy, and OpenBroadcast-SI (OBSI), CoVoST~2 test speech~\citep{wang2020covost2} in multi-speaker broadcast-style streams, clean and with in- and out-of-distribution noise.
+Every configuration was registered before its test run.
+Quality is ASR-BLEU (Whisper-large-v3~\citep{radford2023robust}, Paraformer~\citep{gao2023funasr}), text BLEU~\citep{post2018call} and ASR-COMET~\citep{rei2022comet}; latency is speech LAAL~\citep{papi2022over} from each unit's playback start on a simulated playback timeline.
+Numbers are five-condition means on the items common to all systems; differences come with 95\% intervals from a paired bootstrap over clusters of source speech (\cref{app:stats}).
+
+\subsection{RQ1: Overall Comparison}
+\label{sec:main}
+
+\begin{table}[t]
+\centering
+\caption{Test results, five-condition means. COMET is ASR-COMET ($\times 100$), LAAL is speech LAAL (s). B and \ours{} share talker and playback simulator; published systems use their own speech generation.}
+\label{tab:main}
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+& \multicolumn{4}{c}{\enzh{}} & \multicolumn{4}{c}{\zhen{}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+System & ASR-BLEU$\uparrow$ & BLEU$\uparrow$ & COMET$\uparrow$ & LAAL$\downarrow$ & ASR-BLEU$\uparrow$ & BLEU$\uparrow$ & COMET$\uparrow$ & LAAL$\downarrow$ \\
+\midrule
+\tabinput{generated/tab_main_v3.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\ours{} improves on B by 1.36 [+0.73, +2.05] ASR-BLEU in \enzh{} while speaking 0.13 [0.08, 0.18]\,s earlier, and by 2.71 [+1.90, +3.99] in \zhen{} at the same latency (0.00 [$-$0.07, +0.06]\,s); text BLEU (+1.2, +2.4) and ASR-COMET (+1.4, +2.2) agree (\cref{tab:main}).
+Raising $\theta$ moves \ours{} along one quality--latency curve, and no other commit rule on our pipeline reaches higher ASR-BLEU at equal or lower latency (\cref{fig:frontier}, \cref{app:rules}).
+All published systems are far below \ours{}: Hy-SimulMT by 4.7--7.3, X-Translator by 5.8--6.6 and SeamlessStreaming by 9.5--10.9 ASR-BLEU; the fastest, Hy-SimulMT in short-chunk mode, is 0.2\,s earlier and 6.4--7.3 lower.
+The same drafter on full utterances is 1.9 (\enzh{}) and 1.3 (\zhen{}) ASR-BLEU better at 2.4--3.1\,s more latency, and an oracle commit layer that knows the drafter's final output would add only 0.63 and 1.18 (\cref{app:rules}); most of the remaining gap lies in the drafter.
+
+\subsection{RQ2: Where Does the Gain Come From?}
+\label{sec:ladder}
+
+\begin{table}[t]
+\centering
+\caption{Adding our components to B one at a time. Each row is the difference to the row above, on the items of \cref{tab:main}, with 95\% cluster-bootstrap intervals; bold: interval excludes zero. Indented rows split the commit-module step. LAAL in seconds.}
+\label{tab:ladder}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{\enzh{}} & \multicolumn{2}{c}{\zhen{}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Step & ASR-BLEU & LAAL & ASR-BLEU & LAAL \\
+\midrule
+\tabinput{generated/tab_ladder_v3.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\Cref{tab:ladder} adds our components to B one at a time; the steps sum to the full gain, and each is significant in at least one direction.
+\textbf{Healing} adds 0.61 ASR-BLEU in \enzh{}, where commitments can end inside a multi-character token.
+In \zhen{} word commitments never split a token and healing never triggers, so this step measures the talker settings alone: +0.07, interval including zero.
+\textbf{The encoder adapter} is the largest step in \zhen{}, +1.59 ASR-BLEU with speech 0.08\,s earlier, and adds 0.39 in \enzh{}.
+\textbf{The commit module} adds 1.05 ASR-BLEU in \zhen{} at 0.06\,s more latency, and in \enzh{} makes speech 0.09\,s earlier at +0.37 ASR-BLEU (interval includes zero).
+Inside the module, the certificates bring the quality (+0.21, +0.72) at 0.09--0.12\,s more latency; anchoring removes this delay in \enzh{} ($-$0.14\,s), and counterfactual labels take off another 0.03--0.04\,s in both directions.
+The attribution does not hinge on the order: added to the stock drafter first, the commit module gives +0.52 [+0.02, +0.99] and +1.17 [+0.33, +1.99] ASR-BLEU, and the adapter on top then gives +0.24 and +1.47 with speech 0.12--0.17\,s earlier (\cref{app:rules}).
+
+\subsection{RQ3: What Matters Inside the Commit Module?}
+\label{sec:calib}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/rq3_forest_v3.pdf}
+  \caption{Variants of the commit module minus \ours{} with logged labels, each at its own dev-selected threshold: means and 95\% cluster-bootstrap intervals. Blue: significantly better, orange: significantly worse, grey: interval includes zero.}
+  \label{fig:forest}
+\end{figure}
+
+
+\paragraph{Certificates.}
+Every variant in \cref{fig:forest} is selected on dev at about the same quality, so a missing certificate shows up mostly as latency.
+Without the support verifier speech starts 0.14--0.23\,s later, and without temporal agreement up to 0.16\,s later; without cross-view agreement \enzh{} moves to a slower point (+0.43 ASR-BLEU, 0.19\,s later).
+Without drafter confidence, ASR-BLEU drops by 0.27--0.36 (intervals reaching zero) while speech starts up to 0.07\,s earlier.
+The acoustic reliability inputs change nothing measurable.
+
+\paragraph{Anchoring and labels.}
+Trained by maximum likelihood alone, the filter attaches its settled state to the most coherent cluster of evidence rather than to survival: its mean posterior is 0.18 while 48\% of positions survive, and its ECE is 0.31 (\cref{fig:rel} in \cref{app:full}).
+Anchoring lowers ECE to 0.08, which is what lets one threshold work; without it, speech starts 0.14\,s later in \enzh{}, and \zhen{} loses 0.33 ASR-BLEU (interval includes zero).
+Logged labels disagree with counterfactual ones for 11.3\% of positions, mostly positions that survive only because the logging policy committed them later; trained on counterfactual labels, \ours{} keeps its quality ($\pm 0.02$) and speaks 0.03--0.04\,s earlier, with intervals that exclude zero.
+
+\paragraph{The estimator.}
+With the certificates and the anchored target fixed, logistic regression performs on par ($-$0.12 and +0.07 ASR-BLEU, $|\Delta\mathrm{LAAL}| \le 0.005$\,s) and is better calibrated off-policy (ECE 0.01).
+The discriminatively trained filter is also on par, the GRU is 0.27--0.38 lower (intervals include zero), and the MLP is as accurate but 0.10--0.16\,s later.
+We therefore do not claim that the latent structure improves accuracy; it makes the estimate interpretable (a hazard of settling, reliability-dependent emissions).
+On \ours{}'s own runs, 82\% (\enzh{}) and 80\% (\zhen{}) of committed units survive counterfactually; near the threshold the estimate is optimistic, since positions with $0.6 \le \pi < 0.9$ survive 72\% and 66\% of the time (\cref{fig:rel}, right).
+
+\subsection{RQ4: Computation-Aware Latency}
+\label{sec:compute}
+
+We replay the test trajectories on one H200 with one stream and delay every commitment by its read's measured computation and the talker's synthesis (\cref{tab:compute}).
+\ours{} runs within real time (Thinker RTF 0.29--0.38), but a read costs more than for a one-view rule such as B's: re-enhancing the whole prefix takes about 170\,ms, the verifier 10--80\,ms and the filter 2\,ms.
+Counted in, this adds 0.13\,s (\enzh{}) and 0.34\,s (\zhen{}) to \ours{}'s latency relative to a one-view rule on the same trajectories.
+\ours{}'s latency advantage over B in \enzh{} then disappears, and in \zhen{} it becomes about 0.3\,s later than B; a streaming enhancer would remove most of this cost.

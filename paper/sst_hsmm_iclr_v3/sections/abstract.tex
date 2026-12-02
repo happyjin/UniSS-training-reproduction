@@ -1,0 +1,12 @@
+\begin{abstract}
+Re-translation runs an offline speech language model simultaneously: after every chunk of audio the model re-drafts the whole output, and a commit rule decides which prefix is spoken, irrevocably.
+The standard system pairs an unmodified model with local agreement, which commits whatever two consecutive drafts share.
+We improve both what the drafter hears and what is committed.
+An adapter trained only on the audio encoder makes the drafter robust to noise without changing its language model.
+For commitment, we estimate for every draft position the probability that the drafter, hearing the whole utterance from the same committed prefix, would write it anyway, and commit the longest prefix whose estimate clears one threshold.
+The estimate combines four certificates whose reliability depends on the audio, including a speech-support verifier, in a latent-state filter anchored to counterfactual survival labels; maximum likelihood alone is badly miscalibrated.
+Boundary healing keeps commitments that end inside a subword token from corrupting the next draft.
+On real interpreting speech and on clean and noisy broadcast-style streams in both English--Chinese directions, the full system gains 1.4 (English$\rightarrow$Chinese) and 2.7 (Chinese$\rightarrow$English) ASR-BLEU over the same system without our components, at equal or lower simulated speech latency.
+A step-by-step ladder shows that healing, the encoder adapter and the commit module each contribute significantly in at least one direction.
+Three published simultaneous systems are 4.7--10.9 ASR-BLEU lower.
+\end{abstract}
