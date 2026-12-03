@@ -1,0 +1,67 @@
+\subsection{Main Results}
+\label{sec:res-sys}
+
+\paragraph{\sys{} gives the best speaker-attributed speech on every set.} It obtains the highest cpASR-BLEU and
+tcpASR-BLEU on all three sets, including the out-of-domain AliMeeting meetings (Table~\ref{tab:main}), although the
+other systems receive our diarizer's speaker labels. Against B, whose text is identical, tcpASR-BLEU rises by 2.3,
+0.6 and 1.4 points while LAAL falls on every set: the playback layer improves quality and delay together.
+
+\paragraph{Lower delay without attribution is bought with content.} The public systems are not uniformly later than
+\sys{}: X-Translator is heard 0.2--0.3\,s earlier on two sets and SeamlessStreaming on one
+(Figure~\ref{fig:tradeoff}, Appendix~\ref{app:more}). They keep, however, only a third to three quarters of \sys{}'s
+tcpASR-BLEU: SeamlessStreaming translates each window as one speaker and X-Translator tracks speakers only to choose
+the cloned voice, so concurrent contributions are lost or misattributed. Both run zero-shot; the cascade, trained on
+our data, comes close to B's quality but is heard 0.3--0.4\,s later, and \sys{} is better and earlier on every set.
+
+\input{generated/v20/fig_decomp}
+
+\subsection{Where the Listener-Side Delay Is Removed}
+\label{sec:res-delay}
+
+\paragraph{The entire reduction comes from the queue and the last block.} As \sys{} and B commit identical text, every
+difference arises in the speech streams. Figure~\ref{fig:decomp} splits EndOffset into the Thinker's lag, the
+detector's wait, the queue wait and the last block; the first two barely change. Under B every stream produces more
+speech than its source holds (1.28--1.56\,s per second of source) and queues as in Eq.~\eqref{eq:backlog}; the
+playback layer brings this load to about one (0.94--1.05; Table~\ref{tab:decompfull}), which removes 74--78\% of the queue wait and shortens the
+last block. The reduction is largest on
+AliMeeting, whose streams queue longest: the queue depends only on speech durations and release times, so the
+playback layer, set on AMI, carries over to out-of-domain meetings without adaptation. The automatic MOS estimate
+rises on every set and similarity to each voice prompt is unchanged (Table~\ref{tab:speech}).
+
+\subsection{Out-of-Domain Generalisation and Robustness}
+\label{sec:res-robust}
+
+\paragraph{The gains hold under another recogniser, another metric and unseen meetings.} A second recogniser, not the one used for
+selection, and COMET both prefer \sys{} on every set (Table~\ref{tab:robust}, Appendix~\ref{app:more}). On eight AliMeeting meetings never
+decoded before, with systems and tests fixed in advance, \sys{} again improves tcpASR-BLEU, LAAL and EndOffset by at
+least the test-set margins.
+
+\paragraph{The proposed metrics agree with an independent one.} On AliMeeting, cpASR-BLEU and tcpASR-BLEU rank \sys{},
+B, X-Translator and SeamlessStreaming as DiariST's official speaker-attributed BLEU does (Table~\ref{tab:diarist}).
+They also respond to attribution alone: with the speaker labels it guesses itself, the cascade's \emph{text}
+reaches only 10.9 / 24.4 / 11.4 tcpBLEU, below its \emph{speech} with the diarizer's labels (18.4 / 31.0 / 16.2).
+
+\input{generated/v20/tab_overlap}
+\input{generated/v20/tab_ablation}
+
+\subsection{Ablation Analysis}
+\label{sec:res-ablation}
+\label{sec:res-overlap}
+
+\paragraph{Attributing a speaker-blind translation afterwards does not suffice.} We train two simultaneous Thinkers
+per direction alike, with speaker tokens and with them zeroed, and relabel the latter causally
+(Table~\ref{tab:overlap}). On both AMI sets, speaker tokens raise tcpBLEU on overlapped units by about eight and a
+half points, more than on all units, and concurrent-speaker recall by 17--26 points: once a speaker-blind model has
+merged two concurrent contributions, relabelling cannot split them, whereas speaker-first decoding
+(Eq.~\eqref{eq:serial}) translates them as two segments. AliMeeting qualifies the result: recall rises by 17 points
+and overlapped units slightly (9.18 vs.\ 8.55), while all units are 1.2 points lower.
+
+\paragraph{The backlog-aware rate removes most delay; the PA Talker removes more.} Table~\ref{tab:ablation} adds the
+components to B one at a time, on the same text. Read-level merging changes little; the backlog-aware rate of
+Eq.~\eqref{eq:rate} gives the largest step in quality and EndOffset, keeping each stream's load near one. Under the
+same rate rule, the PA Talker, trained on the CRF posterior, ends speech a further 0.15--0.23\,s earlier (R3 against
+R2), most on AliMeeting, whose streams queue longest, as expected if the backward messages of Eq.~\eqref{eq:w}
+favour shorter renderings where later blocks would wait. Its effect on quality is small: +0.3 tcpASR-BLEU on the
+two Zh$\rightarrow$En sets and none on En$\rightarrow$Zh. The budget set the operating point without tuning
+($\lambda^\star=0.50$ / $0.70$), and choosing the more intelligible of two samples adds quality without changing
+EndOffset.

@@ -1,0 +1,66 @@
+% v20 Figure 1: timeline of the two failures and of MIST on one overlap (schematic, common time axis),
+% and the measured share of B's EndOffset after text commitment (numbers of the delay decomposition).
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.765cm,y=0.40cm,font=\scriptsize,
+  seg/.style={draw=black!55,line width=0.3pt,rounded corners=0.8pt,inner sep=0pt,minimum height=0.29cm,anchor=west,font=\tiny},
+  lane/.style={anchor=east,font=\scriptsize,inner sep=1pt},
+  head/.style={anchor=west,font=\scriptsize\bfseries,inner sep=1pt,fill=white}]
+  % bar from #1 to #2 on row #3, style #4, label #5
+  \newcommand{\tlb}[5]{\node[seg,#4,minimum width={(#2-#1)*0.765cm}] at (#1,#3) {#5};}
+  % ---- shared markers: A2 ends, A2's text is committed
+  \draw[densely dashed,black!60,line width=0.3pt] (4.4,-0.45) -- (4.4,-13.9);
+  \draw[densely dotted,dqueue,line width=0.5pt] (4.9,-6.3) -- (4.9,-13.9);
+  \node[anchor=south,font=\tiny,inner sep=1pt] at (4.4,-0.45) {A2 ends};
+  \node[anchor=north west,font=\tiny,inner sep=1.5pt,text=dqueue] at (4.9,-13.95) {text of A2 committed};
+  % ---- source
+  \node[head] at (-0.95,0) {Source (one microphone)};
+  \node[lane] at (-0.08,-1) {A};\node[lane] at (-0.08,-2) {B};
+  \tlb{0}{2.2}{-1}{fill=spkA!30}{A1}\tlb{2.3}{4.4}{-1}{fill=spkA!30}{A2}
+  \tlb{1.6}{3.0}{-2}{fill=spkB!45}{B1}
+  % ---- (1) speaker-blind
+  \node[head] at (-0.95,-3.45) {(1) Speaker-blind translation, one stream};
+  \node[lane] at (-0.08,-4.45) {out};
+  \tlb{1.5}{4.2}{-4.45}{fill=black!12}{A1$'$}\tlb{4.9}{6.9}{-4.45}{fill=black!12}{A2$'$}
+  \node[anchor=west,font=\scriptsize,text=dqueue] at (6.95,-4.45) {B1$'$ lost};
+  % ---- (2) attributed, fixed-rate
+  \node[head] at (-0.95,-5.9) {(2) Speaker-attributed, fixed-rate speech (B)};
+  \node[lane] at (-0.08,-6.9) {A};\node[lane] at (-0.08,-7.9) {B};
+  \tlb{1.5}{5.6}{-6.9}{fill=spkA!30}{A1$'$}
+  \tlb{4.9}{5.6}{-6.9}{pattern=north east lines,pattern color=dqueue,draw=dqueue}{}
+  \tlb{5.6}{7.6}{-6.9}{fill=spkA!30}{A2$'$}
+  \tlb{3.2}{4.33}{-7.9}{fill=spkB!45}{B1$'$}
+  \fill[dpre] (4.4,-8.95) rectangle (4.9,-8.6);\fill[dqueue] (4.9,-8.95) rectangle (7.6,-8.6);
+  \node[anchor=east,font=\tiny,inner sep=1pt] at (4.38,-8.78) {EndOffset of A2};
+  % ---- (3) MIST
+  \node[head] at (-0.95,-10.2) {(3) \sys{}: speaker-first text, playback-aware speech};
+  \node[lane] at (-0.08,-11.2) {A};\node[lane] at (-0.08,-12.2) {B};
+  \tlb{1.5}{4.7}{-11.2}{fill=spkA!30}{A1$'$}\tlb{4.9}{6.5}{-11.2}{fill=spkA!30}{A2$'$}
+  \tlb{3.2}{4.1}{-12.2}{fill=spkB!45}{B1$'$}
+  \node[anchor=east,font=\tiny,inner sep=1pt] at (4.38,-13.08) {EndOffset of A2};
+  \fill[dpre] (4.4,-13.25) rectangle (4.9,-12.9);\fill[dqueue] (4.9,-13.25) rectangle (6.5,-12.9);
+  % ---- time axis and legend
+  \draw[->,line width=0.3pt] (0,-13.9) -- (8.3,-13.9) node[right,font=\tiny,inner sep=1pt]{$t$};
+  \fill[dpre] (0.0,-15.75) rectangle (0.35,-15.4);\node[anchor=west,font=\tiny,inner sep=1.5pt] at (0.37,-15.58) {delay before commit};
+  \fill[dqueue] (3.0,-15.75) rectangle (3.35,-15.4);\node[anchor=west,font=\tiny,inner sep=1.5pt] at (3.37,-15.58) {after commit};
+  \node[seg,pattern=north east lines,pattern color=dqueue,draw=dqueue,minimum width=0.28cm,minimum height=0.14cm] at (5.45,-15.58) {};
+  \node[anchor=west,font=\tiny,inner sep=1.5pt] at (5.84,-15.58) {waiting in the queue};
+  % ---- measured shares for baseline B (EndOffset = lag + detector | queue + last block)
+  \begin{scope}[shift={(0,-17.1)},x=1.05cm]
+    \node[head] at (-0.72,0) {Measured on baseline B: EndOffset (s) per test set};
+    \foreach \y/\lab/\pre/\post/\pct in {-1.1/Zh$\rightarrow$En/1.33/2.75/67,-2.2/En$\rightarrow$Zh/1.33/2.15/62,-3.3/AliMeeting/1.28/3.29/72}{
+      \node[anchor=east,font=\tiny,inner sep=1pt] at (-0.06,\y) {\lab};
+      \fill[dpre] (0,\y-0.36) rectangle (\pre,\y+0.36);
+      \fill[dqueue] (\pre,\y-0.36) rectangle (\pre+\post,\y+0.36);
+      \node[font=\tiny,text=white] at (\pre/2,\y) {\pre};
+      \node[font=\tiny,text=white] at (\pre+\post/2,\y) {\post\ (\pct\%)};
+    }
+  \end{scope}
+\end{tikzpicture}
+\caption{Who said what, and when it is heard. Top (schematic): A and B overlap. (1)~A speaker-blind translator
+loses B's contribution. (2)~With speaker attribution but fixed-rate speech, A's translations queue: A2$'$ waits
+although its text is committed. (3)~\sys{} keeps both speakers and shortens renderings before the queue builds.
+Bottom (measured): in the baseline, 62--72\% of the delay after a source unit ends accrues after its text is
+committed (queue wait plus playback of the last block), which motivates the playback layer.}
+\label{fig:motivation}
+\end{figure}

@@ -1,0 +1,37 @@
+% v20 Figure 3: delay decomposition of B and MIST (numbers of generated/v20/tab_delay.tex, test sets).
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar stacked, bar width=6.2pt, width=\columnwidth, height=4.75cm,
+  xmin=0, xmax=5.35, ymin=0.3, ymax=8.2, enlarge y limits=false,
+  xlabel={EndOffset (s) $\downarrow$}, xlabel style={font=\scriptsize,yshift=1mm},
+  ytick={1,2,3.7,4.7,6.4,7.4},
+  yticklabels={\sys{},B,\sys{},B,\sys{},B},
+  tick label style={font=\scriptsize}, ytick style={draw=none}, xtick={0,1,2,3,4,5},
+  xmajorgrids, grid style={gray!20}, axis line style={gray!60}, axis x line*=bottom, axis y line*=left,
+  legend style={font=\tiny, draw=none, at={(0.5,1.02)}, anchor=south, legend columns=4, column sep=3pt,
+                /tikz/every even column/.append style={column sep=6pt}},
+  legend image code/.code={\draw[#1,draw=none] (0cm,-0.07cm) rectangle (0.22cm,0.09cm);},
+  clip=false]
+\addplot[fill=dpre!55,draw=none] coordinates {(0.95,1) (0.88,2) (0.71,3.7) (0.69,4.7) (0.68,6.4) (0.67,7.4)};
+\addlegendentry{model lag}
+\addplot[fill=dpre,draw=none] coordinates {(0.40,1) (0.40,2) (0.64,3.7) (0.64,4.7) (0.66,6.4) (0.66,7.4)};
+\addlegendentry{detector wait}
+\addplot[fill=dqueue,draw=none] coordinates {(0.33,1) (1.33,2) (0.14,3.7) (0.54,4.7) (0.14,6.4) (0.65,7.4)};
+\addlegendentry{queue wait}
+\addplot[fill=dlast,draw=none] coordinates {(1.55,1) (1.96,2) (1.42,3.7) (1.61,4.7) (1.64,6.4) (2.10,7.4)};
+\addlegendentry{last block}
+% totals
+\foreach \y/\tot in {1/3.23,2/4.57,3.7/2.91,4.7/3.48,6.4/3.13,7.4/4.08}{
+  \edef\tmp{\noexpand\node[anchor=west,font=\noexpand\scriptsize,inner sep=2pt] at (axis cs:\tot,\y) {\tot};}\tmp}
+% set names
+\node[anchor=east,font=\scriptsize,rotate=90,anchor=south] at (axis cs:-0.62,1.5) {Ali};
+\node[anchor=east,font=\scriptsize,rotate=90,anchor=south] at (axis cs:-0.62,4.2) {E$\rightarrow$Z};
+\node[anchor=east,font=\scriptsize,rotate=90,anchor=south] at (axis cs:-0.62,6.9) {Z$\rightarrow$E};
+\end{axis}
+\end{tikzpicture}
+\caption{Where the delay is removed (test sets, identical text): EndOffset split into the delay before text
+commitment (grey: model lag, detector wait) and after it (red: queue wait, Eq.~\eqref{eq:backlog}, and the last
+block). \sys{} changes only the red parts, removing 74--78\% of the queue wait.}
+\label{fig:decomp}
+\end{figure}

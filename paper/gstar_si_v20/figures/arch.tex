@@ -1,0 +1,125 @@
+% v20 Figure 2: inference path (top) and training-only playback alignment (bottom), on the example of Figure 1.
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  box/.style={draw, rounded corners=2pt, minimum height=0.85cm, align=center, inner sep=3.5pt},
+  fz/.style={box, fill=black!6, draw=black!45, thick},
+  tr/.style={box, fill=spkc!14, draw=spkc!85!black, thick},
+  tok/.style={draw=black!55, minimum width=0.3cm, minimum height=0.42cm, inner sep=0pt},
+  seg/.style={draw=black!55, rounded corners=1pt, inner sep=0pt, minimum height=0.38cm, anchor=west, font=\footnotesize},
+  st/.style={circle, draw=black!60, inner sep=0pt, minimum size=3.4mm},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  ttl/.style={anchor=west, font=\small\bfseries, inner sep=0pt}]
+  % ================= (a) who said what =================
+  \node[ttl] at (-0.9,4.3) {(a) Who said what: speaker-attributed simultaneous translation (\S\ref{sec:method-thinker})};
+  \node[box, fill=white, minimum width=1.5cm] (x) at (0,2.05) {Meeting\\audio $\bm{x}$};
+  \node[fz, minimum width=2.6cm] (enc) at (2.75,3.3) {Audio encoder};
+  \node[fz, minimum width=2.6cm] (dia) at (2.75,0.8) {Streaming diarizer\\{\footnotesize $S$ speaker slots}};
+  \node[tr, minimum width=1.6cm] (proj) at (5.45,0.8) {Projector\\$\mathrm{Proj}_\psi$};
+  \draw[arr] (x.east) -- ++(0.25,0) |- (enc.west);
+  \draw[arr] (x.east) -- ++(0.25,0) |- (dia.west);
+  \draw[arr] (dia) -- node[above, font=\footnotesize]{$\bm{P}$} (proj);
+  % interleaved tokens
+  \foreach \i/\c in {0/black!12,1/black!12,2/black!12,3/black!12,4/black!12,5/spkc!55,6/black!12,7/black!12,8/black!12,9/black!12,10/black!12,11/spkc!55} {
+    \node[tok, fill=\c] (t\i) at (4.75+\i*0.3,2.2) {};
+  }
+  \node[font=\footnotesize] (dots) at (4.75+12*0.3+0.08,2.2) {$\cdots$};
+  \node[font=\footnotesize, anchor=south] at ($(t2.north)+(0,0.02)$) {$\bm{A}_1$};
+  \node[font=\footnotesize, anchor=south] at ($(t5.north)+(0,0.02)$) {$\bm{s}_1$};
+  \node[font=\footnotesize, anchor=south] at ($(t11.north)+(0,0.02)$) {$\bm{s}_2$};
+  \draw[arr] (enc.east) -| ($(t8.north)+(0,0.08)$);
+  \node[font=\footnotesize, anchor=south west, inner sep=2pt] at (4.2,3.3) {acoustic tokens $\bm{A}_j$};
+  \draw[arr] (proj.east) -| ($(t11.south)+(0,-0.06)$);
+  \node[font=\footnotesize, anchor=west, inner sep=2pt] at (8.08,1.15) {speaker};
+  \node[font=\footnotesize, anchor=west, inner sep=2pt] at (8.08,0.8) {tokens $\bm{s}_j$};
+  \node[font=\footnotesize, anchor=north west, inner sep=0pt] at (4.6,1.82) {interleaved input $\bm{E}$ (Eq.~\ref{eq:interleave})};
+  % Thinker
+  \node[tr, minimum height=1.7cm, minimum width=1.75cm] (llm) at (10.1,2.2) {Thinker\\LLM\\+ LoRA};
+  \draw[arr] (dots.east) -- (llm.west);
+  \node[font=\footnotesize, anchor=south, align=center] at (10.1,3.1) {read every $\Delta$\,s:\\write or $\wait$};
+  % speaker-first segments
+  \node[seg, fill=spkA!28, minimum width=4.95cm] (o1) at (11.6,2.75) {$\spk{1}\,\tim{5}$\ \zh{我想知道会议的时间}\ $\tim{48}$};
+  \node[seg, fill=spkB!40, minimum width=3.35cm] (o2) at (11.6,1.65) {$\spk{2}\,\tim{42}$\ \zh{对，没错。}\ $\tim{56}$};
+  \draw[arr] (llm.east) -- ++(0.25,0) |- (o1.west);
+  \draw[arr] (llm.east) -- ++(0.25,0) |- (o2.west);
+  \node[font=\footnotesize, anchor=south west, inner sep=0pt] at (11.6,3.08) {who, when, what (Eq.~\ref{eq:serial})};
+  % ================= (b) when it is heard =================
+  \node[ttl] at (16.95,4.3) {(b) When it is heard: one playback queue per speaker (\S\ref{sec:method-queue})};
+  \node[tr, minimum height=1.7cm, minimum width=1.6cm] (talk) at (18.0,2.2) {PA\\Talker};
+  \draw[arr] (o1.east) -- (o1.east -| talk.west);
+  \draw[arr] (o2.east) -- (o2.east -| talk.west);
+  \node[font=\footnotesize, anchor=north west, align=left, inner sep=1pt] (cond) at (13.2,1.05) {conditioned on voice prompt $\bm{v}_k$,\\backlog token $\langle h_i\rangle$, rate $\tau_i$ (Eq.~\ref{eq:rate})};
+  \draw[arr, black!60] (cond.east) -| ($(talk.south)+(-0.4,0)$);
+  % streams
+  \node[font=\footnotesize, anchor=center] at (19.75,2.75) {A};
+  \node[font=\footnotesize, anchor=center] at (19.75,1.65) {B};
+  \draw[arr] (talk.east |- o1.east) -- (19.55,2.75);
+  \draw[arr] (talk.east |- o2.east) -- (19.55,1.65);
+  \node[seg, fill=spkA!28, minimum width=2.1cm] (pa1) at (20.0,2.75) {block $i$};
+  \node[seg, fill=spkA!28, minimum width=1.3cm] (pa2) at (22.12,2.75) {$i{+}1$};
+  \node[seg, fill=spkB!40, minimum width=1.25cm] (pb1) at (20.5,1.65) {block};
+  \node[seg, pattern=north east lines, pattern color=dqueue, draw=dqueue, minimum width=0.5cm, minimum height=0.16cm] at (21.6,2.42) {};
+  \draw[densely dotted, dqueue, thick] (21.6,3.3) -- (21.6,1.15);
+  \node[font=\footnotesize, anchor=south, text=dqueue] at (21.6,3.27) {released at $\nu_{i+1}$};
+  \node[font=\footnotesize, anchor=north west, text=dqueue, inner sep=1pt] at (21.66,2.32) {backlog $h_{i+1}$};
+  \draw[->, thin] (20.0,1.15) -- (23.55,1.15) node[right, font=\footnotesize, inner sep=1pt]{$t$};
+  \node[font=\footnotesize, anchor=north west, inner sep=0pt] at (20.0,1.0) {heard $=$ release $+$ backlog (Eq.~\ref{eq:backlog})};
+  % ================= (c) training only =================
+  \begin{scope}[on background layer]
+    \node[draw=black!50, dashed, rounded corners=3pt, fit={(4.3,-0.5) (23.9,-4.35)}, inner sep=0pt, fill=black!2] (trainbox) {};
+  \end{scope}
+  \node[ttl] at (4.5,-0.85) {(c) Training only: playback alignment, a CRF over the plans of one queue (\S\ref{sec:method-plem}--\ref{sec:method-train})};
+  % step 1: candidates
+  \node[font=\footnotesize, anchor=west, align=left] at (4.5,-1.65) {1. Base Talker samples\\\phantom{1. }candidates $C_i$ per block};
+  \node[seg, fill=spkA!28, minimum width=1.0cm] at (4.85,-2.65) {short};
+  \node[seg, fill=spkA!28, minimum width=1.75cm] at (4.85,-3.2) {long};
+  \node[font=\footnotesize, anchor=west] at (6.7,-2.92) {$\Big\}\ c\in C_i$};
+  % step 2: lattice
+  \node[font=\footnotesize, anchor=west, align=left] at (9.0,-1.45) {2. Exact forward--backward over backlog states (Eq.~\ref{eq:fb})};
+  \foreach \i/\x in {0/11.0,1/13.6,2/16.2}{\foreach \j/\y in {0/-2.4,1/-2.95,2/-3.5}{\node[st] (s\i\j) at (\x,\y) {};}}
+  \node[font=\footnotesize, anchor=east] at (10.7,-2.4) {backlog $0$\,s};
+  \node[font=\footnotesize, anchor=east] at (10.7,-2.95) {$0.4$\,s};
+  \node[font=\footnotesize, anchor=east] at (10.7,-3.5) {$0.8$\,s};
+  \node[font=\footnotesize, anchor=south] at (11.0,-2.2) {block $i$};
+  \node[font=\footnotesize, anchor=south] at (13.6,-2.2) {$i{+}1$};
+  \node[font=\footnotesize, anchor=south] at (16.2,-2.2) {$i{+}2$};
+  \node[st, fill=spkc!45] at (11.0,-2.4) {};
+  \draw[arr, spkc!80!black] (s00) -- node[above, font=\footnotesize, inner sep=1.5pt]{short} (s10);
+  \draw[arr, dqueue, dashed] (s00) -- node[below left, font=\footnotesize, inner sep=1pt, pos=0.62]{long} (s12);
+  \draw[-{Stealth[length=1.5mm]}, black!45] (s10) -- (s20);
+  \draw[-{Stealth[length=1.5mm]}, black!45] (s10) -- (s21);
+  \draw[-{Stealth[length=1.5mm]}, black!45] (s12) -- (s21);
+  \draw[-{Stealth[length=1.5mm]}, black!45] (s12) -- (s22);
+  \draw[-{Stealth[length=1.8mm]}, densely dotted, very thick, spkA!90!black] (16.5,-3.82) -- (11.3,-3.82);
+  \node[font=\footnotesize, anchor=north, text=spkA!70!black] at (13.9,-3.88) {backward messages $\bm{\beta}$: delay of all later blocks};
+  % step 3: posterior -> target
+  \node[font=\footnotesize, anchor=west, align=left] at (18.2,-1.65) {3. Posterior under the latency budget\\\phantom{3. }$=$ the Talker's target (Eq.~\ref{eq:w})};
+  \node[font=\footnotesize, anchor=east] at (19.25,-2.65) {short};
+  \node[font=\footnotesize, anchor=east] at (19.25,-3.2) {long};
+  \fill[spkc!70] (19.35,-2.8) rectangle (21.55,-2.5);
+  \fill[dqueue!70] (19.35,-3.35) rectangle (19.9,-3.05);
+  \node[font=\footnotesize, anchor=west] at (21.6,-2.65) {$w_i{=}0.8$};
+  \node[font=\footnotesize, anchor=west] at (19.95,-3.2) {$0.2$};
+  \draw[arr, spkc!85!black, dashed] (18.4,-0.5) -- (18.4,1.35);
+  \node[font=\footnotesize, anchor=west, text=spkc!60!black, inner sep=2pt] at (18.45,0.2) {trains (Eq.~\ref{eq:patrain})};
+  % legend
+  \node[fz, minimum height=0.36cm, minimum width=0.55cm, inner sep=0pt] at (-0.55,-1.5) {};
+  \node[font=\footnotesize, anchor=west] at (-0.2,-1.5) {frozen};
+  \node[tr, minimum height=0.36cm, minimum width=0.55cm, inner sep=0pt] at (-0.55,-2.05) {};
+  \node[font=\footnotesize, anchor=west] at (-0.2,-2.05) {trained};
+  \node[seg, fill=spkA!28, minimum width=0.55cm] at (-0.825,-2.6) {};
+  \node[font=\footnotesize, anchor=west] at (-0.2,-2.6) {speaker A};
+  \node[seg, fill=spkB!40, minimum width=0.55cm] at (-0.825,-3.15) {};
+  \node[font=\footnotesize, anchor=west] at (-0.2,-3.15) {speaker B};
+  \node[seg, pattern=north east lines, pattern color=dqueue, draw=dqueue, minimum width=0.55cm] at (-0.825,-3.7) {};
+  \node[font=\footnotesize, anchor=west] at (-0.2,-3.7) {queue wait};
+\end{tikzpicture}}
+\caption{Overview of \sys{} on the overlap of Figure~\ref{fig:motivation}. (a)~Acoustic tokens are interleaved with
+speaker tokens computed from a frozen streaming diarizer; the Thinker names the speaker before it translates, so the
+overlapping contributions become two time-stamped segments. (b)~The Talker speaks each speaker's blocks in that
+speaker's voice and queue; a block released at $\nu_{i+1}$ waits for the backlog $h_{i+1}$. (c)~In training, playback
+alignment scores every plan of a queue: backward messages charge a long rendering for the delay it imposes on later
+blocks, and the posterior becomes the Talker's target (weights illustrative). No CRF runs at test time.}
+\label{fig:arch}
+\end{figure*}
