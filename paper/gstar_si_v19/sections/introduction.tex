@@ -1,0 +1,43 @@
+\section{Introduction}
+\label{sec:intro}
+
+\input{figures/motivation}
+
+Simultaneous speech-to-speech translation (SimulS2ST) lets the participants of a multilingual meeting follow one
+another while they speak \citep{seamless2023,labiausse2025hibiki,cheng2025liveinterpret}. A meeting, however, is not one
+person addressing one listener. Speakers talk over each other, so one recording mixes contributions that must be translated separately and
+attributed to the right person
+\citep{carletta2005ami,yang2024diarist}. Every translation is also spoken, and it is heard only once the same
+speaker's earlier translations have finished playing. Interpreting a meeting therefore poses two questions beyond what
+to translate: \emph{who said what}, and \emph{when it is heard}.
+
+Existing systems leave both open for speech. SimulS2ST models translate one active speaker
+\citep{seamless2023,zhang2024streamspeech,labiausse2025hibiki,deng2025simuls2s}; on overlapping speech, such a
+speaker-blind translator merges or drops concurrent contributions, and labelling its output afterwards cannot restore
+them. Speaker-attributed streaming translation has so far produced text \citep{yang2024diarist}, or tracks speakers
+only to select a cloned voice \citep{zhao2026xtranslator}. Timing fares no better: read/write policies and latency
+metrics describe when translated \emph{text} is emitted \citep{ma2019stacl,papi2022over}, yet text emission is the
+smaller part of what a listener waits for. In our baseline, which already attributes speakers, \textbf{62--72\% of the
+delay between the end of a source utterance and the end of its spoken translation accrues after the text is
+committed}, while the speech waits in, or plays out of, its speaker's queue (Figure~\ref{fig:motivation}). A policy that times text cannot remove this delay, and a metric that times text cannot see it.
+
+We introduce \sys{} (\emph{Meeting Interpretation with Speaker Tracking}), which answers the two questions with two
+mechanisms. \emph{Who said what:} \sys{} interleaves the acoustic tokens of a speech LLM with speaker tokens from a
+frozen streaming diarizer and names the speaker before translating, so two concurrent contributions become two
+time-stamped segments, each spoken in its talker's voice. \emph{When it is heard:} a playback layer sets each
+block's speaking rate from its queue's backlog and trains the speech generator by \emph{playback alignment} (PA), a
+linear-chain CRF over the playback plans of a speaker's queue. Exact forward--backward inference charges every candidate rendering for the delay of all later blocks it would make
+wait. The posterior under a latency budget becomes the generator's training target:
+it learns to shorten a rendering \emph{before} a queue builds, and no CRF runs at test time.
+
+On whole AMI and AliMeeting meetings, \sys{} improves speaker-attributed speech BLEU by 1.8--12.6\% and reduces speech
+EndOffset by 16.4--29.3\% relative to a baseline that commits identical text, and it scores highest among five systems. Our contributions follow the two
+questions and their evaluation:
+\begin{itemize}
+    \item \textbf{Who said what.} To our knowledge, \sys{} is the first SimulS2ST system to translate overlapping
+    meeting speech into separate, speaker-attributed streams in each talker's voice.
+    \item \textbf{When it is heard.} We identify the playback queue as the main source of listener-side delay and
+    propose playback alignment, a latency-constrained CRF whose exact posterior trains the speech generator.
+    \item \textbf{How to measure both.} We introduce cpASR-BLEU and tcpASR-BLEU for speaker-attributed speech and
+    show on three whole-meeting test sets, one out-of-domain, that both mechanisms contribute.
+\end{itemize}
