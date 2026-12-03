@@ -6,8 +6,8 @@
 # the Talker's own rate, no selection), two TTS seeds, and compute the chunk-protocol latency (v11_p01_factorial.sh's
 # lat(), verbatim). Rows: eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_<dir>_d<tag>.pt (talker_rows --drop).
 #   PHASE=train|eval DROPS="0.1 0.5 0.7" [SETS="devz deve ami ali en"] [DRY_RUN=1] bash v21_budget_sweep.sh
-# train: per DROP, Zh->En on cards 0,1,2,3 and En->Zh on 4,5,6,7 at the same time; waits until the 8 cards hold no
-#        compute process. eval: every DROP x set chain at once, 90 s apart (the orchestrators place the jobs).
+# train: per DROP, Zh->En and En->Zh at the same time on TRAIN_CARDS (default 0,1,2,3); waits until the check-2 runs
+#        are over and each of those cards has >= 60 GiB free. eval: every DROP x set chain at once, 90 s apart (the orchestrators place the jobs).
 # Refuses to overwrite: an existing training log / export / run dir / marker stops that item.
 # Run detached: setsid nohup bash ... > logs/mist_w3po_v1/v21_budget/<phase>.log 2>&1 < /dev/null 9>&- &
 # Checked with bash -n and DRY_RUN=1 only.
@@ -29,7 +29,13 @@ tag() { echo "$1" | tr -d .; }
 rid() { echo "talker_plem_$1_b$(tag $2)_v21"; }                    # <dir> <drop>
 exp_of() { local r; r=$(rid $1 $2); [ $1 = en2zh ] && echo $TC/$r/export_i0400 || echo $TC/$r/export; }
 flag() { ( set -o noclobber; echo "$(date -u +%FT%TZ) $*" > $BL/FAILED_${PHASE}_$(date -u +%s%N) ); log "V21B_STOP: $*"; }
-cards_idle() { [ -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | tr -d ' ')" ]; }
+TRAIN_CARDS=${TRAIN_CARDS:-0,1,2,3}   # 2026-12-03 22:20 UTC: another session (qabc_v19) holds cards 3-7 with small workers; both directions train on 0-3
+cards_idle() {   # every training card has >= 60 GiB free (v21_night.sh waits for the check-2 runs before this)
+  local c
+  for c in $(echo $TRAIN_CARDS | tr ',' ' '); do
+    [ "$(nvidia-smi -i $c --query-gpu=memory.used --format=csv,noheader,nounits)" -le $((143771 - 61440)) ] || return 1
+  done
+}
 
 train_one() {   # <dir> <drop> <cards> <port>
   local d=$1 dr=$2 cards=$3 port=$4 r rows tl
@@ -103,9 +109,9 @@ if [ $PHASE = train ]; then
   k=0
   for dr in $DROPS; do
     if [ -z "${DRY_RUN:-}" ]; then until cards_idle; do sleep 60; done; log "cards idle; training drop $dr"; fi
-    ( train_one zh2en $dr 0,1,2,3 $((29911 + 2 * k)) ) & a=$!
+    ( train_one zh2en $dr $TRAIN_CARDS $((29911 + 2 * k)) ) & a=$!
     [ -z "${DRY_RUN:-}" ] && sleep 60
-    ( train_one en2zh $dr 4,5,6,7 $((29912 + 2 * k)) ) & b=$!
+    ( train_one en2zh $dr $TRAIN_CARDS $((29912 + 2 * k)) ) & b=$!
     wait $a; wait $b; k=$((k + 1))
   done
 else
