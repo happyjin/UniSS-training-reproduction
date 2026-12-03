@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
-"""Read members of a tar packed by tar_pack_index.py without unpacking the whole tar.
+"""Read members of tars packed by tar_pack_index.py without unpacking them.
 
-The tar can sit on the read-only S3 mount (/opt/dlami/nvme/jasonleeeli/s3_ro/...): each read
-is one seek + read, which mount-s3 turns into a ranged GET.
+TAR_ROOT is the directory the index's `shard` column is relative to, normally the read-only
+S3 mount of data_tar:
+    /opt/dlami/nvme/jasonleeeli/s3_ro/jasonleeeli_backup/projects/UniSS/data_tar
+Each read is one pread, which mount-s3 serves as one ranged GET.
 
-  cat      TAR INDEX MEMBER                -> member bytes to stdout
-  ls       INDEX [PREFIX]                  -> list members (path, size)
-  extract  TAR INDEX DEST [--prefix P]     -> copy members (optionally only under P) into DEST,
-                                              DEST must not exist (never overwrites)
-  verify   TAR INDEX SRC_PARENT [--sample N]
-                                           -> 1) every regular file under the packed dir in
-                                              SRC_PARENT is in the index with the same size,
-                                              2) the index has no extra files,
-                                              3) N random members read from TAR match the
-                                              source bytes (sha256).  Exit 1 on any mismatch.
+  ls       INDEX [PREFIX]                      list members (path, size, shard)
+  cat      TAR_ROOT INDEX MEMBER               member bytes to stdout
+  extract  TAR_ROOT INDEX DEST [--prefix P]    copy members (optionally only under P) into
+                                               DEST; DEST must not exist (never overwrites)
+  verify   TAR_ROOT INDEX SRC_PARENT REL [--sample N]
+           1) every regular file under SRC_PARENT/REL (the packed dir) is in the index with the
+           same size and the index has no extra files; 2) N random members read back from the
+           tars match the source (sha256). Prints VERIFY_OK / VERIFY_FAILED, exit 0 / 1.
 
-Python API for loaders:
+Python (thread-safe, fine in DataLoader workers):
     from tar_index_tool import TarIndex
-    ti = TarIndex(tar_path, index_path); data = ti.read("wave5/x/y.wav")
+    ti = TarIndex(TAR_ROOT, INDEX)
+    wav_bytes = ti.read("pilot_15shard/stage_a_source/xxx.wav")
 """
 import argparse
 import hashlib
 import os
 import random
-import shutil
 import sys
+import threading
 
 
 def load_index(index_path):
@@ -32,55 +33,66 @@ def load_index(index_path):
     with open(index_path) as f:
         next(f)
         for line in f:
-            path, off, size, mtime, mode, typ = line.rstrip("\n").split("\t", 5)
-            m[path] = (int(off), int(size), int(mtime), int(mode, 8), typ)
+            path, shard, off, size, mtime, mode, typ = line.rstrip("\n").split("\t", 6)
+            m[path] = (shard, int(off), int(size), int(mtime), int(mode, 8), typ)
     return m
 
 
 class TarIndex:
-    def __init__(self, tar_path, index_path):
-        self.tar_path = tar_path
+    def __init__(self, tar_root, index_path):
+        self.tar_root = tar_root
         self.index = load_index(index_path)
-        self._f = open(tar_path, "rb")
+        self._fds = {}
+        self._lock = threading.Lock()
+
+    def _fd(self, shard):
+        fd = self._fds.get(shard)
+        if fd is None:
+            with self._lock:
+                fd = self._fds.get(shard)
+                if fd is None:
+                    fd = os.open(os.path.join(self.tar_root, shard), os.O_RDONLY)
+                    self._fds[shard] = fd
+        return fd
 
     def read(self, member):
-        off, size, _, _, typ = self.index[member]
+        shard, off, size, _, _, typ = self.index[member]
         if typ != "file":
             raise ValueError(f"{member} is {typ}")
-        self._f.seek(off)
-        return self._f.read(size)
+        fd = self._fd(shard)
+        parts, got = [], 0
+        while got < size:
+            b = os.pread(fd, min(size - got, 64 << 20), off + got)
+            if not b:
+                raise IOError(f"short read on {member}")
+            parts.append(b)
+            got += len(b)
+        return b"".join(parts)
 
-    def copy_to(self, member, dst, chunk=16 << 20):
-        off, size, mtime, mode, _ = self.index[member]
-        self._f.seek(off)
+    def copy_to(self, member, dst):
+        _, _, _, mtime, mode, _ = self.index[member]
         with open(dst, "xb") as g:
-            left = size
-            while left:
-                b = self._f.read(min(chunk, left))
-                if not b:
-                    raise IOError(f"short read on {member}")
-                g.write(b)
-                left -= len(b)
+            g.write(self.read(member))
         os.chmod(dst, mode & 0o7777)
         os.utime(dst, (mtime, mtime))
 
 
-def cmd_cat(a):
-    sys.stdout.buffer.write(TarIndex(a.tar, a.index).read(a.member))
-
-
 def cmd_ls(a):
-    for p, (_, size, _, _, typ) in load_index(a.index).items():
+    for p, (shard, _, size, _, _, typ) in load_index(a.index).items():
         if p.startswith(a.prefix):
-            print(f"{p}\t{size}\t{typ}")
+            print(f"{p}\t{size}\t{shard}\t{typ}")
+
+
+def cmd_cat(a):
+    sys.stdout.buffer.write(TarIndex(a.tar_root, a.index).read(a.member))
 
 
 def cmd_extract(a):
     if os.path.exists(a.dest):
         sys.exit(f"refuse: {a.dest} already exists")
-    ti = TarIndex(a.tar, a.index)
+    ti = TarIndex(a.tar_root, a.index)
     n = 0
-    for p, (_, _, _, _, typ) in ti.index.items():
+    for p, (_, _, _, _, _, typ) in ti.index.items():
         if not p.startswith(a.prefix):
             continue
         dst = os.path.join(a.dest, p)
@@ -99,12 +111,9 @@ def sha(b):
 
 def cmd_verify(a):
     idx = load_index(a.index)
-    files = {p: v for p, v in idx.items() if v[4] == "file"}
-    top = next(iter(idx)).split("/")[0]
-    src = os.path.join(a.src_parent, top)
-    seen = set()
-    bad = []
-    for dirpath, _, filenames in os.walk(src):
+    files = {p: v for p, v in idx.items() if v[5] == "file"}
+    seen, bad = set(), []
+    for dirpath, _, filenames in os.walk(os.path.join(a.src_parent, a.rel)):
         for fn in filenames:
             p = os.path.join(dirpath, fn)
             if os.path.islink(p) or not os.path.isfile(p):
@@ -114,11 +123,12 @@ def cmd_verify(a):
             v = files.get(rel)
             if v is None:
                 bad.append(("missing_in_tar", rel))
-            elif v[1] != os.path.getsize(p):
+            elif v[2] != os.path.getsize(p):
                 bad.append(("size_differs", rel))
     extra = len(set(files) - seen)
-    print(f"source files={len(seen)} index files={len(files)} problems={len(bad)} extra_in_index={extra}")
-    ti = TarIndex(a.tar, a.index)
+    shards = len({v[0] for v in files.values()})
+    print(f"source files={len(seen)} index files={len(files)} shards={shards} problems={len(bad)} extra_in_index={extra}")
+    ti = TarIndex(a.tar_root, a.index)
     sample = random.Random(0).sample(sorted(files), min(a.sample, len(files)))
     for p in sample:
         with open(os.path.join(a.src_parent, p), "rb") as f:
@@ -135,10 +145,10 @@ def cmd_verify(a):
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
-    p = sp.add_parser("cat"); p.add_argument("tar"); p.add_argument("index"); p.add_argument("member"); p.set_defaults(f=cmd_cat)
     p = sp.add_parser("ls"); p.add_argument("index"); p.add_argument("prefix", nargs="?", default=""); p.set_defaults(f=cmd_ls)
-    p = sp.add_parser("extract"); p.add_argument("tar"); p.add_argument("index"); p.add_argument("dest"); p.add_argument("--prefix", default=""); p.set_defaults(f=cmd_extract)
-    p = sp.add_parser("verify"); p.add_argument("tar"); p.add_argument("index"); p.add_argument("src_parent"); p.add_argument("--sample", type=int, default=200); p.set_defaults(f=cmd_verify)
+    p = sp.add_parser("cat"); p.add_argument("tar_root"); p.add_argument("index"); p.add_argument("member"); p.set_defaults(f=cmd_cat)
+    p = sp.add_parser("extract"); p.add_argument("tar_root"); p.add_argument("index"); p.add_argument("dest"); p.add_argument("--prefix", default=""); p.set_defaults(f=cmd_extract)
+    p = sp.add_parser("verify"); p.add_argument("tar_root"); p.add_argument("index"); p.add_argument("src_parent"); p.add_argument("rel"); p.add_argument("--sample", type=int, default=300); p.set_defaults(f=cmd_verify)
     a = ap.parse_args()
     a.f(a)
 

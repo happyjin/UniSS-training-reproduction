@@ -1,5 +1,6 @@
 # A: not used by the three papers (gstar_si / bayes_simul_s2st / sst_hsmm_iclr); largest file counts first
-data/processed/simul_uniss_subsecond_v1/pilot_15shard
+# format: REL [SHARD_SIZE]; training data gets 3G shards, eval archives one tar per dir
+data/processed/simul_uniss_subsecond_v1/pilot_15shard 3G
 eval_outputs/mist_w3po_v1/test_robust
 eval_outputs/mist_w3po_v1/e8_xtranslator
 eval_outputs/mist_w3po_v1/combo
