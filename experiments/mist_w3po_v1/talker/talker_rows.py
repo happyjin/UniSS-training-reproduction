@@ -163,8 +163,8 @@ def lattice(items: list[dict], W: dict, drop: float = BUDGET_DROP_S):
                           "streams": len(streams), "words": words}
 
 
-def plem_rows(items: list[dict], W: dict) -> tuple[list[dict], dict]:
-    streams, lam, stats = lattice(items, W)
+def plem_rows(items: list[dict], W: dict, drop: float = BUDGET_DROP_S) -> tuple[list[dict], dict]:
+    streams, lam, stats = lattice(items, W, drop)
     blocks, kl_u, ent = [], [], []
     for it, st in zip(items, streams):
         _, marg, _, beta = st.forward_backward(lam)
@@ -390,6 +390,9 @@ def main():
                          "talker_crf_prereg_v3 E2')")
     ap.add_argument("--drop-1ch", type=float, default=BUDGET_DROP_1CH_S,
                     help=f"--scope meeting: budget = reference path's proxy - this (default {BUDGET_DROP_1CH_S}, unchanged)")
+    ap.add_argument("--drop", type=float, default=BUDGET_DROP_S,
+                    help="--mode plem, --scope stream: the budget = the A' rule path's corpus latency minus this many "
+                         "seconds (default 0.3, unchanged; v21 budget sweep: 0.1 / 0.5 / 0.7)")
     ap.add_argument("--cands", required=True, help="glob of cands_*.jsonl")
     ap.add_argument("--win", required=True, help="the online windows the run's text was decoded on")
     ap.add_argument("--out", required=True)
@@ -428,7 +431,7 @@ def main():
         print(json.dumps(stats))
         return
     if a.mode == "plem":
-        rows, stats = plem_rows(items, windows(a.win))
+        rows, stats = plem_rows(items, windows(a.win), a.drop)
     elif a.mode == "align":
         from transformers import AutoTokenizer
 

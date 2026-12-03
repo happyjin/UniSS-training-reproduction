@@ -63,9 +63,14 @@ def strata(s: str, ctrl: str) -> dict:
 
 
 def main() -> None:
+    global FS
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
+    ap.add_argument("--fs", nargs="+", default=list(FS), help="the backlog-blind rows to use (a preliminary run: F3 only)")
     a = ap.parse_args()
+    FS = tuple(a.fs)
+    for f in set(("F2", "F3", "F4")) - set(FS):
+        ROWS.pop(f)
     out = Path(a.out)
     if out.exists():
         raise SystemExit(f"refusing to overwrite {out}")
