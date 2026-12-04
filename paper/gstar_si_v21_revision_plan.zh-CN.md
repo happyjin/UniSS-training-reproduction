@@ -215,3 +215,13 @@ AliMeeting 不参与任何调参。延迟类改动的门槛：tcpASR-BLEU 不低
   PA 一句改为"在一个以秒计的延迟预算下求精确后验并作为 Talker 的训练目标；预算单调地控制听到延迟"。
 - 贡献第二条：加"a latency budget in seconds that sets the operating point without tuning on development data"。
 - 实验节：新增预算扫描小表；消融表里规则行标注"rate baseline"，固定偏移对照放附录。
+
+## 附 2：2026-12-04 v22 结果后的更新
+
+结果：`reports/mist_w3po_v1/v22_crf_evidence_results.zh-CN.md`。
+
+- "一个势函数用在三处"改为**两处**：(1) 训练后验，(2) 以 CRF 状态（积压）为条件的 Talker。测试时选择未过 dev 质量门槛，不作为贡献，dev 表放附录。
+- 正文新增一张图：EndOffset–BLEU 平面上固定加速曲线（F2–F10）与 PA 点（R4、B01–B04）及 BoN 点，Zh→En 两个测试集；En→Zh 放附录。
+- 正文新增一行消融：BoN（势函数去掉延迟项）对 PA，EndOffset −0.085 / −0.128 s，BLEU 不变。
+- 归因写法：BLEU 增益归可懂度项（BoN 也有），延迟增益归延迟项；不写"延迟项提高质量"。
+- En→Zh 的 BoN 未训练，实验 3 只报 Zh→En，正文注明。
