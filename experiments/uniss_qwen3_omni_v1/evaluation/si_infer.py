@@ -415,6 +415,24 @@ def score_candidates(cands, owners, r, front, device, tgt, url, cover: bool, per
     return out
 
 
+def crf_pick(sel: dict, cl: list[tuple], text: str, q_s: float) -> tuple[int, list[float]]:
+    """--select-crf: the candidate with the highest playback-CRF potential (playback_lattice.py's psi with the future
+    cost amortised): tau * lpbar + beta * (-min(nll, cap)) - lam * m(q) * d * (W + 1) / 2, d = the candidate's duration
+    (s), W = the block's units, m(q) = the mean future multiplier of the training lattice at this backlog (table in the
+    JSON). The W * q term of psi is the same for every candidate of a block and is left out. cl: (nll, lp, ntok, codes)."""
+    if sel["units"] == "word":
+        W = len(text.split())
+    else:
+        from experiments.mist_w3po_v1.evaluation.zh_units import n_units as nz
+        W = nz(text)
+    m = next((x for hi, x in sel["mult"] if q_s <= hi), sel["mult"][-1][1])
+    sc = []
+    for nll, lp, ntok, ncodes in cl:
+        f = -(sel["nll_cap"] if nll is None else min(float(nll), sel["nll_cap"]))
+        sc.append(sel["tau"] * (lp or 0.0) / max(1, ntok) + sel["beta"] * f - sel["lam"] * m * ncodes * 0.02 * (W + 1) / 2.0)
+    return int(np.argmax(sc)), [round(float(x), 4) for x in sc]
+
+
 def plcrf_round(r, items, talker, front, device, tok, args, lang, tgt, cand_offsets, SamplingParams, out):
     """One round of blocks in the talker-scheme modes: the queue policy as in the original loop, the backlog bin, the
     talker's own speed (--self-speed), then either the candidate sampling (--cand-speeds: offsets x --cand-k, all
@@ -436,6 +454,11 @@ def plcrf_round(r, items, talker, front, device, tok, args, lang, tgt, cand_offs
                 shift = max(shift, args.final_shift)
             bq["speed"] = min(max(bq["speed_base"] + shift, SPEED_0), SPEED_0 + 34)
         bq["backlog_bin"] = backlog_bin(it["blocks"], r)
+        if args.select_crf:
+            e_prev = 0
+            for x in it["blocks"][:r]:
+                e_prev = max(x["write_ms"], e_prev) + len(x["codes"]) * 20
+            bq["backlog_s"] = round(max(0, e_prev - bq["write_ms"]) / 1000, 3)
         owners.append(it)
         idx.append(n_it)
     print(f"round {r}: {len(owners)} blocks", flush=True)
@@ -447,8 +470,9 @@ def plcrf_round(r, items, talker, front, device, tok, args, lang, tgt, cand_offs
         for it, rr in zip(owners, res):
             it["blocks"][r]["speed_policy_tok"] = it["blocks"][r]["speed"]
             it["blocks"][r]["speed"] = int(rr.outputs[0].token_ids[0])
-    offs = cand_offsets or [0]
-    n_each = args.cand_k if cand_offsets else max(args.select_k, 1)
+    sel_offs = None if cand_offsets else args.sel_offs   # --select-speeds: one sample per offset, the CRF picks
+    offs = cand_offsets or sel_offs or [0]
+    n_each = args.cand_k if cand_offsets else (1 if sel_offs else max(args.select_k, 1))
     reqs, params = [], []
     for it, n_it in zip(owners, idx):
         b = it["blocks"][r]
@@ -457,7 +481,7 @@ def plcrf_round(r, items, talker, front, device, tok, args, lang, tgt, cand_offs
             reqs.append({"prompt_token_ids": build_seq(it, r, lang, args.backlog_token, cur_speed=spd)})
             params.append(SamplingParams(
                 n=n_each, temperature=args.temperature, top_p=0.8, max_tokens=1500,
-                seed=args.seed + 1000 * n_it + r + 7000003 * j, logprobs=0 if cand_offsets else None,
+                seed=args.seed + 1000 * n_it + r + 7000003 * j, logprobs=0 if (cand_offsets or args.select_crf) else None,
                 stop_token_ids=[WAIT_READ, END_SEMANTIC], skip_special_tokens=False,
                 extra_args={"si_guard": {"expected": expected_codes(b["text"], tgt),
                                          **({"history": [c for x in it["blocks"][:r] for c in x["codes"]],
@@ -472,16 +496,25 @@ def plcrf_round(r, items, talker, front, device, tok, args, lang, tgt, cand_offs
             per[k] += [(o, spd, x) for x in results[q].outputs]
             q += 1
     scores = None
-    if cand_offsets or args.select_k > 1:
+    if cand_offsets or sel_offs or args.select_k > 1:
         scores = score_candidates([[list(x.token_ids) for _, _, x in pl] for pl in per], owners, r, front, device, tgt,
                                   args.scorer_url, args.cand_cover)
     for k, it in enumerate(owners):
         b = it["blocks"][r]
         pl = per[k]
         if scores is not None:
-            first = [j for j, (o, _, _) in enumerate(pl) if o == 0][: max(args.select_k, 1)]
+            first = list(range(len(pl))) if sel_offs else [j for j, (o, _, _) in enumerate(pl) if o == 0][: max(args.select_k, 1)]
             nl = [scores[k][j][0] for j in first]
-            pick = first[int(np.argmin([float("inf") if v is None else v for v in nl]))]
+            if args.select_crf and not cand_offsets:
+                cc = [(scores[k][j][0], pl[j][2].cumulative_logprob, len(pl[j][2].token_ids),
+                       sum(1 for t in pl[j][2].token_ids if SEMANTIC_0 <= t <= SEMANTIC_LAST)) for j in first]
+                jj, b["cand_crf"] = crf_pick(args.select_crf_cfg, cc, b["text"], b["backlog_s"])
+                pick = first[jj]
+                b["cand_dur_s"] = [round(c[3] * 0.02, 2) for c in cc]
+                b["pick_ctc"] = first[int(np.argmin([float("inf") if v is None else v for v in nl]))]
+            else:
+                pick = first[int(np.argmin([float("inf") if v is None else v for v in nl]))]
+            b["pick"] = pick
             b["select_nll"] = scores[k][pick][0]
             b["cand_nll"] = [scores[k][j][0] for j in first]
         else:
@@ -734,6 +767,13 @@ def main() -> None:
                          "--scorer-url) finds likeliest to say the block's text, given the speech and text before it "
                          "-- the posterior over what was said, not the talker's own likelihood (--best-of)")
     ap.add_argument("--scorer-url", default="http://127.0.0.1:18765/score")
+    ap.add_argument("--select-crf", default="",
+                    help="with --backlog-token (stream scope): pick among the block's samples by the playback-CRF potential "
+                         "instead of the lowest CTC NLL (crf_pick; JSON with lam, tau, beta, nll_cap, units, mult = "
+                         "[[backlog upper bound s, future multiplier], ...]). Off: unchanged")
+    ap.add_argument("--select-speeds", default="",
+                    help="with --select-crf: comma-separated speed offsets; one sample at each (instead of --select-k "
+                         "samples at one speed), the CRF potential picks. Off: unchanged")
     ap.add_argument("--select-voice", type=int, default=1,
                     help="with --voice-bayes: sample k continuations a block and keep the one closest to the talk's voice "
                          "(BiCodec speaker latent) among the well-formed, more likely half (select_by_voice)")
@@ -814,6 +854,18 @@ def main() -> None:
                          "--items-file, and no --cover-gate")
     if args.self_speed and not args.backlog_token:
         raise SystemExit("--self-speed needs --backlog-token")
+    args.sel_offs = [int(x) for x in args.select_speeds.split(",")] if args.select_speeds else None
+    args.select_crf_cfg = None
+    if args.select_crf:
+        if not args.backlog_token or args.backlog_scope != "stream" or args.cand_speeds:
+            raise SystemExit("--select-crf needs --backlog-token, --backlog-scope stream and no --cand-speeds")
+        if not (args.sel_offs or args.select_k > 1):
+            raise SystemExit("--select-crf needs --select-k > 1 or --select-speeds")
+        args.select_crf_cfg = json.loads(Path(args.select_crf).read_text(encoding="utf-8"))
+        for key in ("lam", "tau", "beta", "nll_cap", "units", "mult"):
+            assert key in args.select_crf_cfg, key
+    elif args.sel_offs:
+        raise SystemExit("--select-speeds needs --select-crf")
     cand_offsets = [int(x) for x in args.cand_speeds.split(",")] if args.cand_speeds else []
     if cand_offsets and (cand_offsets[0] != 0 or args.rerun_forced or args.select_voice > 1 or args.best_of > 1):
         raise SystemExit("--cand-speeds: first offset 0; not with --rerun-forced / --select-voice / --best-of")
@@ -1106,6 +1158,7 @@ def main() -> None:
                         **({"code_ids": [int(c) for c in b["codes"]]} if args.dump_codes else {}),
                         **{k: b[k] for k in ("select_nll", "cand_nll", "select_voice_cos", "cand_voice_cos",
                                              "rerun", "rerun_tries", "backlog_bin", "speed_policy_tok", "p_cover",
+                                             "cand_crf", "cand_dur_s", "pick_ctc", "backlog_s",
                                              "cover_tries", "backlog_ms_shared") if k in b},
                         **({"train_ids": b["prompt"] + [SEMANTIC_0 + c for c in b["codes"]] + [b["closing"]],
                             "label_from": len(b["prompt"])} if args.dump_seq else {})}

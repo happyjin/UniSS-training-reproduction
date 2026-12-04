@@ -1,0 +1,34 @@
+{
+ "doc": "test-time playback-CRF selection (v22 prereg): lam = the training lattice's dual at the paper's budget (A' - 0.3 s); mult = mean future multiplier by backlog bin on the training lattice (v21_check1)",
+ "lam": 0.7027387756352255,
+ "tau": 0.5,
+ "beta": 5.0,
+ "nll_cap": 10.0,
+ "units": "char",
+ "mult": [
+  [
+   0.0,
+   1.968
+  ],
+  [
+   0.5,
+   2.249
+  ],
+  [
+   1.0,
+   2.695
+  ],
+  [
+   2.0,
+   3.879
+  ],
+  [
+   4.0,
+   5.293
+  ],
+  [
+   1000000000.0,
+   5.271
+  ]
+ ]
+}
