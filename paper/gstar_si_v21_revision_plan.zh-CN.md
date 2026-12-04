@@ -182,3 +182,36 @@ AliMeeting 不参与任何调参。延迟类改动的门槛：tcpASR-BLEU 不低
 1. v21-a（约半天，纯文字）：§5.1 和 §5.4，2×2 消融表，计算感知进正文。
 2. E-A 预检 → 预登记 → E-A、E-B、E-C（2–3 天，估计）。
 3. v21-b：按分支 A / B 写入结果，调版面到 8 页，Overleaf 包。
+
+---
+
+## 附：2026-12-04 更新 —— "CRF 作为框架"的写法（取代上文分支 A/B 中关于 CRF 的部分）
+
+依据：`reports/mist_w3po_v1/v21_rate_checks_results.zh-CN.md`、`v21_budget_sweep_results.zh-CN.md`。
+
+**正文可写（有数据支持）**
+
+1. 播放对齐（PA）把诊断出的排队延迟建模成一个线性链 CRF：状态是积压，势函数是可懂度加听到延迟。
+2. **延迟预算是一个以秒计的旋钮，不需要在 dev 上调参**：四个预算点（drop 0.1–0.4 s），相邻 EndOffset 差 9 项中 8 项为负且 Holm 显著；
+   Zh→En 两个测试集全范围单调，En→Zh 在 0.2–0.4 s 单调。新增一张小图或小表（预算 → EndOffset / tcpASR-BLEU）。
+   措辞用"单调地控制"，不写"保证"：收紧 0.3 s，实测下降 0.10–0.15 s。
+3. **把搜索蒸馏进 Talker**：PA 单样本对未训练 Talker 的规则单样本（R4 − R2）BLEU +0.29 / +0.33（Zh→En，p ≤ 0.002），EndOffset −0.18 / −0.22 / −0.15 s（p < 0.001）；
+   Zh→En 上四个预算点的 EndOffset 都低于最快的固定偏移、BLEU 高约 0.3。测试时不跑 CRF、不需要打分器。
+4. PA 单样本与"dev 调参规则 + 二选一"在 Zh→En 上质量持平、延迟不差，推理代价减半。
+
+**放附录，中性措辞，不删**
+
+- 积压规则与固定偏移在相同平均语速下 EndOffset、BLEU 基本相同（规则的收益来自平均语速）。正文把规则降为"简单的语速基线"，不再称为机制。
+- R4 − R3p 在 En→Zh 上 BLEU −0.25（显著）；En→Zh 上 B02 / B04 的 BLEU 比 R4 低 0.33 / 0.42。
+- 预算 En→Zh 0.1→0.2 一步不单调（+0.016 s，不显著）；每个预算一个训练种子。
+
+**不能写**
+
+- "未来代价带来因果增益"、"规则是 CRF 的一部分 / 由 CRF 推出"、"长积压块上的优势"、"CRF 下归因也变好"。
+
+**LaTeX 改动**
+
+- `abstract.tex` / `introduction.tex`：去掉 "sets each block's speaking rate from its queue's backlog" 作为机制的表述；
+  PA 一句改为"在一个以秒计的延迟预算下求精确后验并作为 Talker 的训练目标；预算单调地控制听到延迟"。
+- 贡献第二条：加"a latency budget in seconds that sets the operating point without tuning on development data"。
+- 实验节：新增预算扫描小表；消融表里规则行标注"rate baseline"，固定偏移对照放附录。
