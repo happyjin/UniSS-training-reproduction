@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""MIST/Thinker training load with real batches and optimizer updates, no checkpoints.
+"""MIST/Thinker training load with real batches and optimizer updates.
 
 One independent replica per selected GPU; this is not a synchronized experiment.
-Existing model weights and training data are read only. Only stdout/stderr are used
-for output. See train_no_checkpoint.zh-CN.md for launch and completion-gate examples.
+Existing model weights and training data are read only. Without --save-dir only stdout/stderr
+are used for output (no checkpoints). With --save-dir (opt-in, user 2026-12-04) each worker keeps
+exactly ONE checkpoint, the latest, of its trainable parameters + optimizer in <save-dir>/card<N>/,
+resumes from it at start, and deletes its own older checkpoints. Deletion is confined to
+step_* / .step_*.tmp.* directories directly inside that card directory, which must lie under
+CHECKPOINT_ROOT and carry this workload's owner marker; nothing else is ever deleted.
+See train_no_checkpoint.zh-CN.md for launch and completion-gate examples.
 """
 
 from __future__ import annotations
@@ -15,6 +20,8 @@ import json
 import math
 import os
 from pathlib import Path
+import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -24,6 +31,11 @@ REPO = Path(__file__).resolve().parents[2]
 MIB = 1024**2
 BASE = "eval_outputs/uniss_qwen3_omni_v1/thinker_gstar_o2_20261029b/thinker_merged"
 ROWS = "data/ami_multispk_si_v1/e2e_gstar_stream_v1/rows_train.jsonl"
+# --save-dir must lie under this root; only this workload writes (and prunes) there.
+CHECKPOINT_ROOT = REPO / "checkpoints" / "gpu_load_workload"
+OWNER_MARKER = ".mist_workload_checkpoints"
+STEP_DIR = re.compile(r"step_(\d{8})")
+TMP_DIR = re.compile(r"\.step_\d{8}\.tmp\.(\d+)")
 
 
 KEEPER_SCRIPT = "experiments/mist_w3po_v1/scripts/gpu_keeper.py"
@@ -67,6 +79,10 @@ def parse_args(argv=None):
                         "is visibly occupied within seconds; it is ordinary padding (counted in the peak calibration and "
                         "resized by the first memory calibration), capped so >= 30 GiB stay free for the model and "
                         "the first steps; 0 disables (env MIST_EARLY_RESERVE_MIB sets the default)")
+    p.add_argument("--save-dir", type=Path,
+                   help="opt-in (user 2026-12-04): keep only the latest checkpoint per card in <save-dir>/card<N>/ "
+                        "(must lie under " + str(CHECKPOINT_ROOT) + "), resume from it, delete this workload's older ones")
+    p.add_argument("--save-every", type=int, default=200, help="updates between checkpoints (with --save-dir)")
     p.add_argument("--log-interval", type=int, default=10)
     p.add_argument("--wait-idle", action="store_true", help="wait instead of exiting when GPUs are busy")
     p.add_argument("--tolerate-keeper", action="store_true",
@@ -91,7 +107,8 @@ def parse_args(argv=None):
     p.add_argument("--dry-run", action="store_true", help="validate paths and show configuration without CUDA")
     p.add_argument("--worker", type=int, help=argparse.SUPPRESS)
     a = p.parse_args(argv)
-    for key in ("micro_batch_size", "grad_accum", "lora_rank", "memory_chunk_mib", "memory_window_steps", "warmup_steps", "log_interval"):
+    for key in ("micro_batch_size", "grad_accum", "lora_rank", "memory_chunk_mib", "memory_window_steps", "warmup_steps", "log_interval",
+                "save_every"):
         if getattr(a, key) <= 0:
             p.error(f"--{key.replace('_', '-')} must be positive")
     for key in ("num_workers", "steps", "max_used_mib", "idle_memory_mib", "seed", "tolerate_small_mib"):
@@ -108,11 +125,117 @@ def parse_args(argv=None):
         p.error("--min-free-mib must be at least 1024")
     if a.worker is not None and a.worker not in a.devices:
         p.error("worker must belong to --devices")
-    for key in ("base", "rows", "wait_for_file"):
+    for key in ("base", "rows", "wait_for_file", "save_dir"):
         value = getattr(a, key)
         if value is not None:
             setattr(a, key, (REPO / value).resolve())
+    if a.save_dir is not None and CHECKPOINT_ROOT.resolve() not in a.save_dir.parents:
+        p.error(f"--save-dir must lie strictly under {CHECKPOINT_ROOT}")
     return a
+
+
+# ---- checkpoints (--save-dir): one per card, latest only; deletion confined to this workload's own dirs ----
+
+def card_ckpt_dir(a):
+    """<save-dir>/card<N>, created with the owner marker; refuses a directory this workload does not own."""
+    d = a.save_dir / f"card{a.worker}"
+    if d.is_symlink():
+        raise RuntimeError(f"checkpoint directory is a symlink: {d}")
+    d.mkdir(parents=True, exist_ok=True)
+    marker = d / OWNER_MARKER
+    if not marker.is_file():
+        foreign = [e.name for e in d.iterdir()]
+        if foreign:
+            raise RuntimeError(f"{d} is not empty and has no {OWNER_MARKER} marker; refusing to use it: {foreign[:5]}")
+        marker.write_text(json.dumps({"owner": "scripts/gpu_load/train_mist_workload.py", "card": a.worker,
+                                      "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}) + "\n")
+    return d
+
+
+def own_checkpoint_entries(d):
+    """(complete step dirs, temp dirs) directly inside d, matched by name; symlinks are never included."""
+    steps, temps = [], []
+    for e in d.iterdir():
+        if e.is_symlink() or not e.is_dir() or e.parent != d:
+            continue
+        if STEP_DIR.fullmatch(e.name):
+            steps.append(e)
+        elif TMP_DIR.fullmatch(e.name):
+            temps.append(e)
+    return steps, temps
+
+
+def pid_alive(pid):
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def prune_checkpoints(d, keep):
+    """Delete this workload's step dirs older than `keep` and stale temp dirs (dead writer PID) in d."""
+    if not (d / OWNER_MARKER).is_file():
+        raise RuntimeError(f"owner marker missing in {d}; not pruning")
+    steps, temps = own_checkpoint_entries(d)
+    keep_step = int(STEP_DIR.fullmatch(keep.name).group(1))
+    for e in steps:
+        if int(STEP_DIR.fullmatch(e.name).group(1)) < keep_step:  # only older ones of this workload
+            shutil.rmtree(e)
+            log(f"deleted older checkpoint {e}")
+    for e in temps:
+        if not pid_alive(int(TMP_DIR.fullmatch(e.name).group(1))):
+            shutil.rmtree(e)
+            log(f"deleted stale partial checkpoint {e}")
+
+
+def save_checkpoint(torch, a, d, named, optimizer, step):
+    name = f"step_{step:08d}"
+    final = d / name
+    if final.exists():
+        return final
+    tmp = d / f".{name}.tmp.{os.getpid()}"
+    tmp.mkdir()
+    torch.save({n: p.detach().to("cpu", copy=True) for n, p in named.items()}, tmp / "trainable.pt")
+    torch.save(optimizer.state_dict(), tmp / "optimizer.pt")
+    (tmp / "meta.json").write_text(json.dumps({
+        "step": step, "card": a.worker, "base": str(a.base), "rows": str(a.rows), "lr": a.lr,
+        "lora_rank": a.lora_rank, "lora_alpha": a.lora_alpha, "micro_batch_size": a.micro_batch_size,
+        "grad_accum": a.grad_accum, "seed": a.seed, "saved_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }, indent=1) + "\n")
+    os.rename(tmp, final)
+    log(f"GPU {a.worker}: saved checkpoint {final}")
+    prune_checkpoints(d, keep=final)
+    return final
+
+
+def load_latest(torch, a, d, named, optimizer):
+    """Resume from the newest complete step dir; returns its step (0 if none or unreadable)."""
+    steps, _ = own_checkpoint_entries(d)
+    steps = sorted((e for e in steps if (e / "meta.json").is_file()), key=lambda e: int(STEP_DIR.fullmatch(e.name).group(1)))
+    if not steps:
+        return 0
+    latest = steps[-1]
+    try:
+        state = torch.load(latest / "trainable.pt", map_location="cpu")
+        opt_state = torch.load(latest / "optimizer.pt", map_location="cpu")
+        step = int(json.loads((latest / "meta.json").read_text())["step"])
+        if set(state) != set(named):
+            raise RuntimeError(f"parameter names differ ({len(state)} saved vs {len(named)} trainable)")
+        bad = [n for n, p in named.items() if tuple(state[n].shape) != tuple(p.shape)]
+        if bad:
+            raise RuntimeError(f"shape mismatch, e.g. {bad[0]}")
+        with torch.no_grad():
+            for n, p in named.items():
+                p.copy_(state[n].to(p.device, p.dtype))
+        optimizer.load_state_dict(opt_state)
+    except Exception as ex:  # unreadable checkpoint: train from the base; it is replaced at the next save
+        log(f"GPU {a.worker}: cannot resume from {latest}: {ex}; starting from the base model")
+        return 0
+    log(f"GPU {a.worker}: resumed from {latest} (step {step})")
+    return step
 
 
 def validate_assets(a):
@@ -354,26 +477,39 @@ def train_worker(a):
     from experiments.uniss_qwen3_omni_v1.training.pretrain_thinker_gstar import GStarRows
     from experiments.uniss_qwen3_omni_v1.training.thinker_gstar_model import METRIC_NAMES, ThinkerGStarModel
     torch.manual_seed(a.seed + a.worker)
-    log(f"GPU {a.worker}: loading local Thinker; checkpoint saving disabled; independent training replica")
+    saving = a.save_dir is not None
+    log(f"GPU {a.worker}: loading local Thinker; "
+        f"{'latest-only checkpoints in ' + str(a.save_dir) if saving else 'checkpoint saving disabled'}; independent training replica")
     config = TransformerConfig(num_layers=24, hidden_size=896, num_attention_heads=14, num_query_groups=2, bf16=True)
     model = ThinkerGStarModel(config, qwen3_path=str(a.base), lora_rank=a.lora_rank,
                              lora_alpha=a.lora_alpha, lora_from=0, recompute=True, init_merged=True).cuda().train()
     model.thinker.config.use_cache = False
     model.thinker.model.config.use_cache = False
-    params = [p for p in model.parameters() if p.requires_grad]
+    named = {n: p for n, p in model.named_parameters() if p.requires_grad}
+    params = list(named.values())
     optimizer = torch.optim.AdamW(params, lr=a.lr, betas=(0.9, 0.95), weight_decay=0, foreach=False)
+    step = 0
+    if saving:
+        ckpt_dir = card_ckpt_dir(a)
+        step = load_latest(torch, a, ckpt_dir, named, optimizer)
+    stopping = []
+    if saving:  # SIGTERM: finish the current update, save it, exit (the supervisor allows 10 s)
+        signal.signal(signal.SIGTERM, lambda _s, _f: stopping.append(1))
     with a.rows.open() as source:
         n_rows = sum(1 for line in source if line.strip())
     if not n_rows:
         raise RuntimeError("training rows are empty")
-    dataset = GStarRows(str(a.rows), n_rows, a.seed + a.worker, str(a.base), perturb_p=0.2, oracle=False)
+    dataset = GStarRows(str(a.rows), n_rows, a.seed + a.worker + step, str(a.base), perturb_p=0.2, oracle=False)
     batches = training_batches(torch, dataset, a)
     fill = MemoryFill(torch, a)
     fill.buffers = early  # early padding is ordinary padding from here on (peak calibration subtracts it; resized later)
-    step, retries, started = 0, 0, time.monotonic()
+    start_step, retries, started = step, 0, time.monotonic()
     log(f"GPU {a.worker}: {json.dumps(model.trainable_report())}; rows={n_rows}; "
-        f"micro_batch={a.micro_batch_size}; accumulation={a.grad_accum}; no checkpoints or exports")
+        f"micro_batch={a.micro_batch_size}; accumulation={a.grad_accum}; "
+        f"{'save every %d updates, latest only' % a.save_every if saving else 'no checkpoints or exports'}")
     while not a.steps or step < a.steps:
+        if stopping:
+            break
         optimizer.zero_grad(set_to_none=True)
         torch.cuda.reset_peak_memory_stats()
         retry = False
@@ -382,10 +518,16 @@ def train_worker(a):
             metrics = backward_update(torch, model, batches, a.grad_accum)
             torch.nn.utils.clip_grad_norm_(params, 1.0, error_if_nonfinite=True, foreach=False)
         except torch.cuda.OutOfMemoryError:
+            if stopping:
+                break
             resize = not fill.buffers or retries >= 8
             if resize and a.micro_batch_size == 1:
                 raise RuntimeError("training OOM at micro-batch-size=1 with no recoverable padding") from None
             retry = True
+        except Exception:
+            if stopping:  # DataLoader children got the same SIGTERM; keep the last completed update
+                break
+            raise
         if retry:
             # The exception traceback has been discarded here, including its graphs.
             optimizer.zero_grad(set_to_none=True)
@@ -412,8 +554,14 @@ def train_worker(a):
             metric_text = " ".join(f"{n}={v:.4f}" for n, v in zip(METRIC_NAMES, metrics.tolist()))
             log(f"GPU {a.worker}: step={step} {metric_text} "
                 f"memory={(total-free)/MIB:.0f}/{total/MIB:.0f} MiB "
-                f"padding={fill.held/MIB:.0f} MiB seconds/update={(time.monotonic()-started)/step:.2f}")
-    log(f"GPU {a.worker}: finished {step} updates; no checkpoint saved")
+                f"padding={fill.held/MIB:.0f} MiB seconds/update={(time.monotonic()-started)/(step-start_step):.2f}")
+        if saving and step % a.save_every == 0:
+            save_checkpoint(torch, a, ckpt_dir, named, optimizer, step)
+    if saving and step > start_step:
+        save_checkpoint(torch, a, ckpt_dir, named, optimizer, step)
+        log(f"GPU {a.worker}: stopped at update {step}; latest checkpoint kept")
+    else:
+        log(f"GPU {a.worker}: finished {step} updates; no checkpoint saved")
 
 
 def stop_workers(workers):
@@ -485,7 +633,7 @@ def main():
     validate_assets(a)
     if a.dry_run:
         log("DRY RUN: no CUDA initialization, model loading, subprocesses, or output files")
-        print(json.dumps({**vars(a), "mode": "independent MIST training load", "checkpoint_saving": False},
+        print(json.dumps({**vars(a), "mode": "independent MIST training load", "checkpoint_saving": a.save_dir is not None},
                          default=str, indent=2, ensure_ascii=False))
         return 0
     os.chdir(REPO)  # rows contain repository-relative audio/posterior paths
