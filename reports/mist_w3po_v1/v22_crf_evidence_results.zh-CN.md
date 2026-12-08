@@ -69,3 +69,18 @@
 - En→Zh 上 PA 的质量优势（不显著；B02/B04 更低）。
 
 附录（中性表述）：实验 2 的 dev 表；En→Zh 的实验 1 行。
+
+## 实验 3b（2026-12-08）：En→Zh 的 PA 对只按质量训练的 Talker
+
+数据：`eval_outputs/mist_w3po_v1/joint/v11f_analysis/v22_test_b.json`。训练 `talker_bon_en2zh_v22`（与 En→Zh PA 相同配方，第 400 步导出）。
+
+| 集合 | R2 | BoN | R4 (PA) | R4−BoN EndOffset | R4−BoN BLEU |
+|---|---|---|---|---|---|
+| en | 31.91 / 3.051 | 31.98 / 2.984 | 31.93 / 2.902 | −0.083 s（95% CI [−0.090, −0.074]） | −0.07（CI [−0.17, 0.04]） |
+
+（格内为 BLEU / EndOffset。）BoN−R2：EndOffset −0.066 s，BLEU +0.08。
+
+三个测试集合并：延迟项使 EndOffset 再降 0.085 / 0.128 / 0.083 s（AMI / AliMeeting / En→Zh），BLEU 差 −0.08 / +0.07 / −0.07。
+PA 相对 R2 的延迟下降中，延迟项占 48% / 57% / 56%（0.085/0.176、0.128/0.224、0.083/0.149）。
+
+可写：两个方向上，势函数的延迟项都在 BLEU 基本不变的情况下降低 EndOffset 约 0.08–0.13 s，占 PA 延迟收益的一半左右。
