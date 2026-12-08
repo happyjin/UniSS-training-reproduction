@@ -1,0 +1,69 @@
+\subsection{Main Results}
+\label{sec:res-sys}
+
+\paragraph{\sys{} gives the best speaker-attributed speech on every set.} It obtains the highest cpASR-BLEU and
+tcpASR-BLEU on all three sets, including the out-of-domain AliMeeting meetings (Table~\ref{tab:main}), although the
+other systems receive our diarizer's speaker labels. Against B, whose text is identical, tcpASR-BLEU rises by 2.3,
+0.6 and 1.4 points while LAAL falls on every set: the playback layer improves quality and delay together.
+
+\paragraph{Lower delay without attribution is bought with content.} The public systems are not uniformly later than
+\sys{}: X-Translator is heard 0.2--0.3\,s earlier on two sets and SeamlessStreaming on one
+(Figure~\ref{fig:tradeoff}, Appendix~\ref{app:more}). They keep, however, only a third to three quarters of \sys{}'s
+tcpASR-BLEU: SeamlessStreaming translates each window as one speaker and X-Translator tracks speakers only to choose
+the cloned voice, so concurrent contributions are lost or misattributed. Both run zero-shot; the cascade, trained on
+our data, is close to B in quality but heard 0.3--0.4\,s later.
+
+\subsection{Where the Listener-Side Delay Is Removed}
+\label{sec:res-delay}
+
+\paragraph{The entire reduction comes from the queue and the last block.} As \sys{} and B commit identical text, every
+difference arises in the speech streams. Of the Thinker's lag, the detector's wait, the queue wait and the last
+block, the first two barely change (Figure~\ref{fig:decomp}, Appendix~\ref{app:more}). Under B every stream produces more
+speech than its source holds (1.28--1.56\,s per second) and queues as in Eq.~\eqref{eq:backlog}; the
+playback layer brings this load to about one (Table~\ref{tab:decompfull}), which removes 74--78\% of the queue wait and shortens the
+last block. The reduction is largest on
+AliMeeting, whose streams queue longest: the playback layer, set on AMI, carries over without adaptation. The automatic MOS estimate
+rises on every set and similarity to each voice prompt is unchanged (Table~\ref{tab:speech}).
+
+\subsection{Out-of-Domain Generalisation and Robustness}
+\label{sec:res-robust}
+
+\paragraph{The gains hold under another recogniser, another metric and unseen meetings.} A second recogniser, not the one used for
+selection, and COMET both prefer \sys{} on every set (Table~\ref{tab:robust}, Appendix~\ref{app:more}). On eight AliMeeting meetings never
+decoded before, with systems and tests fixed in advance, \sys{} again improves all three measures by at
+least the test-set margins, and our metrics rank the systems as DiariST's official speaker-attributed BLEU does
+(Table~\ref{tab:diarist}).
+
+\input{generated/v20/tab_overlap}
+\input{generated/v21/tab_ablation}
+\input{generated/v21/fig_crf}
+
+\subsection{Ablation Analysis}
+\label{sec:res-ablation}
+\label{sec:res-overlap}
+
+\paragraph{Attributing a speaker-blind translation afterwards does not suffice.} We train two simultaneous Thinkers
+per direction alike, with speaker tokens and with them zeroed, and relabel the latter causally
+(Table~\ref{tab:overlap}). On both AMI sets, speaker tokens raise tcpBLEU on overlapped units by about eight and a
+half points, more than on all units, and concurrent-speaker recall by 17--26 points: relabelling cannot split
+contributions that a speaker-blind model has merged, whereas speaker-first decoding (Eq.~\eqref{eq:serial})
+translates them as two segments. AliMeeting qualifies the result: recall rises by 17 points
+and overlapped units slightly (9.18 vs.\ 8.55), while all units are 1.2 points lower.
+
+\paragraph{The backlog-aware rate removes most delay; the PA Talker removes a further 0.15--0.22\,s.}
+Table~\ref{tab:ablation} adds the components to B one at a time, on the same text. Read-level merging changes
+little; the rate of Eq.~\eqref{eq:rate} gives the largest step in quality and EndOffset. With one sample per block,
+the PA Talker then ends speech a further 0.18, 0.15 and 0.22\,s earlier (R3 against R2) without lowering
+tcpASR-BLEU ($+0.3$ on both Zh$\rightarrow$En sets); best of two adds quality at the same EndOffset.
+
+\paragraph{The gain is not that of speaking faster.} A fixed offset over the pace, from $+2$ to $+10$ steps,
+shortens EndOffset but leaves quality unchanged (Figure~\ref{fig:crf}). In both directions the PA Talker is at least
+as good as each of the six and ends within 0.01\,s of the fastest or earlier: 0.06\,s earlier and $+0.3$
+tcpASR-BLEU on AMI Zh$\rightarrow$En, 0.02\,s earlier at equal quality on En$\rightarrow$Zh, and $+0.3$ at equal
+delay on AliMeeting.
+
+\paragraph{The CRF's delay term accounts for about half of the reduction.} To separate it from fine-tuning, we
+train a Talker as R3 on the posterior with $\lambda=0$, which ranks by quality alone. It gains
+similar quality, so that gain belongs to the intelligibility term; but R3 ends speech 0.08, 0.08 and 0.13\,s earlier
+(within 0.08 tcpASR-BLEU), about half of its reduction over R2 in both directions. Tightening
+the budget by 0.3\,s lowers EndOffset by 0.10--0.15\,s on every set (Appendix~\ref{app:pacontrols}).

@@ -1,0 +1,38 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+In meeting interpretation, when a translation is heard is largely decided after its text is written, in each
+speaker's speech queue. \sys{} decodes speaker-first from diarizer-conditioned input and trains its Talker on the
+posterior of a playback-queue CRF, whose delay term shortens delay in both translation directions. Against identical text, it improves quality and delay on every test set. Simultaneous speech
+translation should be evaluated where it is heard, not where its text is emitted.
+
+\section*{Limitations}
+\label{sec:res-hygiene}
+
+\paragraph{Evaluation.} Evaluation is automatic: there is no listening test of voice, naturalness or
+comprehensibility, so our claims concern recognisable content and computed heard times, not listener experience. The
+En$\rightarrow$Zh references are machine translations without a bilingual check, the Zh$\rightarrow$En AMI source is
+synthetic, and both AMI directions share 16 meetings; the AliMeeting sets, with real speech and human references,
+are the check on these choices. AliMeeting is out-of-domain for our models but not for the off-the-shelf diarizer.
+External systems run zero-shot on our windows, with our diarizer's speaker labels, and are not controlled for
+training data.
+
+\paragraph{Method.} The CRF ranks a few sampled renderings on a discretised backlog with fixed weights; rounding the
+backlog up accumulated a mean drift of 0.28\,s on meeting-long chains in a diagnostic run
+(Appendix~\ref{app:proofs}). The Talker is trained on the posterior in one round, along the base-rate backlog
+trajectory, so we do not know whether further rounds would help. Every model was trained once, with one seed. Our controls isolate the delay term of the
+CRF (Table~\ref{tab:ablation}) but not its backward messages: a posterior with the same budget that ignores later
+blocks was not trained. The PA Talker's quality gain is confined to Zh$\rightarrow$En, and on En$\rightarrow$Zh
+budgets tighter than the main one cost up to 0.4 tcpASR-BLEU (Appendix~\ref{app:pacontrols}).
+
+\paragraph{System.} Committed output is never revised, so a wrong speaker label is spoken; a speaker who never talks
+alone gets no voice prompt; and with one channel per speaker, overlapping translations are heard at once. Latencies
+exclude computation: our implementation re-encodes the prefix at every read, needs 0.65--1.20\,s of Thinker
+computation per second of meeting and does not run in real time (Appendix~\ref{app:online}).
+
+\section*{Ethics Statement}
+
+Speaker-attributed interpretation reproduces meeting participants' voices in another language. Voice cloning can be
+misused for impersonation, so deployments should obtain participants' consent and mark synthetic speech. Our Chinese AMI
+test audio clones AMI participants' voices. AMI (CC BY 4.0) was recorded with consent; AliMeeting (CC BY-SA 4.0) is used
+for testing only.

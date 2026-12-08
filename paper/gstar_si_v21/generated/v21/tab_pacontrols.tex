@@ -1,0 +1,35 @@
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{tcpASR-BLEU $\uparrow$} & \multicolumn{3}{c}{EndOffset (s) $\downarrow$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Speech layer (one sample) & Z$\rightarrow$E & E$\rightarrow$Z & Ali & Z$\rightarrow$E & E$\rightarrow$Z & Ali \\
+\midrule
+R2 backlog-aware rate & 19.88 & 31.91 & 17.49 & 3.31 & 3.05 & 3.47 \\
+\midrule
+\multicolumn{7}{l}{\emph{Base Talker, fixed offset over the pace, no backlog term}} \\
+pace $+2$ & 19.86 & 31.89 & 17.48 & 3.33 & 3.06 & 3.52 \\
+pace $+3$ & 19.87 & 31.89 & 17.55 & 3.29 & 3.03 & 3.45 \\
+pace $+4$ & 19.84 & 31.91 & 17.48 & 3.25 & 3.00 & 3.39 \\
+pace $+6$ & 19.87 & 31.88 & 17.56 & 3.21 & 2.96 & 3.31 \\
+pace $+8$ & 19.82 & 31.90 & 17.55 & 3.20 & 2.94 & 3.26 \\
+pace $+10$ & 19.86 & 31.83 & 17.55 & 3.20 & 2.93 & 3.23 \\
+\midrule
+\multicolumn{7}{l}{\emph{Talker trained on the CRF posterior}} \\
+quality only ($\lambda=0$) & 20.25 & 31.98 & 17.74 & 3.22 & 2.98 & 3.37 \\
+budget $-0.1$\,s & 20.18 & 31.93 & 17.85 & 3.18 & 2.93 & 3.33 \\
+budget $-0.2$\,s & 20.23 & 31.60 & 17.91 & 3.16 & 2.94 & 3.27 \\
+budget $-0.3$\,s (R3) & 20.17 & 31.93 & 17.82 & 3.13 & 2.90 & 3.24 \\
+budget $-0.4$\,s & 20.16 & 31.50 & 17.82 & 3.09 & 2.81 & 3.18 \\
+\midrule
+\multicolumn{7}{l}{\emph{Best of two}} \\
+rule tuned to \sys{}'s rate, base Talker & 20.24 & 32.17 & 17.85 & 3.19 & 2.93 & 3.23 \\
+R4 = \sys{} & 20.35 & 32.23 & 18.08 & 3.13 & 2.91 & 3.23 \\
+\bottomrule
+\end{tabular}}
+\caption{Controls for the PA Talker on the test sets (the deadline Thinker's text, two TTS seeds). Budgets are given
+per unit relative to the base-rate path's delay; $-0.3$\,s is the main setting.}
+\label{tab:pacontrols}
+\end{table}

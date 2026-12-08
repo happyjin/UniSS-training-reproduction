@@ -1,0 +1,40 @@
+% v21 Figure 4: the PA Talker against rate-only and quality-only controls (test sets, identical text, one sample
+% per block). Numbers: eval_outputs/mist_w3po_v1/joint/v11f_analysis/v22_test.json and v22_test_b.json (differences to R2).
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=3.5cm,
+  xmin=-0.07, xmax=0.25, ymin=-0.12, ymax=0.47,
+  xlabel={EndOffset reduction over R2 (s) $\rightarrow$}, ylabel={$\Delta$ tcpASR-BLEU over R2},
+  xlabel style={font=\scriptsize,yshift=1mm}, ylabel style={font=\scriptsize,yshift=-1.5mm},
+  tick label style={font=\scriptsize}, xtick={0,0.1,0.2}, ytick={0,0.2,0.4},
+  xmajorgrids, ymajorgrids, grid style={gray!20}, axis line style={gray!60},
+  legend style={font=\tiny, draw=none, fill=none, at={(0.5,1.02)}, anchor=south, legend columns=3, column sep=2pt},
+  clip=false]
+% fixed rate offsets +2 ... +10 (base Talker)
+\addplot[spkA, densely dashed, mark=*, mark size=0.9pt] coordinates
+  {(-0.019,-0.012) (0.025,-0.004) (0.057,-0.032) (0.106,-0.006) (0.109,-0.060) (0.115,-0.016)};
+\addplot[spkB, densely dashed, mark=*, mark size=0.9pt] coordinates
+  {(-0.010,-0.015) (0.023,-0.015) (0.054,0.002) (0.088,-0.031) (0.107,-0.005) (0.125,-0.075)};
+\addplot[spkc, densely dashed, mark=*, mark size=0.9pt] coordinates
+  {(-0.056,-0.013) (0.014,0.063) (0.073,0.000) (0.154,0.077) (0.209,0.063) (0.235,0.066)};
+% quality-only Talker (lambda = 0)
+\addplot[only marks, mark=square, mark size=2.2pt, spkA, thick] coordinates {(0.092,0.368)};
+\addplot[only marks, mark=square, mark size=2.2pt, spkB, thick] coordinates {(0.066,0.083)};
+\addplot[only marks, mark=square, mark size=2.2pt, spkc, thick] coordinates {(0.096,0.254)};
+% PA Talker
+\addplot[only marks, mark=square*, mark size=2.2pt, spkA] coordinates {(0.176,0.293)};
+\addplot[only marks, mark=square*, mark size=2.2pt, spkB] coordinates {(0.149,0.018)};
+\addplot[only marks, mark=square*, mark size=2.2pt, spkc] coordinates {(0.224,0.328)};
+% the delay term: quality-only -> PA
+\draw[-{Stealth[length=3pt]}, spkA, thin] (axis cs:0.099,0.362) -- (axis cs:0.168,0.300);
+\draw[-{Stealth[length=3pt]}, spkB, thin] (axis cs:0.074,0.076) -- (axis cs:0.141,0.025);
+\draw[-{Stealth[length=3pt]}, spkc, thin] (axis cs:0.104,0.259) -- (axis cs:0.216,0.323);
+\legend{Z$\rightarrow$E, E$\rightarrow$Z, Ali}
+\end{axis}
+\end{tikzpicture}
+\caption{The PA Talker ($\blacksquare$) against fixed offsets over the pace (dashed, $+2\ldots+10$) and
+quality-only training ($\square$, $\lambda=0$); test sets, same text, one sample per block, origin R2. The delay
+term of Eq.~\eqref{eq:plpot} (arrows) removes a further 0.08--0.13\,s in both directions.}
+\label{fig:crf}
+\end{figure}
