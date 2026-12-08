@@ -55,6 +55,9 @@ def dev(out: Path, rng) -> None:
     print(f"CHOSEN={res['choice']['winner']}")
 
 
+BON_EN = False   # --bon-en: experiment 3b, the En->Zh quality-only Talker row (en BON) is there
+
+
 def test(out: Path, crf: str, rng) -> None:
     rows = dict(BASE)
     con = [("R4", f) for f in FS] + [(p, f) for p in PA if p != "R4" for f in FS] + [("R4", "R2"), ("R5", "R3p")]
@@ -66,7 +69,7 @@ def test(out: Path, crf: str, rng) -> None:
     for s in ("ami", "ali", "en"):
         rs = dict(rows)
         FA.CONTRASTS = tuple(con)
-        if s != "en":
+        if s != "en" or BON_EN:
             rs["BON"] = "__rlbonk1"
             FA.CONTRASTS = tuple(con) + (("R4", "BON"), ("BON", "R2"))
         R = res["sets"][s] = FA.analyse_set(s, rs, rng)
@@ -92,7 +95,7 @@ def test(out: Path, crf: str, rng) -> None:
         if crf != "none":
             for m in ("endoff", "asr_all"):
                 t2[f"{s}:{m}:CS-R5"] = pv(R["paired"]["CS-R5"][m])
-        if s != "en":
+        if s != "en" or BON_EN:
             for m in ("endoff", "asr_all"):
                 t3[f"{s}:{m}:R4-BON"] = pv(R["paired"]["R4-BON"][m])
     for t in (t1, t2, t3):
@@ -108,7 +111,10 @@ def main() -> None:
     ap.add_argument("--stage", choices=("dev", "test"), required=True)
     ap.add_argument("--crf", default="none")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--bon-en", action="store_true")
     a = ap.parse_args()
+    global BON_EN
+    BON_EN = a.bon_en
     out = Path(a.out)
     if out.exists():
         raise SystemExit(f"refusing to overwrite {out}")

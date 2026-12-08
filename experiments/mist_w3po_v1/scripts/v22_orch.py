@@ -8,7 +8,7 @@ speaking an existing read-merged text with one more speech-layer variant.
   plemcrf2   --talker plem with " --select-k 2" -> " --self-speed --select-speeds 0,2 --select-crf <cfg>": the Talker's
              own rate and that rate + 2, one sample each (two samples a block as in plem), the CRF potential picks [2b]
   bonk1      v11_factorial_orch's plemk1 (backlog token, the Talker's own rate, one sample, no scorer) with the Talker
-             trained on the quality-only posterior (lambda = 0; zh2en only)                          [experiment 3]
+             trained on the quality-only posterior (lambda = 0; en2zh: BON_E)                          [experiment 3, 3b]
 <cfg> = eval_outputs/mist_w3po_v1/talker_crf/v22_crfsel/<dir>.json.  --plem-export <dir> as in v21_budget_orch.py
 (en2zh: passed on; zh2en: replaces thinker_t_eval_orch.PLEM).
 
@@ -28,6 +28,7 @@ import v21_fixedrate_orch as FR  # noqa: E402
 
 CFG = "eval_outputs/mist_w3po_v1/talker_crf/v22_crfsel/{d}.json"
 BON = "eval_outputs/mist_w3po_v1/talker_crf/talker_bon_20261111T062620Z/export"
+BON_E = "eval_outputs/mist_w3po_v1/talker_crf/talker_bon_en2zh_v22/export_i0400"   # experiment 3b (2026-12-08): iteration 400 as the En->Zh PA Talker
 
 
 def rewrite(cmd: str, v: str, cfg: str) -> str:
@@ -51,9 +52,12 @@ def main() -> None:
         argv = argv[:k] + argv[k + 2:]
         i = argv.index("--variant")
     if v == "bonk1":
+        argv[i + 1] = "plemk1"
+        if d == "en2zh":
+            assert "--plem-export" not in argv and Path(BON_E, "uniss", "model.safetensors").exists(), BON_E
+            return F.main(argv + ["--plem-export", BON_E])
         assert d == "zh2en" and Path(BON, "uniss", "model.safetensors").exists()
         T.PLEM = BON
-        argv[i + 1] = "plemk1"
         return F.main(argv)
     if v not in ("plemcrf", "plemcrf2"):
         raise SystemExit(f"unknown --variant {v}")

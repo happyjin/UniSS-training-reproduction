@@ -33,3 +33,12 @@
 ## 卫生
 
 卡 3–7（0–2 为他人任务，写入 `exclude_cards`）；跑前按 PID 停本人占卡程序，结束后重启 `rearm_workload_ckpt.sh`。输出打包到 S3。不删除任何文件。
+
+## 补充（2026-12-08，结果出来前写下）：实验 3b —— En→Zh 的只按质量训练的 Talker
+
+- 目的：把实验 3 补到 En→Zh。
+- 训练：与 En→Zh PA Talker 完全相同（`run_talker_crf.sh`，T1c 起点，1200 步，4 卡，导出第 400 步），只把行文件换成
+  `talker_rows --mode bon`（同一批候选，λ=0，无格）。运行名 `talker_bon_en2zh_v22`。
+- 推理：En→Zh 测试集，B 的 read-merged 文本，变体 `bonk1`（单样本、Talker 自身语速），两个 TTS 种子，只跑一次。
+- 比较：en 上 R4 − BoN 的 EndOffset 和 ASR-BLEU（配对，按会议）。预期方向：EndOffset 为负，BLEU 不低。
+- 无论方向如何都报告；输出 `v22_test_b.json`。
