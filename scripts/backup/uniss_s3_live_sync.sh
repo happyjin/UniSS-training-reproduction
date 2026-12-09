@@ -7,6 +7,8 @@
 #
 #   setsid nohup bash scripts/backup/uniss_s3_live_sync.sh > /dev/null 2>&1 &
 #   first round starts from START (default: the last full-tree round's start), state in /opt/dlami/nvme/jasonleeeli/s3_live_sync
+#   2026-12-09 relaunch (after the 12-08 reboot; never started on this server before): START="2026-12-09 06:45:00",
+#   catch-up of 12-04..12-09 = retry.txt preloaded with the files not covered by data_tar packs
 set -u
 
 ROOT=/opt/dlami/nvme/jasonleeeli
@@ -20,7 +22,8 @@ export AWS_REGION=ap-southeast-3 PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
 S5=$ROOT/tools/s5cmd_dl/bin/s5cmd                 # no /usr/local/bin/s5cmd on the current server
 # same exclusions as jasonleeeli_backup_sync.sh: eval wavs rebuildable from AMI + *_speech/*_simul
 FIND_EXCL=(); for p in '*/eval_outputs/*/talker/wav/*_stereo.wav' '*/eval_outputs/*/talker/src/*' '*/eval_outputs/*/talker_in_all/*' \
-    '*/eval_outputs/*/talker_cands/wav/*_stereo.wav' '*/eval_outputs/*/talker_cands/src/*' '*.s5cmd_logs/*'; do FIND_EXCL+=(-not -path "$p"); done
+    '*/eval_outputs/*/talker_cands/wav/*_stereo.wav' '*/eval_outputs/*/talker_cands/src/*' '*.s5cmd_logs/*' \
+    '*/checkpoints/gpu_load_workload/*'; do FIND_EXCL+=(-not -path "$p"); done   # holder ckpts rotate every 20 min (2026-12-09)
 
 mkdir -p "$STATE"
 exec 9>"$STATE/lock"
