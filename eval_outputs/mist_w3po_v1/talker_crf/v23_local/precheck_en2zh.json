@@ -1,0 +1,111 @@
+{
+ "doc": "The local-only (no backward message) teacher of the playback lattice, and its pre-check against PL-EM's (v23).\n\nLocal policy: q_loc(c | b_n = s) ~ exp(tau*lpbar_c + beta*f_c - lam * l_n(s, c)) -- the node potential of\nplayback_lattice.Stream.psi, normalised over the block's candidates at every state, no beta_{n+1}. As a causal policy it\ninduces a Markov chain over the backlog; its expected corpus latency E[sum l] / sum W is exact by one forward pass.\nlam_loc = the dual bisection of that latency to the SAME budget as PL-EM (the A' rule path's corpus latency - drop).\nTraining target = q_loc(c | b_n = the A' path's state), as PL-EM's q(c | b_n) (talker_rows.plem_rows).\n\n--precheck: on the training candidates, PL-EM's target against the local one at the A' path's states: lambdas, the\ntotal-variation distance per block, the expected candidate duration and speed token under each, by backlog stratum;\nCPU, writes one JSON (refuses to overwrite).\n\n    python -m experiments.mist_w3po_v1.talker.local_teacher --cands '<dir>/cands_*.jsonl' --win <windows>         [--lang cmn --units char] [--drop 0.3] --out <json>\n",
+ "cands": "eval_outputs/mist_w3po_v1/speech/train16_en2zh_v2p_20261112T204539Z_s02000/talker_cands/cands_*.jsonl",
+ "aprule_latency_s": 1.9208,
+ "budget_s": 1.6208,
+ "lambda": 0.7027387756352255,
+ "eq_latency_s": 1.6208,
+ "eq_latency_lam0_s": 1.8962,
+ "streams": 11663,
+ "words": 235767,
+ "lambda_local": 2.5853409110368375,
+ "eq_latency_local_s": 1.6208,
+ "strata": {
+  "0": {
+   "blocks": 20121,
+   "tv": 0.1567,
+   "d_full": 1.371,
+   "d_loc": 1.3318,
+   "d_bon": 1.4653,
+   "d_rule": 1.4838,
+   "v_full": 180359.4414,
+   "v_loc": 180359.4732,
+   "v_bon": 180359.3762,
+   "arg_diff": 0.1876
+  },
+  "(0,0.5]": {
+   "blocks": 2400,
+   "tv": 0.1645,
+   "d_full": 1.2648,
+   "d_loc": 1.2317,
+   "d_bon": 1.3537,
+   "d_rule": 1.3722,
+   "v_full": 180347.8148,
+   "v_loc": 180347.8496,
+   "v_bon": 180347.762,
+   "arg_diff": 0.1938
+  },
+  "(0.5,1]": {
+   "blocks": 3418,
+   "tv": 0.1599,
+   "d_full": 1.2252,
+   "d_loc": 1.1939,
+   "d_bon": 1.3116,
+   "d_rule": 1.3288,
+   "v_full": 180346.6562,
+   "v_loc": 180346.6785,
+   "v_bon": 180346.6148,
+   "arg_diff": 0.1846
+  },
+  "(1,2]": {
+   "blocks": 4926,
+   "tv": 0.1841,
+   "d_full": 1.2,
+   "d_loc": 1.1779,
+   "d_bon": 1.2963,
+   "d_rule": 1.2994,
+   "v_full": 180348.989,
+   "v_loc": 180348.9963,
+   "v_bon": 180348.9442,
+   "arg_diff": 0.2142
+  },
+  "(2,4]": {
+   "blocks": 4306,
+   "tv": 0.2017,
+   "d_full": 1.1257,
+   "d_loc": 1.1147,
+   "d_bon": 1.2222,
+   "d_rule": 1.2269,
+   "v_full": 180349.7754,
+   "v_loc": 180349.7861,
+   "v_bon": 180349.7448,
+   "arg_diff": 0.2422
+  },
+  ">4": {
+   "blocks": 1230,
+   "tv": 0.21,
+   "d_full": 1.0654,
+   "d_loc": 1.0473,
+   "d_bon": 1.1749,
+   "d_rule": 1.1646,
+   "v_full": 180349.4812,
+   "v_loc": 180349.4675,
+   "v_bon": 180349.446,
+   "arg_diff": 0.2659
+  }
+ },
+ "all": {
+  "blocks": 36401,
+  "tv": 0.1683,
+  "d_full": 1.2878,
+  "d_loc": 1.2561,
+  "d_bon": 1.3821,
+  "d_rule": 1.3958,
+  "v_full": 180354.5799,
+  "v_loc": 180354.6036,
+  "v_bon": 180354.5256,
+  "arg_diff": 0.2004
+ },
+ "backlog>1s": {
+  "blocks": 10462,
+  "tv": 0.1944,
+  "d_full": 1.1536,
+  "d_loc": 1.1365,
+  "d_bon": 1.2515,
+  "d_rule": 1.2537,
+  "v_full": 180349.3705,
+  "v_loc": 180349.3768,
+  "v_bon": 180349.3327,
+  "arg_diff": 0.2318
+ }
+}

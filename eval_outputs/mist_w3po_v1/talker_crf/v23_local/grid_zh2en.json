@@ -1,0 +1,48 @@
+{
+ "doc": "Backlog-grid sensitivity of PL-EM's training target (v23; CPU). For Delta in --deltas (ms; cap 8 s), on the training\ncandidates: lambda at the same budget (the A' rule path's latency on that grid - drop), the share of blocks whose A'\nstate sits at the cap, the posterior mass at the cap, the A' path's latency on the grid against the exact (ungridded)\none, and the target q(c | b_n = the A' state) against the Delta = 80 ms target (total variation, expected duration).\nWrites one JSON (refuses to overwrite).\n\n    python -m experiments.mist_w3po_v1.talker.grid_sensitivity --cands '<glob>' --win <windows> [--lang cmn --units char] --out <json>\n",
+ "cands": "eval_outputs/mist_w3po_v1/speech/train16_crf_v2p_s3000_finalpost_c2g06/talker_cands/cands_*.jsonl",
+ "grids": {
+  "80": {
+   "lambda": 0.49717123852133227,
+   "aprule_latency_grid_s": 2.2482,
+   "aprule_latency_exact_s": 2.2413,
+   "grid_minus_exact_s": 0.0069,
+   "budget_s": 1.9482,
+   "eq_latency_s": 1.9482,
+   "blocks": 19077,
+   "aprule_state_at_cap": 0.00435,
+   "posterior_mass_at_cap": 0.00152,
+   "target_mean_dur_s": 1.5666
+  },
+  "40": {
+   "lambda": 0.5077662020539719,
+   "aprule_latency_grid_s": 2.239,
+   "aprule_latency_exact_s": 2.2413,
+   "grid_minus_exact_s": -0.0023,
+   "budget_s": 1.939,
+   "eq_latency_s": 1.939,
+   "blocks": 19077,
+   "aprule_state_at_cap": 0.00419,
+   "posterior_mass_at_cap": 0.00139,
+   "target_mean_dur_s": 1.5656,
+   "tv_to_first_mean": 0.0084,
+   "tv_to_first_p95": 0.0402,
+   "argmax_differs": 0.0167
+  },
+  "160": {
+   "lambda": 0.47567226274622953,
+   "aprule_latency_grid_s": 2.2675,
+   "aprule_latency_exact_s": 2.2413,
+   "grid_minus_exact_s": 0.0262,
+   "budget_s": 1.9675,
+   "eq_latency_s": 1.9675,
+   "blocks": 19077,
+   "aprule_state_at_cap": 0.00493,
+   "posterior_mass_at_cap": 0.00189,
+   "target_mean_dur_s": 1.569,
+   "tv_to_first_mean": 0.0165,
+   "tv_to_first_p95": 0.0785,
+   "argmax_differs": 0.0277
+  }
+ }
+}
