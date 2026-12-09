@@ -14,3 +14,7 @@ Sources: eval_outputs/mist_w3po_v1/talker_crf/v23_local/{precheck,grid}_{zh2en,e
   one sample at the rate the Talker predicts; MIST: two samples at the rule's rate).
 
 Build: TinyTeX pdflatex + bibtex, no errors, no undefined references, no overfull boxes; body 8 pages, 22 in total.
+
+2026-12-09 (later): the two sentences saying that no Talker was trained on the local-only target are removed (one was
+trained afterwards: reports/mist_w3po_v1/v22_crf_evidence_results.zh-CN.md, experiment 4; not reported in the paper by
+the author's decision). Limitations keeps "controls isolate the delay term but not its backward messages".

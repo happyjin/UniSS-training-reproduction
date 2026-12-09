@@ -21,9 +21,7 @@ training data.
 backlog up accumulated a mean drift of 0.28\,s on meeting-long chains in a diagnostic run
 (Appendix~\ref{app:proofs}). The Talker is trained on the posterior in one round, along the base-rate backlog
 trajectory, so we do not know whether further rounds would help. Every model was trained once, with one seed. Our controls isolate the delay term of the
-CRF (Table~\ref{tab:ablation}) but not its backward messages: a local-only target meets the same budget at a
-higher price and further from the quality-only posterior (Appendix~\ref{app:pacontrols}), but no Talker was trained
-on it. The PA Talker's quality gain is confined to Zh$\rightarrow$En, and on En$\rightarrow$Zh
+CRF (Table~\ref{tab:ablation}) but not its backward messages. The PA Talker's quality gain is confined to Zh$\rightarrow$En, and on En$\rightarrow$Zh
 budgets tighter than the main one cost up to 0.4 tcpASR-BLEU (Appendix~\ref{app:pacontrols}).
 
 \paragraph{System.} Committed output is never revised, so a wrong speaker label is spoken; a speaker who never talks

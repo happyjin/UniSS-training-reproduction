@@ -420,8 +420,7 @@ and the local target departs further from the quality-only posterior: its mean p
 at the base-rate backlog, is 0.29 and 0.59 against 0.22 and 0.38, and its expected recogniser loss is higher (1.144 /
 1.691 against 1.140 / 1.669). This is what Proposition~\ref{prop:pr} predicts: the CRF posterior is the distribution
 closest to $p_0$ that meets the budget, because the backward messages place the shortening where later blocks would
-wait. The two targets differ by a total variation of 0.09 / 0.17 per block (0.11 / 0.19 at backlogs above 1\,s). We
-did not train a Talker on the local target.
+wait. The two targets differ by a total variation of 0.09 / 0.17 per block (0.11 / 0.19 at backlogs above 1\,s).
 
 \emph{Selection by the CRF potential at test time.} We also replaced the intelligibility criterion of the
 best-of-two selection by the potential of Eq.~\eqref{eq:plpot}, with the delay of later blocks estimated from the
