@@ -90,6 +90,8 @@ def main() -> None:
     ap.add_argument("--units", choices=("word", "char"), default="word")
     ap.add_argument("--drop", type=float, default=TR.BUDGET_DROP_S)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--rows", action="store_true",
+                    help="write the local target's training rows (talker_rows.block_rows, as bon_rows; mode plem, variant local) to --out instead of the pre-check")
     a = ap.parse_args()
     out = Path(a.out)
     if out.exists():
@@ -99,6 +101,25 @@ def main() -> None:
     items = TR.load_items(a.cands)
     streams, lam, stats = TR.lattice(items, TR.windows(a.win), a.drop)
     lam_loc, e_loc = solve_lambda_local(streams, stats["budget_s"])
+    if a.rows:
+        import torch
+
+        if Path(str(out) + ".json").exists():
+            raise SystemExit(f"refusing to overwrite {out}.json")
+        blocks = []
+        for it, st in zip(items, streams):
+            states = st.path_states([b["chosen"] for b in it["blocks"]])
+            for r in range(len(it["blocks"])):
+                bk = TR.block_rows(it, r, local_q(st, r, lam_loc)[states[r]])
+                if bk is not None:
+                    blocks.append(bk)
+        stats.update({"weights": "local", "lambda_local": lam_loc, "eq_latency_local_s": round(e_loc, 4), "blocks": len(blocks),
+                      "rows": sum(len(x["cands"]) for x in blocks)})
+        stats.update({} if (a.lang, a.units) == ("eng", "word") else {"lang": a.lang, "units": a.units})
+        torch.save({"mode": "plem", "variant": "local", "blocks": blocks, "stats": stats, "cands": a.cands}, out)
+        Path(str(out) + ".json").write_text(json.dumps({"mode": "local", "variant": "local", "cands": a.cands, **stats}, indent=1) + "\n")
+        print(json.dumps(stats))
+        return
     K = len(NAMES)
     acc = {k: np.zeros(K) for k in ("n", "tv", "d_full", "d_loc", "d_bon", "d_rule", "v_full", "v_loc", "v_bon", "arg_diff", "w")}
     for it, st in zip(items, streams):

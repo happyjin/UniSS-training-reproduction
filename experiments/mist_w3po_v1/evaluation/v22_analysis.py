@@ -55,6 +55,7 @@ def dev(out: Path, rng) -> None:
     print(f"CHOSEN={res['choice']['winner']}")
 
 
+LOCAL = False    # --local: v23, the row LOC (Talker of the local-only teacher) on every set; use with --bon-en
 BON_EN = False   # --bon-en: experiment 3b, the En->Zh quality-only Talker row (en BON) is there
 
 
@@ -72,6 +73,9 @@ def test(out: Path, crf: str, rng) -> None:
         if s != "en" or BON_EN:
             rs["BON"] = "__rlbonk1"
             FA.CONTRASTS = tuple(con) + (("R4", "BON"), ("BON", "R2"))
+        if LOCAL:
+            rs["LOC"] = "__rllocalk1"
+            FA.CONTRASTS = tuple(FA.CONTRASTS) + (("R4", "LOC"), ("LOC", "BON"), ("LOC", "R2"))
         R = res["sets"][s] = FA.analyse_set(s, rs, rng)
         rr = R["rows"]
         fs = sorted([f for f in FS if "endoff" in rr.get(f, {})], key=lambda f: -rr[f]["endoff"])   # slow -> fast
@@ -112,9 +116,11 @@ def main() -> None:
     ap.add_argument("--crf", default="none")
     ap.add_argument("--out", required=True)
     ap.add_argument("--bon-en", action="store_true")
+    ap.add_argument("--local", action="store_true")
     a = ap.parse_args()
-    global BON_EN
+    global BON_EN, LOCAL
     BON_EN = a.bon_en
+    LOCAL = a.local
     out = Path(a.out)
     if out.exists():
         raise SystemExit(f"refusing to overwrite {out}")

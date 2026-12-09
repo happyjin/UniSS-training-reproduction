@@ -42,3 +42,13 @@
 - 推理：En→Zh 测试集，B 的 read-merged 文本，变体 `bonk1`（单样本、Talker 自身语速），两个 TTS 种子，只跑一次。
 - 比较：en 上 R4 − BoN 的 EndOffset 和 ASR-BLEU（配对，按会议）。预期方向：EndOffset 为负，BLEU 不低。
 - 无论方向如何都报告；输出 `v22_test_b.json`。
+
+## 补充（2026-12-09，结果出来前写下）：实验 4 —— local-only 教师的 Talker
+
+- 目的：模拟审稿 W1，隔离 backward message。教师 `q_loc(c|h) ∝ exp φ^λ(h,c)`（节点势逐块归一，无 β），λ 二分到与 PA 相同的预算；
+  预检见 `eval_outputs/mist_w3po_v1/talker_crf/v23_local/precheck_*.json`。
+- 训练：两个方向，与 PA Talker 相同配方，只换行文件；运行名 `talker_local_{zh2en,en2zh}_v23`（En→Zh 导出第 400 步）。
+- 推理：ami / ali / en，变体 `localk1`（与 R4、BoN 相同的解码），两个 TTS 种子，只跑一次。
+- 比较：R4 − LOC 的 EndOffset 和 ASR-BLEU（配对，按会议）；LOC − BoN、LOC − R2 作参考。输出 `v23_test.json`。
+- 预检给出的预期：EndOffset 相近或 LOC 略低，BLEU 差别很小。是否写入论文由用户在看到结果后决定；
+  无论是否写入，论文中关于"未隔离 backward message"的陈述须与结果一致。

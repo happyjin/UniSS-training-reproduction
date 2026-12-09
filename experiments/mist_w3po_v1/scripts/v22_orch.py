@@ -28,6 +28,8 @@ import v21_fixedrate_orch as FR  # noqa: E402
 
 CFG = "eval_outputs/mist_w3po_v1/talker_crf/v22_crfsel/{d}.json"
 BON = "eval_outputs/mist_w3po_v1/talker_crf/talker_bon_20261111T062620Z/export"
+LOC = {"zh2en": "eval_outputs/mist_w3po_v1/talker_crf/talker_local_zh2en_v23/export",
+       "en2zh": "eval_outputs/mist_w3po_v1/talker_crf/talker_local_en2zh_v23/export_i0400"}
 BON_E = "eval_outputs/mist_w3po_v1/talker_crf/talker_bon_en2zh_v22/export_i0400"   # experiment 3b (2026-12-08): iteration 400 as the En->Zh PA Talker
 
 
@@ -51,6 +53,14 @@ def main() -> None:
         T.PLEM = argv[k + 1]
         argv = argv[:k] + argv[k + 2:]
         i = argv.index("--variant")
+    if v == "localk1":   # v23: the Talker trained on the local-only target (local_teacher.py), decoded as plemk1
+        x = LOC[d]
+        assert "--plem-export" not in argv and Path(x, "uniss", "model.safetensors").exists(), x
+        argv[i + 1] = "plemk1"
+        if d == "en2zh":
+            return F.main(argv + ["--plem-export", x])
+        T.PLEM = x
+        return F.main(argv)
     if v == "bonk1":
         argv[i + 1] = "plemk1"
         if d == "en2zh":
