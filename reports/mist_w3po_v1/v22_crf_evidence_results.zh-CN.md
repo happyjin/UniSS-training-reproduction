@@ -84,3 +84,19 @@
 PA 相对 R2 的延迟下降中，延迟项占 48% / 57% / 56%（0.085/0.176、0.128/0.224、0.083/0.149）。
 
 可写：两个方向上，势函数的延迟项都在 BLEU 基本不变的情况下降低 EndOffset 约 0.08–0.13 s，占 PA 延迟收益的一半左右。
+
+## 实验 4（2026-12-09）：local-only 教师的 Talker（隔离 backward message）
+
+数据：`eval_outputs/mist_w3po_v1/joint/v11f_analysis/v23_test.json`；预检 `eval_outputs/mist_w3po_v1/talker_crf/v23_local/precheck_*.json`。
+训练 `talker_local_{zh2en,en2zh}_v23`（与 PA 相同配方与预算，教师不含 β；En→Zh 第 400 步）。格内 BLEU / EndOffset。
+
+| 集合 | R2 | BoN (λ=0) | LOC (local-only) | R4 (PA, 完整 CRF) | R4−LOC EndOffset | R4−LOC BLEU |
+|---|---|---|---|---|---|---|
+| AMI Zh→En | 19.88 / 3.311 | 20.25 / 3.220 | 20.30 / 3.112 | 20.17 / 3.135 | +0.023 s [0.015, 0.032] | −0.13 [−0.23, −0.03] |
+| AliMeeting | 17.48 / 3.467 | 17.74 / 3.370 | 17.91 / 3.218 | 17.82 / 3.243 | +0.025 s [0.014, 0.036] | −0.09 [−0.24, 0.05] |
+| AMI En→Zh | 31.91 / 3.051 | 31.98 / 2.984 | 31.73 / 2.844 | 31.93 / 2.902 | +0.058 s [0.047, 0.070] | +0.20 [0.08, 0.33] |
+
+- Zh→En 两个集合：local-only 略早（0.02–0.03 s）且 BLEU 不低，完整 CRF 没有优势。
+- En→Zh：local-only 早 0.058 s，但 BLEU 低 0.20，并低于 R2（−0.18）；完整 CRF 保住了质量（R4−R2 +0.02）。
+- 结论：训练后的 Talker 上，backward message 相对局部延迟惩罚的优势未在两个方向成立；仅 En→Zh 有"同预算下质量保留更好"的一面。
+- 延迟项本身的结论（实验 3 / 3b）不受影响：LOC 与 R4 都比 BoN 早 0.08–0.15 s。
