@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Full-context labels beat consensus labels.} Committed-text BLEU of \qabcc{} on RealSI, best point within
+each latency budget. Consensus: adapters trained on the agreement among sampled outputs (mean\,$\pm$\,sd, two training
+runs). 4 ckpts: mean\,$\pm$\,sd over steps 200--800 of the deployed run (step 200). Bold: better of the deployed adapter and consensus labels.}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Labels & ${\le}1.5$\,s & ${\le}2.0$\,s & ${\le}2.5$\,s & ${\le}3.0$\,s \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{En$\rightarrow$Zh}} \\
+Full-context & \textbf{27.62} & \textbf{29.05} & \textbf{31.45} & \textbf{31.90} \\
+Consensus & 26.62{\scriptsize$\pm$2.23} & 28.28{\scriptsize$\pm$1.58} & 29.26{\scriptsize$\pm$0.83} & 30.30{\scriptsize$\pm$0.64} \\
+Full-context, 4 ckpts & 27.95{\scriptsize$\pm$0.35} & 29.72{\scriptsize$\pm$0.48} & 31.41{\scriptsize$\pm$0.12} & 31.88{\scriptsize$\pm$0.27} \\
+\addlinespace[2pt]
+\multicolumn{5}{@{}l}{\textit{Zh$\rightarrow$En}} \\
+Full-context & \textbf{20.31} & \textbf{21.51} & 21.51 & \textbf{23.32} \\
+Consensus & 18.48{\scriptsize$\pm$0.62} & 20.59{\scriptsize$\pm$0.53} & \textbf{21.71}{\scriptsize$\pm$0.33} & 22.38{\scriptsize$\pm$0.62} \\
+Full-context, 4 ckpts & 20.09{\scriptsize$\pm$0.45} & 21.45{\scriptsize$\pm$0.22} & 22.42{\scriptsize$\pm$0.61} & 23.36{\scriptsize$\pm$0.32} \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,22 @@
+\section{Introduction}
+\label{sec:intro}
+Simultaneous speech-to-speech translation (S2ST) enables real-time multilingual communication in settings such as meetings and lectures, where listeners hear a translation while the source speaker is still talking~\citep{cheng2024realsi,seamless2023,labiausse2025hibiki}. Source speech arrives incrementally and a translation draft may change as more audio is heard, yet the text a system commits is passed to a speech generator and cannot be taken back~\citep{xu2025qwen3omni,he2026simuls2st}. Every decision to speak is therefore an irreversible commitment: speaking too early risks translation errors that the listener has already heard, while waiting too long increases the latency the listener perceives.
+
+Recent Thinker--Talker systems are built around strong speech-language models that translate complete utterances well~\citep{xu2025qwen3omni,he2026simuls2st}, so the open problem is less what to say than when to say it. Existing policies answer with fixed waiting rules~\citep{ma2019stacl,wang2024simultaneous} or with agreement between consecutive drafts~\citep{liu2020low,polak2022cuni,machacek2023turning}, and policies learned from full-context outputs predict stopping actions without explicit decision costs~\citep{zheng2019simpler,koshkin2024transllama}. These heuristics leave two things out (Figure~\ref{fig:motivation}). First, they do not quantify the risk of a commitment, namely the probability that a drafted unit survives the unheard continuation. Second, they ignore the speech playback queue: while earlier speech is still playing, waiting costs the listener little or nothing, whereas an agreement rule waits just as long when nothing is playing. We therefore ask:
+
+\begin{center}
+\emph{How likely is a drafted unit to survive the unheard source, and when is that risk worth the delay the listener would otherwise perceive?}
+\end{center}
+
+In this work, we answer both parts with Queue-Aware Amortized Bayesian Commitment (\qabc), a Bayesian decision framework for when to speak. We model the length of the draft prefix that survives in the Thinker's full-context output, and obtain a posterior over per-unit survival probabilities that quantifies the risk of premature commitment. A myopic loss then prices an incorrect commitment against listener-perceived delay, and its Bayes rule is a threshold on the survival probability. Importantly, the speech playback queue adjusts this threshold without changing the posterior, so the decision accounts for waiting time hidden behind previously committed speech.
+
+To make the rule practical for streaming inference, \qabc{} learns the otherwise intractable posterior from the Thinker's own full-context outputs and applies a queue-dependent bias to a wait marker, so that one greedy decoding pass per read evaluates the posterior and the threshold together. We prove that the excess stopping loss bounds the expected per-unit decision regret for every threshold under the training distribution, which justifies learning the posterior once and adapting commitment decisions to changing queue states.
+
+Our contributions are summarized as follows:
+\begin{itemize}
+    \item \textbf{A decision-theoretic formulation.} We formulate S2ST commitment as a Bayesian decision and derive a queue-aware Bayes rule that balances the risk of incorrect commitment against listener-perceived delay, with the playback queue acting as a log-odds decision offset (\S\ref{sec:posterior}--\ref{sec:decision}).
+
+    \item \textbf{Amortized posterior learning with a regret bound.} We propose \qabc, which learns the stable-length posterior from the Thinker's full-context outputs and enables queue-aware commitment in a single greedy decoding pass. We prove that the excess stopping loss bounds the expected per-unit decision regret for any threshold under the training distribution (\S\ref{sec:abc}--\ref{sec:decode}).
+
+    \item \textbf{Pre-specified evidence.} In sentence-level evaluations, \qabc{} achieves significant equal-latency improvements over LocalAgreement on RealSI speech and ACL60/60 text; the gains concentrate below about 2.5\,s, where queued speech most often hides the wait, and remain significant across five adapter seeds on RealSI Zh$\rightarrow$En and ACL60/60 (\S\ref{sec:experiments}).
+\end{itemize}

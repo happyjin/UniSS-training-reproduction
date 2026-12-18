@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccccc}
+\toprule
+Reads & Dir. & NLL & ECE & ECE$_\mathrm{frozen}$ & $\Delta S$ (\%) & med.\ $\pi$ & Withheld by p5 (\%) & seq$\ne$glob (\%) & Loss, $D_k$: p5/seq/glob/seq-B & Loss, $D_k(u)$ \\
+\midrule
+RealSI (test) & En$\rightarrow$Zh & 0.500 & 0.082 & -- & -- & 0.87 & 4.4 & 31.2 & 0.71 / 0.67 / 0.57 / 0.77 & 0.38 / 0.41 / 0.49 / 0.33 \\
+ & Zh$\rightarrow$En & 0.571 & 0.109 & -- & -- & 0.97 & 3.1 & 17.2 & 0.50 / 0.51 / 0.49 / 0.52 & 0.34 / 0.38 / 0.44 / 0.28 \\
+Dev & En$\rightarrow$Zh & 0.514 & 0.083 & 0.106 & 21.8 & 0.89 & 3.9 & 24.2 & 0.60 / 0.57 / 0.49 / 0.63 & 0.34 / 0.36 / 0.42 / 0.30 \\
+ & Zh$\rightarrow$En & 0.529 & 0.092 & 0.105 & 16.0 & 0.98 & 2.6 & 15.4 & 0.48 / 0.49 / 0.46 / 0.50 & 0.32 / 0.35 / 0.41 / 0.25 \\
+\bottomrule
+\end{tabular}}
+\caption{The adapter's posterior on the reads \qabc{} itself makes (s0, p5 replay, every window): calibration of $\rho_\theta(u)$ for
+the survival of unit $u{+}1$ given that units $1..u$ survive, against the adapted Thinker's whole-sentence continuation
+and (ECE$_\mathrm{frozen}$) the frozen Thinker's; $\Delta S$: reads on which the two give a different stable length;
+median $\pi_k(u)$ and the share of decisions with $\tau(q_k)<\rho_\theta\le\sigma(b_k-\log\pi_k)$, which the deployed rule
+withholds and Theorem~\ref{prop:threshold} would commit; how often the sequential and global rules choose differently;
+and the realised loss per read of each rule's action under the true stable length (Appendix~\ref{app:proofs}, in units
+of $C_\mathrm{err}$; with the read-uniform delay $D_k$ and with the within-block $D_k(u)$), i.e.\ its regret against
+committing exactly $S_k$.}
+\label{tab:v10-calib}
+\end{table*}

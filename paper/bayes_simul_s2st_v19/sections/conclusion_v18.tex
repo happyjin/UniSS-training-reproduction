@@ -1,0 +1,13 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We cast the decision of when to speak in simultaneous S2ST as a Bayesian one: a stable-length posterior measures the risk
+of committing, and the speech queue enters only as a log-odds offset of the decision. Learned once from the Thinker's own
+full-context outputs and applied in one greedy pass per read, \qabc{} improves, under sentence-level playback evaluation, on LocalAgreement at
+equal latency on the same models, most where queued speech hides the wait.
+
+\paragraph{Limitations.} We use one Thinker, one Talker and two directions, evaluate at the sentence level with the playback
+queue reset at every sentence, model perceived delay from a mean speech rate rather than
+measuring it with listeners, and report automatic metrics only. Over five adapter seeds the RealSI
+En$\rightarrow$Zh gain is not significant. The theory covers a myopic per-unit loss under the training distribution and
+does not certify the deployed policy.

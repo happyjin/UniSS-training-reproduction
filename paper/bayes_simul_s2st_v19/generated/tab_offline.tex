@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{RealSI} & \multicolumn{2}{c}{CVSS-T} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Whole-utterance text BLEU & En$\rightarrow$Zh & Zh$\rightarrow$En & En$\rightarrow$Zh & Zh$\rightarrow$En \\
+\midrule
+Frozen Thinker & 32.56 & 24.78 & 38.45 & 30.79 \\
++ \qabc{} adapter (seed 0) & 32.97 & 24.79 & 38.91 & 31.05 \\
++ adapter, seed 1 & 33.45 & 24.86 & -- & -- \\
++ adapter, seed 2 & 32.81 & 25.45 & -- & -- \\
++ adapters, weight average & 33.08 & 24.78 & -- & -- \\
+\bottomrule
+\end{tabular}}
+\caption{Offline anchor: the Thinker translating each whole utterance (greedy), without and with the \qabc{} adapter
+(346/431 RealSI and 4897 CVSS-T test utterances). The adapter
+learns when to stop, not what to say. ``--'': not run.}
+\label{tab:offline}
+\end{table}

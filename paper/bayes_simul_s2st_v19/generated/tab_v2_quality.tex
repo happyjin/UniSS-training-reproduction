@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{En$\rightarrow$Zh} & \multicolumn{3}{c}{Zh$\rightarrow$En} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Policy & A.PCP & SIM & LAAL$_w$ & A.PCP & SIM & LAAL$_w$ \\
+\midrule
+LA2 ($\Delta{=}1$) & 2.78 & 0.780 & 3.25 & 2.84 & 0.885 & 3.60 \\
+Hold-$n$ ($\Delta{=}1$) & 2.66 & 0.759 & 2.23 & 2.83 & 0.875 & 2.48 \\
+Vote ($\Delta{=}0.5$) & 2.68 & 0.760 & 3.30 & 2.74 & 0.867 & 3.94 \\
+\ttb ($\Delta{=}1$) & 2.66 & 0.764 & 2.57 & 2.78 & 0.873 & 3.09 \\
+\qabcc ($\Delta{=}1$) & 2.69 & 0.771 & 3.18 & 2.82 & 0.878 & 3.26 \\
+\qabc ($\Delta{=}1$) & 2.69 & 0.766 & 3.20 & 2.82 & 0.880 & 3.31 \\
+\qabcc, $b_0{=}0$ ($\Delta{=}0.5$) & 2.64 & 0.758 & 2.02 & 2.74 & 0.868 & 2.27 \\
+\qabc, $b_0{=}0$ ($\Delta{=}0.5$) & 2.65 & 0.759 & 2.08 & 2.75 & 0.867 & 2.32 \\
+\bottomrule
+\end{tabular}}
+\caption{Speech quality (one talker seed): prosody similarity to the source (AutoPCP, 1--4), speaker similarity to the
+source speaker (WavLM-SV cosine), and word-aligned speech LAAL (s), a stricter latency than segment LAAL.}
+\label{tab:v2-quality}
+\end{table}

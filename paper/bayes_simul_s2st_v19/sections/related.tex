@@ -1,0 +1,24 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Read/write policies.} Wait-$k$~\citep{ma2019stacl}, reinforcement learning~\citep{grissom2014dont},
+monotonic attention~\citep{arivazhagan2019monotonic,ma2020monotonic} and alignments~\citep{papi2023attention,papi2023alignatt}
+decide when to read and write; with large models, re-translation~\citep{arivazhagan2020retranslation} and agreement
+between consecutive outputs~\citep{liu2020low,polak2022cuni,machacek2023turning} or samples~\citep{wang2024simultaneous,
+ouyang2025taf} are standard.
+
+\paragraph{Learning to stop from full-sentence outputs.} Wait-if-diff~\citep{cho2016can}, oracle actions from a
+full-sentence model~\citep{zheng2019simpler}, meaningful units~\citep{zhang2020learning} and
+TransLLaMa's wait token~\citep{koshkin2024transllama} train policies on labels of when a prefix is safe. \qabc's labels,
+the same model's continuation of its own committed prefix, are a variant; what is new is an amortized posterior whose loss
+bounds per-unit regret for any threshold, and a threshold that follows the speech queue. End-to-end S2ST
+systems~\citep{zhang2024streamspeech,seamless2023,labiausse2025hibiki} and Thinker--Talker
+systems~\citep{he2026simuls2st,cheng2025liveinterpret} learn when to commit from synthetic trajectories or inherit a
+heuristic.
+
+\paragraph{Bayesian decisions and amortized inference.} Thresholds on calibrated posteriors are standard in selective
+prediction and risk control~\citep{guo2017calibration,angelopoulos2024conformal}, and the regret of plug-in thresholding
+is classical~\citep{devroye1996probabilistic}. Amortized inference trains a network on simulated draws to output the
+posterior~\citep{gershman2014amortized,papamakarios2016fast,le2017inference,
+cranmer2020frontier}, with an amortization gap~\citep{cremer2018inference}; here recorded speech is the simulator and the
+full-context model labels the latent, as a privileged expert does in DAgger~\citep{ross2011reduction}.

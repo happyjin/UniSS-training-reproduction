@@ -1,0 +1,45 @@
+% Queue-aware against constant-delay threshold on the same posterior. Numbers: generated/tab_queue.tex (gains, intervals,
+% segment LAAL of QABC) and the speech-rate rows of generated/body_ablation.tex.
+\begin{figure}[t]
+\centering
+\pgfplotsset{qe/.style={height=0.42\columnwidth, grid=major, grid style={black!10},
+  xlabel style={font=\small}, ylabel style={font=\small}, tick label style={font=\scriptsize}, title style={font=\small, yshift=-4pt},
+  enz/.style={cSDR, only marks, mark=*, mark size=1.7pt, error bars/.cd, y dir=both, y explicit, error bar style={cSDR, line width=0.6pt}, error mark options={cSDR, mark size=1.5pt, rotate=90}},
+  zhe/.style={frozen, only marks, mark=square*, mark size=1.5pt, error bars/.cd, y dir=both, y explicit, error bar style={frozen, line width=0.6pt}, error mark options={frozen, mark size=1.5pt, rotate=90}}}}
+\begin{tikzpicture}
+\begin{axis}[qe, name=qa, width=0.60\columnwidth, title={(a) Matched settings},
+  xlabel={segment LAAL (s)}, ylabel={ASR-BLEU gain},
+  xmin=1.0, xmax=2.4, ymin=-0.9, ymax=5.4, xtick={1.0,1.5,2.0}, ytick={0,2,4},
+  legend style={font=\scriptsize, draw=none, fill=none, at={(0.99,0.99)}, anchor=north east, row sep=-2pt, inner sep=1pt}, legend cell align=left]
+\draw[black!60, densely dashed] (axis cs:1.0,0) -- (axis cs:2.4,0);
+\addplot[enz] table[x=x, y=y, y error plus=ep, y error minus=em] {
+x y ep em
+1.11 2.96 1.47 1.32
+1.27 1.87 0.77 0.92
+1.75 1.15 0.57 0.62
+1.68 0.48 0.55 0.55
+2.23 0.44 0.58 0.48
+}; \addlegendentry{En$\rightarrow$Zh}
+\addplot[zhe] table[x=x, y=y, y error plus=ep, y error minus=em] {
+x y ep em
+1.16 2.33 2.67 2.06
+1.34 1.91 2.09 1.76
+1.74 0.72 0.97 1.02
+1.72 0.85 0.61 0.59
+2.20 0.58 0.66 0.66
+}; \addlegendentry{Zh$\rightarrow$En}
+\end{axis}
+\begin{axis}[qe, width=0.45\columnwidth, at={(qa.east)}, anchor=west, xshift=4mm, title={(b) Speech rate},
+  xlabel={rate $r\times$}, xmin=0.65, xmax=1.35, ymin=-0.9, ymax=5.4, xtick={0.75,1,1.25}, ytick={0,2,4}, yticklabels={}]
+\draw[black!60, densely dashed] (axis cs:0.65,0) -- (axis cs:1.35,0);
+\addplot[cSDR, thick, mark=*, mark size=1.7pt] coordinates {(0.75,0.97) (1,1.49) (1.25,2.52)};
+\addplot[frozen, thick, mark=square*, mark size=1.5pt] coordinates {(0.75,0.45) (1,1.09) (1.25,1.42)};
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{The queue-aware threshold helps most where speech is still playing.} ASR-BLEU of \qabc{} minus its
+constant-delay variant \qabcc{} on RealSI, same adapter. (a)~Five matched settings, placed
+at \qabc's latency (directions offset by $\pm$0.02\,s for legibility); bars: 95\% paired-bootstrap intervals, three
+talker seeds.
+(b)~Scaling the speech rate $r$ of the queue model at $\Delta{=}0.5$\,s, $b_0{=}0$ (one talker seed; a sensitivity analysis, as $r{\times}1.25$ also raises latency).}
+\label{fig:queue}
+\end{figure}

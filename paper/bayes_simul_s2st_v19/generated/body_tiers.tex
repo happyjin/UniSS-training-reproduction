@@ -1,0 +1,35 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{RealSI En$\rightarrow$Zh (ASR-BLEU)} & \multicolumn{4}{c}{RealSI Zh$\rightarrow$En (ASR-BLEU)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Tier & m1 & m2 & m3 & m4 & m1 & m2 & m3 & m4 \\
+Budget (s) & 1.18 & 1.98 & 2.46 & 2.98 & 1.18 & 1.92 & 2.40 & 2.98 \\
+\midrule
+SimulS2ST-Omni$^\dagger$ & 19.80 & 24.21 & 25.01 & 25.54 & 14.89 & 19.55 & 21.07 & 22.47 \\
+SeamlessStreaming$^\P$ & -- & 13.21 & 15.09 & 15.09 & -- & 13.73 & 13.92 & 14.09 \\
+X-Translator$^\P$ & -- & -- & -- & 23.76 & -- & -- & 16.23 & 16.36 \\
+Hy-SimulMT + Qwen3-TTS$^\P$ & -- & 25.72 & 27.93 & 27.93 & -- & -- & 20.11 & 20.11 \\
+LA2 & -- & 27.42 & 29.28 & 30.14 & -- & 20.31 & 21.50 & \textbf{23.47} \\
+Hold-$n$ & -- & 25.67 & 26.96 & 28.60 & -- & 16.73 & 20.62 & 21.58 \\
+\qabc & \textbf{25.33} & \textbf{28.26} & \textbf{30.33} & \textbf{30.51} & \textbf{17.83} & \textbf{21.42} & \textbf{22.46} & 22.65 \\
+\midrule
+ & \multicolumn{4}{c}{ACL60/60 En$\rightarrow$Zh (BLEU)} & & & & \\
+\cmidrule(lr){2-5}
+Budget (s) & 1.30 & 1.90 & 2.48 & 2.89 & & & & \\
+\midrule
+SimulS2ST-Omni$^\dagger$ & 40.80 & 51.51 & 51.94 & 53.24 & & & & \\
+LA2 & -- & 45.06 & 49.09 & 50.85 & & & & \\
+\qabc & \textbf{43.94} & \textbf{48.76} & \textbf{50.98} & \textbf{51.49} & & & & \\
+\bottomrule
+\end{tabular}}
+\caption{Simultaneous systems in the latency tiers of SimulS2ST-Omni (tier $m$: an $m$-second read window): each
+system's best score within the budget (segment LAAL; StreamLAAL on ACL60/60); RealSI: mean of three talker seeds; ``--'': no point fits. $^\dagger$Reported by \citet{he2026simuls2st} for its own model with beam search.
+$^\P$Run by us from released weights with their own or a third-party (Qwen3-TTS) speech generator. LA2, Hold-$n$ and
+\qabc{} share our Thinker and Talker; Vote fits only En$\rightarrow$Zh m4 (28.32). Bold: best among the systems we ran.}
+\label{tab:realsi-main}
+\end{table}

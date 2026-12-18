@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+E1 vs.\ LA2 & Speech (ASR-BLEU) & Content & Realisation & Commit-time text \\
+\midrule
+En$\rightarrow$Zh & +0.76 {\scriptsize[+0.01,+1.56]} & +0.76 {\scriptsize[$-$0.03,+1.57]} & +0.00 {\scriptsize[$-$0.30,+0.30]} & +0.57 {\scriptsize[$-$0.20,+1.38]} \\
+Zh$\rightarrow$En & +0.78 {\scriptsize[+0.09,+1.76]} & +0.50 {\scriptsize[$-$0.24,+1.37]} & +0.27 {\scriptsize[$-$0.09,+0.75]} & +0.19 {\scriptsize[$-$0.50,+1.05]} \\
+\bottomrule
+\end{tabular}}
+\caption{Where the registered speech gain comes from (s0, LA2's 15 windows, three talker seeds). Speech: the registered E1.
+Content: BLEU of the committed text the Talker was given, at the same segment LAAL (when it was heard). Realisation:
+speech minus content on the same bootstrap draws (Talker and recogniser). Commit-time text: the second registered test,
+the committed text at the time it was committed. 95\% intervals from 1{,}000 sentence draws.}
+\label{tab:v10-decomp}
+\end{table}

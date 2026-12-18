@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{RealSI En$\rightarrow$Zh} & \multicolumn{4}{c}{RealSI Zh$\rightarrow$En} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+vs.\ LA2 (text) & E1 & $p$ & E2 (s) & $p$ & E1 & $p$ & E2 (s) & $p$ \\
+\midrule
+\qabc & +0.57 & 0.057 & +0.13 & 0.179 & +0.19 & 0.240 & $-$0.17 & 0.536 \\
+\qabcc{} (constant risk) & +0.47 & 0.164 & +0.17 & 0.224 & +0.09 & 0.287 & $-$0.22 & 0.541 \\
+\qabc, adapters averaged & +0.52 & 0.090 & +0.09 & 0.326 & +0.46 & 0.095 & +0.09 & 0.276 \\
+\qabcc, adapters averaged & +0.20 & 0.259 & $-$0.02 & 0.506 & +0.35 & 0.176 & +0.06 & 0.322 \\
+\bottomrule
+\end{tabular}}
+\caption{Second pre-registered test, on the committed text (no Talker, no recogniser), every policy on LA2's 15 read
+windows: E1, mean BLEU gain at equal latency up to 3\,s; E2, mean latency saved at equal quality (negative: later);
+paired bootstrap, one-sided $p$. The posterior was chosen on the training-domain dev set before this test.}
+\label{tab:prereg-text}
+\end{table}

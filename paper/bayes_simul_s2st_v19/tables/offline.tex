@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{The \qabc{} adapter leaves offline translation intact.} Offline S2ST on CVSS-T test (4{,}897
+utterances a direction), the quality that simultaneous policies can at best approach. $^\dagger$Reported by
+UniSS~\citep{uniss2025}; $^\ddagger$by \citet{he2026simuls2st}; $^\P$run by us with its own Talker. Appendix~\ref{app:data}
+has all systems and metrics (Table~\ref{tab:cvss}).}
+\label{tab:cvss-main}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{ASR-BLEU$\uparrow$} & \multicolumn{2}{c}{Text-BLEU$\uparrow$} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+System & En$\rightarrow$Zh & Zh$\rightarrow$En & En$\rightarrow$Zh & Zh$\rightarrow$En \\
+\midrule
+Cascade, 2-stage$^\dagger$ & 26.94 & 20.86 & 27.38 & 22.20 \\
+GPT-4o$^\dagger$ & 31.64 & 19.27 & -- & -- \\
+UniSS (Q)$^\ddagger$ & 32.04 & 24.72 & 32.95 & 25.51 \\
+SimulS2ST-Omni$^\ddagger$ & 31.12 & 25.18 & 33.73 & 26.41 \\
+Qwen3-Omni$^\P$ & 36.59 & 25.91 & 38.25 & 30.56 \\
+\midrule
+Our Thinker + Talker & 36.60 & 28.17 & 38.45 & 30.79 \\
+\quad + \qabc{} adapter & \textbf{37.10} & \textbf{29.07} & \textbf{38.91} & \textbf{31.05} \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,275 @@
+\section{Queue-Aware Amortized Bayesian Commitment}
+\label{sec:method}
+\label{sec:setting}
+\label{sec:model}
+
+At every read a simultaneous S2ST system must decide how many units of its current draft to speak, knowing that spoken
+units cannot be revised. \qabc{} answers this in four steps (Figure~\ref{fig:pipeline}). \S\ref{sec:posterior} defines
+the risk of committing as a posterior over how much of the draft survives. \S\ref{sec:decision} derives when committing
+beats waiting, given the speech queued for playback. \S\ref{sec:abc} learns the posterior and bounds the regret of
+deciding with the learned one. \S\ref{sec:decode} runs the decision in one decoding pass. Proofs of all results are in
+Appendix~\ref{app:proofs} and their scope in Appendix~\ref{app:scope}.
+
+\input{figures/pipeline}
+
+\subsection{Commitment Risk as a Stable-Length Posterior}
+\label{sec:posterior}
+
+A committed unit is risky only if hearing more audio would have changed it, so we measure risk against the model's own
+full-context translation rather than a reference.
+
+\paragraph{Simultaneous commitment.} We follow the read-window protocol of SimulS2ST-Omni~\citep{he2026simuls2st}. With a
+read window $\Delta>0$ and an utterance of duration $T$, read $k$ happens at $t_k=\min(k\Delta,T)$ and the system observes
+\begin{equation}
+o_k = \bigl(\mathbf{x}_{1:t_k},\; \mathbf{c}_k\bigr),
+\label{eq:obs}
+\end{equation}
+where $\mathbf{x}_{1:t_k}$ is the source waveform heard so far and $\mathbf{c}_k\in\mathcal{V}^{n_k}$ is the committed
+text, a sequence of $n_k$ units (Chinese characters or English words) from the vocabulary $\mathcal{V}$. The Thinker $f$
+maps $o_k$ to a draft continuation
+\begin{equation}
+\mathbf{d}_k = f(o_k) = (d_{k,1},\dots,d_{k,K_k}) \in \mathcal{V}^{K_k}.
+\label{eq:draft}
+\end{equation}
+A policy commits $a_k\in\{0,\dots,K_k\}$ units, $\mathbf{c}_{k+1}=\mathbf{c}_k\oplus\mathbf{d}_{k,1:a_k}$, sent to the
+Talker as one block and never revised (the whole draft at $t_k=T$). The heard audio is observed exactly and drafting is
+greedy and causal (Assumptions~\ref{ass:obs}--\ref{ass:det}, Appendix~\ref{app:scope}).
+
+\begin{definition}[Oracle continuation, stable length, survival]
+\label{def:stable}
+The oracle continuation $\mathbf{y}^\star_k=f(\mathbf{x}_{1:T},\mathbf{c}_k)\in\mathcal{V}^{K^\star_k}$ is what the
+same Thinker would say from the same committed text after hearing everything. The \emph{stable length}
+\begin{equation}
+S_k = \mathrm{lcp}\bigl(\mathbf{d}_k, \mathbf{y}^\star_k\bigr) \in \{0, \dots, K_k\}
+\label{eq:stable}
+\end{equation}
+is the length of their longest common prefix, and for $u\in\{0,\dots,K_k{-}1\}$ the \emph{conditional survival
+probability} of unit $u{+}1$ is
+\begin{equation}
+\rho_k(u) \;\equiv\; P\bigl(S_k\ge u{+}1 \mid S_k\ge u,\, o_k\bigr)\in[0,1].
+\label{eq:rho}
+\end{equation}
+Where $P(S_k\ge u\mid o_k)=0$, $\rho_k(u)$ is arbitrary; such units carry zero weight in the regret.
+\end{definition}
+$S_k$ measures agreement with the model's own full-context output, not correctness against a reference, which enters
+only through evaluation.
+
+\paragraph{The posterior.} Committing unit $u{+}1$ is safe exactly when $S_k>u$, so the decision needs the distribution
+of $S_k$ given what has been heard. The unheard source makes it uncertain.
+
+\begin{restatable}[Posterior of the stable length]{proposition}{RPropPost}
+\label{prop:post}
+Under Assumptions~\ref{ass:obs}--\ref{ass:det}, the stable length has the categorical posterior
+\begin{equation}
+p(S_k = s \mid o_k) = \mathbb{E}_{p(\mathbf{x}_{t_k:T}\mid\mathbf{x}_{1:t_k})}\,
+\mathbf{1}\bigl[\mathrm{lcp}(\mathbf{d}_k,\mathbf{y}^\star_k)=s\bigr],
+\label{eq:posterior}
+\end{equation}
+and it factorises into survival probabilities,
+\begin{equation}
+P\bigl(S_k\ge a\mid o_k\bigr)=\prod_{u=0}^{a-1}\rho_k(u).
+\label{eq:chain}
+\end{equation}
+\end{restatable}
+Eq.~\eqref{eq:chain} follows from the nested events $\{S_k\ge u\}$ without
+assuming independence between units; each $\rho_k(u)$ is exactly the per-unit belief that \S\ref{sec:decision}
+thresholds and \S\ref{sec:abc} learns. The posterior is also the same for every causal policy that produced
+$\mathbf{c}_k$ (Lemma~\ref{lem:invariance}, Appendix~\ref{app:proofs}): a policy changes which observations occur, not the
+future given one, so a posterior learned on one policy's reads serves another.
+
+\subsection{Queue-Aware Bayes Rule}
+\label{sec:decision}
+
+The posterior says how stable a draft is, but not what waiting costs. In S2ST this cost depends on the speech still
+queued for playback: while earlier units are being spoken, a withheld unit delays the listener less, or not at all.
+
+\begin{definition}[Speech queue and perceived delay]
+\label{def:queue}
+Let $q_k\ge0$ be the seconds of committed speech not yet played at read $k$. A unit committed now is heard at
+$t_k+q_k$; withheld, at $\max(t_k+\Delta,t_k+q_k)$ at the earliest. We model the delay the listener perceives from waiting, a local playback proxy, as
+\begin{equation}
+D_k = \max(\Delta,q_k)-q_k=\max\bigl(0,\; \Delta - q_k\bigr).
+\label{eq:delay}
+\end{equation}
+\end{definition}
+
+$D_k$ equals $\Delta$ on an empty queue and is zero once a whole read window of speech is queued: the listener is
+still hearing earlier speech.
+
+\paragraph{Queue model.} \qabc{} does not observe playback, so it tracks the queue with a simple model of the Talker: it
+speaks a target unit in $r$ seconds on average (Appendix~\ref{app:infer}) and plays $\Delta$ seconds between reads, and
+synthesis time is not counted, so
+\begin{equation}
+q_{k+1} = \max\bigl(0,\; q_k + r\,a_k - \Delta\bigr).
+\label{eq:queue}
+\end{equation}
+Our speech evaluations reset the playback queue at sentence boundaries, so we assess sentence-level commitment under
+this tracked queue; continuous, cross-sentence playback is a distinct deployment setting.
+
+A decision trades an error the listener cannot unhear against this delay; the following loss prices both, one unit at
+a time.
+
+\begin{definition}[Myopic unit loss]
+\label{def:loss}
+With units $1..u$ committed at read $k$, committing unit $u{+}1$ costs $C_\mathrm{err}>0$ if the full-context model
+would change it and no earlier unit is already wrong; withholding it until the next read costs $C_\mathrm{lat}>0$ per
+second of perceived delay $D_k$. Assume $0<C_\mathrm{lat}\Delta<C_\mathrm{err}$ and write
+$\tau_0=1-C_\mathrm{lat}\Delta/C_\mathrm{err}\in(0,1)$ for the empty-queue threshold implied by these costs.
+\end{definition}
+Charging only the first wrong unit mirrors the stable length, which ends at the first divergence: once a revision is
+heard the listener has already met an error, so the loss counts whether a commitment introduces one rather than how many
+follow (Appendix~\ref{app:scope-global} discusses what this implies for whole prefixes).
+
+Under Definition~\ref{def:loss}, the posterior risks on $A_u=\{S_k\ge u\}$ (all earlier units survive) are
+\begin{equation}
+R^{\mathrm{commit}}_k(u) = C_\mathrm{err}\,\bigl(1-\rho_k(u)\bigr),\qquad
+R^{\mathrm{wait}}_k(u) = C_\mathrm{lat}\,D_k,
+\label{eq:risks}
+\end{equation}
+since $P(S_k=u\mid A_u,o_k)=1-\rho_k(u)$; off $A_u$ a revision has already happened and committing costs nothing more.
+Choosing the lower-risk action at each unit gives the following rule.
+
+\begin{restatable}[Queue-aware Bayes rule]{theorem}{RThmRule}
+\label{prop:threshold}
+Under Definitions~\ref{def:queue}--\ref{def:loss}, the myopic Bayes action commits unit $u{+}1$ iff
+\begin{equation}
+\rho_k(u)>\tau(q_k),\qquad \tau(q_k) = 1-(1-\tau_0)\,\frac{\max(0,\Delta-q_k)}{\Delta},
+\label{eq:threshold}
+\end{equation}
+and the sequential walk commits $a_k=\max\{a:\rho_k(u)>\tau(q_k)\ \forall u<a\}$ units.
+\end{restatable}
+
+\input{figures/threshold}
+
+Theorem~\ref{prop:threshold} states that a unit is spoken only if its survival probability exceeds a
+threshold that equals $\tau_0$ when the queue is empty and rises towards 1 as more speech is queued, because queued speech
+makes waiting cheaper (Figure~\ref{fig:threshold}). For example, with $\Delta{=}1$\,s and $\tau_0{=}0.73$, an empty
+queue commits every leading unit that is more likely than 0.73 to survive; with half a second of speech still to play the
+bar is 0.87; and with a full second queued nothing is committed, at no cost to the listener. The queue changes the
+decision, not the posterior. To see this, write the posterior log-odds as
+$\mathrm{logit}\,\rho_k(u)=\mathrm{logit}\,\bar\rho(u)+\lambda_k(u)$, the prior log-odds that unit $u{+}1$ survives
+before anything is heard plus the log-likelihood ratio of the observation (a standard identity; Lemma~\ref{prop:odds},
+Appendix~\ref{app:scope}).
+
+\begin{restatable}[The queue cost is a log-odds decision offset]{corollary}{RCorOffset}
+\label{cor:shift-prior}
+Combining this decomposition and Theorem~\ref{prop:threshold},
+\begin{equation}
+\text{commit unit } u{+}1 \iff \lambda_k(u) > \mathrm{logit}\,\tau(q_k)-\mathrm{logit}\,\bar\rho(u).
+\label{eq:logodds-rule}
+\end{equation}
+The queue moves the \emph{decision} as shifting the prior log-odds by $-\mathrm{logit}\,\tau(q_k)$ would; the
+posterior $p(S_k\mid o_k)$ itself does not depend on the queue. A full queue ($\tau\to1$) asks for unbounded evidence, an
+empty one for the evidence $\tau_0$ sets.
+\end{restatable}
+Because the queue never enters the posterior, the posterior can be learned once, without the queue, and combined with
+any queue state at test time (\S\ref{sec:abc}--\S\ref{sec:decode}); $\tau$ is capped at $\tau_\mathrm{max}<1$ so that
+the bias of Eq.~\eqref{eq:bias} stays finite (Appendix~\ref{app:infer}). Theorem~\ref{prop:threshold} is optimal for the myopic per-unit
+loss, speaking now versus waiting one read, not for a whole committed prefix (Appendix~\ref{app:scope}).
+
+\paragraph{Agreement policies as special cases.} LocalAgreement and Hold-$n$ are the rule of
+Eq.~\eqref{eq:threshold} with a degenerate belief: $\rho_k(u)=1$ if unit $u{+}1$ agrees with the previous draft (or is
+not among the last $n$ units) and $0$ otherwise (Proposition~\ref{prop:la2}, Appendix~\ref{app:proofs}). A
+$\{0,1\}$ belief passes or fails every threshold in $(0,1)$ alike, so these policies cannot respond to the queue; a
+graded posterior can.
+
+\subsection{Amortized Posterior Learning}
+\label{sec:abc}
+
+The rule of Theorem~\ref{prop:threshold} needs the posterior of Eq.~\eqref{eq:posterior}, an integral over unheard
+speech that is unavailable online, so we learn an approximation to it.
+On training utterances the Thinker's full-context continuation supplies a stable-length label $S_k$ for every
+partial observation. These labels enable amortized posterior inference~\citep{gershman2014amortized,le2017inference,
+papamakarios2016fast}, with the full-context Thinker as a privileged expert~\citep{ross2011reduction}, so that no future
+needs to be enumerated at test time.
+
+\paragraph{Training data.} Roll-in policies on the frozen Thinker run over training utterances at several read windows
+(Appendix~\ref{app:train-labels}); every read becomes one example whose target is the stable prefix followed by a
+reserved wait marker,
+\begin{equation}
+\mathbf{z}_k = \bigl(d_{k,1},\dots,d_{k,S_k},\; \wait\bigr)
+\label{eq:target}
+\end{equation}
+(end-of-reply at the last read; one example in six is a whole utterance, which keeps the offline translation intact).
+Targets are prefixes of the model's own output, so the adapter learns where to stop, not what to say, without
+references.
+
+\paragraph{Hazard parameterisation.} Let $h_\theta(u\mid o_k)\in[0,1]$ be the probability the adapted Thinker (low-rank
+adapter $\theta$) assigns to $\wait$ after the first $u$ draft units, with $h_\theta(K_k\mid o_k)\equiv1$. Units are words or characters and the Thinker emits tokens: $h_\theta(u\mid o_k)$ is read at the token that begins unit $u{+}1$ (0 if the unit begins inside a token), and training places $\wait$ only at unit boundaries. Then
+\begin{equation}
+p_\theta(S_k = s \mid o_k) = h_\theta(s\mid o_k)\prod_{u=0}^{s-1}\bigl(1-h_\theta(u\mid o_k)\bigr)
+\label{eq:hazard}
+\end{equation}
+is a categorical distribution over the $K_k{+}1$ stable lengths, and its survival probabilities are
+\begin{equation}
+\rho_{\theta,k}(u)=\frac{p_\theta(S_k\ge u{+}1\mid o_k)}{p_\theta(S_k\ge u\mid o_k)}=1-h_\theta(u\mid o_k),
+\label{eq:rho-hazard}
+\end{equation}
+the model's estimate of Eq.~\eqref{eq:rho} (a discrete-time hazard model). The negative log-likelihood of
+Eq.~\eqref{eq:target} splits exactly into a stopping term $-\log p_\theta(S_k\mid o_k)$ and a content term over the
+stable units (Eq.~\eqref{eq:nll-split}), which share the adapter; the stopping term alone explains what these labels
+teach the model.
+
+\begin{restatable}[Maximum likelihood is amortized posterior inference]{proposition}{RPropKL}
+\label{prop:kl}
+Let $P$ be the training distribution of $o_k$. The expected stopping term
+$\mathcal{L}(\theta)=\mathbb{E}_{P}\,[-\log p_\theta(S_k\mid o_k)]$ (nats) satisfies
+\begin{equation}
+\mathcal{L}(\theta) = \mathbb{E}_{o_k\sim P}\,\mathrm{KL}\bigl(p(\cdot\mid o_k)\,\|\,p_\theta(\cdot\mid o_k)\bigr) + H,
+\label{eq:kl}
+\end{equation}
+where $H$, the expected posterior entropy, does not depend on $\theta$; its minimiser is the posterior of
+Eq.~\eqref{eq:posterior} whenever the model class contains it.
+\end{restatable}
+
+Proposition~\ref{prop:kl} shows that the stopping loss fits a posterior rather than a threshold-specific action (the
+content term is outside the proposition); the next result bounds how much the remaining fitting error can cost the decisions, for whatever threshold the queue sets.
+For Theorem~\ref{prop:threshold}, let $r_k(u)$ be the excess posterior risk of thresholding
+$\rho_{\theta,k}(u)$ instead of $\rho_k(u)$ (Eq.~\eqref{eq:unit-regret}) and $\mathrm{Reg}_k=\sum_{u<K_k}P(S_k\ge
+u\mid o_k)\,r_k(u)$ the regret of one read, each decision weighted by the probability that it matters.
+
+\begin{restatable}[Training loss bounds per-decision regret for every threshold]{theorem}{RThmRegret}
+\label{thm:regret}
+For every threshold $\tau$ selected at read $k$, including observation- and queue-dependent choices,
+\begin{equation}
+\mathbb{E}_{o_k\sim P}\,\mathrm{Reg}_k\;\le\; C_\mathrm{err}\sqrt{\tfrac{\bar{K}}{2}\,\bigl(\mathcal{L}(\theta)-H\bigr)},
+\label{eq:regret}
+\end{equation}
+where $\bar{K}=\sup_{o_k}\mathbb{E}[\min(S_k{+}1,K_k)\mid o_k]$ is the largest expected number of decisions that matter
+in a read.
+\end{restatable}
+A threshold decision differs from the Bayes action only when the true and learned survival probabilities straddle the
+threshold, and the bound holds for every threshold, so \qabc{} learns the posterior once and changes its queue-dependent
+decisions without retraining. Theorem~\ref{thm:regret} is a statement about plug-in decisions under the training distribution; it
+does not establish global prefix optimality, nor a guarantee for the adapted Thinker and the biased greedy decoder under
+deployment shift (Corollaries~\ref{cor:shift} and~\ref{cor:target}, Appendix~\ref{app:scope}), so we measure calibration
+on the policy's own reads instead (Appendix~\ref{app:posterior}).
+
+\subsection{Single-Pass Queue-Aware Decoding}
+\label{sec:decode}
+% Table 1 (two columns) is input here so that it floats to the top of the page where the experiments begin
+\input{tables/offline_full}
+Thresholding the learned posterior unit by unit would require its value at every draft position before decoding
+continues. Instead, \qabc{} biases the wait marker, so that ordinary greedy decoding stops where the rule would.
+
+\begin{restatable}[Greedy decoding with a bias thresholds the posterior]{proposition}{RPropBias}
+\label{prop:bias}
+Let $\pi_k(u)\in(0,1]$ be the share of non-wait probability on the top content token after $u$ units. Greedy decoding
+with bias $b$ on $\wait$ continues past unit $u$ iff $\rho_{\theta,k}(u)>\sigma\bigl(b-\log\pi_k(u)\bigr)$. Hence
+\begin{equation}
+b_k = \mathrm{logit}\,\tau(q_k)
+\label{eq:bias}
+\end{equation}
+implements Eq.~\eqref{eq:threshold} exactly when $\pi_k{=}1$, and otherwise commits only units with
+$\rho_{\theta,k}(u)>\tau(q_k)$: the implemented rule is never more aggressive than the Bayes rule on the model's posterior.
+\end{restatable}
+The exact rule also runs in one pass (compare $\log\sum_{v\ne\wait}e^{z_v}-z_{\wait}$ with $\mathrm{logit}\,\tau(q_k)$); we keep
+the constant bias, which adds caution where the next token is uncertain and is ahead of the exact rule on the
+development set (Appendix~\ref{app:queue}). The bias acts at every token: a stop inside a unit commits the fragment.
+Since $\rho_{\theta,k}$ is not fully calibrated, the base bias $b_0=\mathrm{logit}\,\tau_0$ traces the quality--latency curve
+rather than being set from costs.
+
+\paragraph{Per-read procedure.} At each read \qabc{} (i) decodes the draft greedily with bias $b_k=\mathrm{logit}\,\tau(q_k)$
+on $\wait$, (ii) sends the units before $\wait$ to the Talker as one block, and (iii) updates the queue with
+Eq.~\eqref{eq:queue}. Posterior inference happens once, at training time; at test time \qabc{} needs one greedy pass
+per read and no sampling (Algorithm~\ref{alg:qabc}, Appendix~\ref{app:train}).

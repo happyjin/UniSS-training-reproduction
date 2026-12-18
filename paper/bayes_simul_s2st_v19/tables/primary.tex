@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{The pre-specified comparison favours \qabc{} on all three test sets.} \qabc{} ($b_0{=}1$) against
+LocalAgreement over its 15 read windows, same Thinker and Talker. E1: mean quality gain at equal latency up to 3\,s; E2: mean latency saved at equal quality. Seed 0: the adapter fixed before the
+test sets were run; 5 seeds: mean\,$\pm$\,sd over adapters, all five with positive E1. Intervals: 95\% paired bootstrap
+over sentences or reference segments (and adapter seeds), three talker seeds.}
+\label{tab:primary}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Test set & Adapter & E1$\uparrow$ & 95\% CI & E2 (s)$\uparrow$ \\
+\midrule
+RealSI En$\rightarrow$Zh & seed 0 & +0.76 & [+0.00, +1.54] & +0.21 \\
+ & 5 seeds & +0.36\,$\pm$\,0.32 & [$-$0.34, +1.20] & $-$0.04 \\
+\addlinespace[2pt]
+RealSI Zh$\rightarrow$En & seed 0 & +0.78 & [+0.12, +1.79] & +0.12 \\
+ & 5 seeds & +1.10\,$\pm$\,0.40 & [+0.38, +2.02] & +0.16 \\
+\addlinespace[2pt]
+ACL60/60 & seed 0 & +2.63 & [+1.54, +5.76] & +0.35 \\
+ & 5 seeds & +2.13\,$\pm$\,0.45 & [+1.15, +4.16] & +0.20 \\
+\bottomrule
+\end{tabular}
+\end{table}
