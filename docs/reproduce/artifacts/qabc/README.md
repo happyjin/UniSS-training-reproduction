@@ -5,5 +5,5 @@
 放回原位（在仓库根目录执行，不覆盖已有文件）：
 
 ```bash
-cp -rn docs/reproduce/artifacts/qabc/. .
+cp -rn docs/reproduce/artifacts/qabc/eval_outputs docs/reproduce/artifacts/qabc/data docs/reproduce/artifacts/qabc/paper docs/reproduce/artifacts/qabc/logs .
 ```

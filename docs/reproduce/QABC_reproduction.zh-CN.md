@@ -208,7 +208,7 @@
 clone 之后在仓库根目录执行一次，把它们放回原位（`-n` 不覆盖已有文件）：
 
 ```bash
-cp -rn docs/reproduce/artifacts/qabc/. .
+cp -rn docs/reproduce/artifacts/qabc/eval_outputs docs/reproduce/artifacts/qabc/data docs/reproduce/artifacts/qabc/paper docs/reproduce/artifacts/qabc/logs .
 ```
 
 仍然没有进仓库的：`data/si_thinker_oracle_prefix_v1/rows_train.jsonl`（约 92 MB）和 `data/si_thinker_selfdistill_v2/rows_train.jsonl`（约 70 MB），两者都接近 GitHub 单文件 100 MB 上限，需按第 5 节的脚本重建；12.1 节 C 部分的模型和大数据；`.tmp/pylib_jieba`（按 12.1 节说明自建）。下文 12.1 节保留写作时的状态，供核对。
