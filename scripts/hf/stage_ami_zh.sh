@@ -32,8 +32,8 @@ tarx_noaudio() {   # tarx_noaudio <run dir name>: non-audio members of the packe
   awk -F'\t' -v a="$D/$n/audio/" 'NR>1 && $7=="file" && index($1,a)!=1 && $1 !~ /\.(wav|flac)$/ {print $2"\t"$1}' "$idx" \
     | sort > "$tmp.members.tsv"
   for sh in $(cut -f1 "$tmp.members.tsv" | sort -u); do
-    awk -F'\t' -v s="$sh" '$1==s {print $2}' "$tmp.members.tsv" > "$tmp.list"
-    tar -xf "$TARS/$sh" -C "$tmp" -T "$tmp.list"
+    # exclude patterns are cheap; a -T member list of 50k+ names makes tar match quadratically
+    tar -xf "$TARS/$sh" -C "$tmp" --wildcards --exclude="$D/$n/audio/*" --exclude='*.wav' --exclude='*.flac'
   done
   # post/ holds one small posterior file per window (50k-230k files): ship it as one post.tar instead
   mkdir -p "$d"
