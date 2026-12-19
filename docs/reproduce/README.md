@@ -16,3 +16,5 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 编译 PDF：QABC 和 SST-HSMM 在各自目录运行 `tectonic main.tex`；MIST 的参考 PDF 用 pdfLaTeX（`pdflatex main && bibtex main && pdflatex main && pdflatex main`）编译，tectonic 也能编译，但页数多一页。
 
 每篇指南的第 12 节列出 clone 后仍无法复现的部分（未公开的自训模型、非公开数据、没有留存的命令行等）。
+
+自训模型在 Hugging Face 模型仓库 `happyjason/simul-s2st-checkpoints`（约 47 GB，三篇共用的 Talker T1c 加各篇的 LoRA、Talker、adapter），MIST 的 AMI 中文数据在数据集仓库 `happyjason/simul-s2st-ami-zh`（约 28 GB）。目前两者都是 private。下载和放置方法见每篇指南第 2 节末尾的“权重与数据的下载”；上传脚本在 `scripts/hf/`。

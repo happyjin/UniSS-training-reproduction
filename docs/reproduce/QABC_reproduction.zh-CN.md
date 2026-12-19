@@ -215,6 +215,25 @@ cp -rn docs/reproduce/artifacts/qabc/eval_outputs docs/reproduce/artifacts/qabc/
 
 ---
 
+
+### 权重与数据的下载（Hugging Face）
+
+作者自训的模型都在 Hugging Face 模型仓库 `happyjason/simul-s2st-checkpoints`；MIST 用到的 AMI 中文数据在数据集仓库 `happyjason/simul-s2st-ami-zh`。两个仓库目前是 private，公开后用下面的命令下载（公开前需要作者授权的账号）。仓库首页的 README 列出了每个目录对应的模型和它在本仓库里应放的路径。
+
+```bash
+pip install -U "huggingface_hub>=0.36"
+hf download happyjason/simul-s2st-checkpoints --local-dir hf_ckpt --include "shared/*" "qabc/*"
+```
+
+下载后按 README 的对照表把目录放回原路径（或建符号链接），例如 T1c：
+
+```bash
+mkdir -p eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext
+ln -s "$PWD/hf_ckpt/shared/talker_t1c" eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500
+```
+
+有了这些权重就可以跳过训练，从“解码与推理”一节开始复现；本文“复现缺口”一节里“模型不公开”的条目以此为准。合并后的 66 GB Thinker 没有上传，按训练一节的合并命令用 LoRA 和公开的 Qwen3-Omni 重建。
+
 ## 3. 环境与硬件
 
 ### 3.1 硬件
