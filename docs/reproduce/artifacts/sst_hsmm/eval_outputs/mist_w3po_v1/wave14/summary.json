@@ -1,0 +1,2113 @@
+{
+ "systems": {
+  "base": "eval_outputs/mist_w3po_v1/wave2_S1",
+  "erm_wise05": "eval_outputs/mist_w3po_v1/wave5/M/eval_erm_wise05",
+  "unist_wise05": "eval_outputs/mist_w3po_v1/wave14/eval_unist_wise05",
+  "unist": "eval_outputs/mist_w3po_v1/wave14/eval_unist"
+ },
+ "seed": "20261021",
+ "en2zh": {
+  "a": {
+   "clean": {
+    "n_sentences": 300,
+    "n_units": 300,
+    "text": {
+     "base": 38.073,
+     "erm_wise05": 40.407,
+     "unist_wise05": 34.666,
+     "unist": 34.429,
+     "base_r1": 38.379,
+     "base_r2": 38.382,
+     "base_mean": 38.278,
+     "base_floor": 0.309,
+     "unist_wise05-base": [
+      -3.407,
+      -6.056,
+      -1.027
+     ],
+     "unist_wise05-base_mean": [
+      -3.612,
+      -6.212,
+      -1.289
+     ],
+     "unist_wise05-erm_wise05": [
+      -5.741,
+      -9.061,
+      -2.723
+     ],
+     "unist-base": [
+      -3.643,
+      -6.172,
+      -1.196
+     ],
+     "unist-base_mean": [
+      -3.848,
+      -6.375,
+      -1.419
+     ],
+     "unist-erm_wise05": [
+      -5.977,
+      -9.325,
+      -2.857
+     ],
+     "erm_wise05-base": [
+      2.334,
+      0.195,
+      4.638
+     ],
+     "erm_wise05-base_mean": [
+      2.129,
+      -0.03,
+      4.379
+     ]
+    },
+    "asr": {
+     "base": 31.729,
+     "erm_wise05": 33.285,
+     "unist_wise05": 31.948,
+     "unist": 31.736,
+     "unist_wise05-base": [
+      0.219,
+      -1.492,
+      1.955
+     ],
+     "unist_wise05-erm_wise05": [
+      -1.337,
+      -3.276,
+      0.674
+     ],
+     "unist-base": [
+      0.006,
+      -1.859,
+      1.93
+     ],
+     "unist-erm_wise05": [
+      -1.549,
+      -3.532,
+      0.415
+     ],
+     "erm_wise05-base": [
+      1.556,
+      0.119,
+      3.005
+     ]
+    },
+    "d1": {
+     "base": 2.526,
+     "erm_wise05": 2.495,
+     "unist_wise05": 2.452,
+     "unist": 2.447,
+     "unist_wise05-base": [
+      -0.074,
+      -0.156,
+      0.007
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.043,
+      -0.132,
+      0.041
+     ],
+     "unist-base": [
+      -0.078,
+      -0.17,
+      0.018
+     ],
+     "unist-erm_wise05": [
+      -0.047,
+      -0.125,
+      0.036
+     ],
+     "erm_wise05-base": [
+      -0.031,
+      -0.118,
+      0.051
+     ]
+    },
+    "d2": {
+     "base": 3.238,
+     "erm_wise05": 3.208,
+     "unist_wise05": 3.186,
+     "unist": 3.142,
+     "unist_wise05-base": [
+      -0.052,
+      -0.142,
+      0.031
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.022,
+      -0.101,
+      0.055
+     ],
+     "unist-base": [
+      -0.097,
+      -0.187,
+      -0.011
+     ],
+     "unist-erm_wise05": [
+      -0.066,
+      -0.142,
+      0.011
+     ],
+     "erm_wise05-base": [
+      -0.031,
+      -0.119,
+      0.051
+     ]
+    }
+   },
+   "noisy": {
+    "n_sentences": 300,
+    "n_units": 300,
+    "text": {
+     "base": 37.835,
+     "erm_wise05": 39.482,
+     "unist_wise05": 34.468,
+     "unist": 33.682,
+     "base_r1": 38.042,
+     "base_r2": 38.13,
+     "base_mean": 38.002,
+     "base_floor": 0.295,
+     "unist_wise05-base": [
+      -3.367,
+      -5.882,
+      -1.138
+     ],
+     "unist_wise05-base_mean": [
+      -3.534,
+      -6.028,
+      -1.359
+     ],
+     "unist_wise05-erm_wise05": [
+      -5.014,
+      -7.93,
+      -2.275
+     ],
+     "unist-base": [
+      -4.153,
+      -6.794,
+      -1.867
+     ],
+     "unist-base_mean": [
+      -4.32,
+      -6.998,
+      -2.044
+     ],
+     "unist-erm_wise05": [
+      -5.799,
+      -8.841,
+      -2.925
+     ],
+     "erm_wise05-base": [
+      1.647,
+      -0.339,
+      3.541
+     ],
+     "erm_wise05-base_mean": [
+      1.48,
+      -0.492,
+      3.314
+     ]
+    },
+    "asr": {
+     "base": 32.325,
+     "erm_wise05": 32.822,
+     "unist_wise05": 32.126,
+     "unist": 31.032,
+     "unist_wise05-base": [
+      -0.199,
+      -1.803,
+      1.28
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.696,
+      -2.328,
+      1.029
+     ],
+     "unist-base": [
+      -1.293,
+      -3.139,
+      0.405
+     ],
+     "unist-erm_wise05": [
+      -1.79,
+      -3.91,
+      0.204
+     ],
+     "erm_wise05-base": [
+      0.497,
+      -1.117,
+      2.052
+     ]
+    },
+    "d1": {
+     "base": 2.61,
+     "erm_wise05": 2.563,
+     "unist_wise05": 2.474,
+     "unist": 2.466,
+     "unist_wise05-base": [
+      -0.136,
+      -0.223,
+      -0.051
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.089,
+      -0.169,
+      -0.007
+     ],
+     "unist-base": [
+      -0.144,
+      -0.234,
+      -0.051
+     ],
+     "unist-erm_wise05": [
+      -0.097,
+      -0.184,
+      -0.007
+     ],
+     "erm_wise05-base": [
+      -0.047,
+      -0.136,
+      0.043
+     ]
+    },
+    "d2": {
+     "base": 3.318,
+     "erm_wise05": 3.25,
+     "unist_wise05": 3.14,
+     "unist": 3.155,
+     "unist_wise05-base": [
+      -0.179,
+      -0.269,
+      -0.09
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.111,
+      -0.19,
+      -0.033
+     ],
+     "unist-base": [
+      -0.163,
+      -0.252,
+      -0.064
+     ],
+     "unist-erm_wise05": [
+      -0.095,
+      -0.184,
+      -0.001
+     ],
+     "erm_wise05-base": [
+      -0.068,
+      -0.159,
+      0.021
+     ]
+    }
+   }
+  },
+  "b": {
+   "clean": {
+    "n_sentences": 337,
+    "n_units": 119,
+    "text": {
+     "base": 37.776,
+     "erm_wise05": 39.491,
+     "unist_wise05": 37.031,
+     "unist": 36.365,
+     "base_r1": 37.665,
+     "base_r2": 38.043,
+     "base_mean": 37.828,
+     "base_floor": 0.377,
+     "unist_wise05-base": [
+      -0.745,
+      -2.725,
+      1.24
+     ],
+     "unist_wise05-base_mean": [
+      -0.797,
+      -2.768,
+      1.139
+     ],
+     "unist_wise05-erm_wise05": [
+      -2.46,
+      -4.581,
+      -0.402
+     ],
+     "unist-base": [
+      -1.41,
+      -3.458,
+      0.728
+     ],
+     "unist-base_mean": [
+      -1.463,
+      -3.525,
+      0.558
+     ],
+     "unist-erm_wise05": [
+      -3.126,
+      -5.373,
+      -0.989
+     ],
+     "erm_wise05-base": [
+      1.715,
+      -0.173,
+      3.705
+     ],
+     "erm_wise05-base_mean": [
+      1.663,
+      -0.161,
+      3.614
+     ]
+    },
+    "asr": {
+     "base": 34.026,
+     "erm_wise05": 34.111,
+     "unist_wise05": 34.727,
+     "unist": 34.792,
+     "unist_wise05-base": [
+      0.701,
+      -1.21,
+      2.639
+     ],
+     "unist_wise05-erm_wise05": [
+      0.616,
+      -1.115,
+      2.396
+     ],
+     "unist-base": [
+      0.767,
+      -1.144,
+      2.774
+     ],
+     "unist-erm_wise05": [
+      0.682,
+      -1.231,
+      2.439
+     ],
+     "erm_wise05-base": [
+      0.085,
+      -1.585,
+      1.733
+     ]
+    },
+    "d1": {
+     "base": 2.511,
+     "erm_wise05": 2.508,
+     "unist_wise05": 2.503,
+     "unist": 2.414,
+     "unist_wise05-base": [
+      -0.009,
+      -0.089,
+      0.072
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.005,
+      -0.079,
+      0.063
+     ],
+     "unist-base": [
+      -0.097,
+      -0.182,
+      -0.019
+     ],
+     "unist-erm_wise05": [
+      -0.093,
+      -0.169,
+      -0.019
+     ],
+     "erm_wise05-base": [
+      -0.004,
+      -0.085,
+      0.08
+     ]
+    },
+    "d2": {
+     "base": 3.163,
+     "erm_wise05": 3.153,
+     "unist_wise05": 3.142,
+     "unist": 3.043,
+     "unist_wise05-base": [
+      -0.022,
+      -0.095,
+      0.054
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.011,
+      -0.077,
+      0.051
+     ],
+     "unist-base": [
+      -0.121,
+      -0.203,
+      -0.046
+     ],
+     "unist-erm_wise05": [
+      -0.11,
+      -0.186,
+      -0.037
+     ],
+     "erm_wise05-base": [
+      -0.011,
+      -0.087,
+      0.067
+     ]
+    }
+   },
+   "noisy": {
+    "n_sentences": 337,
+    "n_units": 119,
+    "text": {
+     "base": 34.97,
+     "erm_wise05": 39.19,
+     "unist_wise05": 35.378,
+     "unist": 34.491,
+     "base_r1": 35.429,
+     "base_r2": 35.098,
+     "base_mean": 35.166,
+     "base_floor": 0.46,
+     "unist_wise05-base": [
+      0.409,
+      -1.593,
+      2.352
+     ],
+     "unist_wise05-base_mean": [
+      0.213,
+      -1.746,
+      2.082
+     ],
+     "unist_wise05-erm_wise05": [
+      -3.811,
+      -5.82,
+      -1.743
+     ],
+     "unist-base": [
+      -0.479,
+      -2.514,
+      1.561
+     ],
+     "unist-base_mean": [
+      -0.675,
+      -2.676,
+      1.264
+     ],
+     "unist-erm_wise05": [
+      -4.699,
+      -6.823,
+      -2.576
+     ],
+     "erm_wise05-base": [
+      4.22,
+      2.045,
+      6.29
+     ],
+     "erm_wise05-base_mean": [
+      4.024,
+      1.909,
+      6.074
+     ]
+    },
+    "asr": {
+     "base": 32.173,
+     "erm_wise05": 34.31,
+     "unist_wise05": 33.661,
+     "unist": 32.847,
+     "unist_wise05-base": [
+      1.489,
+      -0.358,
+      3.294
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.648,
+      -2.345,
+      1.156
+     ],
+     "unist-base": [
+      0.674,
+      -1.165,
+      2.556
+     ],
+     "unist-erm_wise05": [
+      -1.463,
+      -3.216,
+      0.449
+     ],
+     "erm_wise05-base": [
+      2.137,
+      0.24,
+      3.986
+     ]
+    },
+    "d1": {
+     "base": 2.62,
+     "erm_wise05": 2.568,
+     "unist_wise05": 2.505,
+     "unist": 2.454,
+     "unist_wise05-base": [
+      -0.116,
+      -0.199,
+      -0.032
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.064,
+      -0.146,
+      0.012
+     ],
+     "unist-base": [
+      -0.167,
+      -0.244,
+      -0.088
+     ],
+     "unist-erm_wise05": [
+      -0.114,
+      -0.2,
+      -0.036
+     ],
+     "erm_wise05-base": [
+      -0.052,
+      -0.136,
+      0.033
+     ]
+    },
+    "d2": {
+     "base": 3.253,
+     "erm_wise05": 3.233,
+     "unist_wise05": 3.154,
+     "unist": 3.09,
+     "unist_wise05-base": [
+      -0.099,
+      -0.177,
+      -0.024
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.078,
+      -0.158,
+      -0.007
+     ],
+     "unist-base": [
+      -0.164,
+      -0.235,
+      -0.092
+     ],
+     "unist-erm_wise05": [
+      -0.143,
+      -0.226,
+      -0.069
+     ],
+     "erm_wise05-base": [
+      -0.021,
+      -0.091,
+      0.051
+     ]
+    }
+   }
+  },
+  "b_no_crosstalk": {
+   "clean": {
+    "n_sentences": 164,
+    "n_units": 98,
+    "text": {
+     "base": 38.978,
+     "erm_wise05": 41.472,
+     "unist_wise05": 39.088,
+     "unist": 38.508,
+     "base_r1": 38.804,
+     "base_r2": 39.442,
+     "base_mean": 39.075,
+     "base_floor": 0.638,
+     "unist_wise05-base": [
+      0.11,
+      -3.052,
+      3.092
+     ],
+     "unist_wise05-base_mean": [
+      0.014,
+      -3.08,
+      2.904
+     ],
+     "unist_wise05-erm_wise05": [
+      -2.383,
+      -5.515,
+      0.461
+     ],
+     "unist-base": [
+      -0.471,
+      -3.748,
+      2.673
+     ],
+     "unist-base_mean": [
+      -0.567,
+      -3.841,
+      2.567
+     ],
+     "unist-erm_wise05": [
+      -2.964,
+      -6.026,
+      0.022
+     ],
+     "erm_wise05-base": [
+      2.493,
+      0.323,
+      4.871
+     ],
+     "erm_wise05-base_mean": [
+      2.397,
+      0.281,
+      4.782
+     ]
+    },
+    "asr": {
+     "base": 35.387,
+     "erm_wise05": 36.554,
+     "unist_wise05": 37.373,
+     "unist": 37.096,
+     "unist_wise05-base": [
+      1.986,
+      -0.979,
+      5.411
+     ],
+     "unist_wise05-erm_wise05": [
+      0.819,
+      -1.979,
+      3.731
+     ],
+     "unist-base": [
+      1.709,
+      -1.458,
+      5.131
+     ],
+     "unist-erm_wise05": [
+      0.542,
+      -2.424,
+      3.399
+     ],
+     "erm_wise05-base": [
+      1.167,
+      -0.759,
+      3.326
+     ]
+    },
+    "d1": {
+     "base": 2.498,
+     "erm_wise05": 2.452,
+     "unist_wise05": 2.442,
+     "unist": 2.371,
+     "unist_wise05-base": [
+      -0.056,
+      -0.147,
+      0.033
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.01,
+      -0.104,
+      0.078
+     ],
+     "unist-base": [
+      -0.127,
+      -0.217,
+      -0.039
+     ],
+     "unist-erm_wise05": [
+      -0.081,
+      -0.181,
+      0.009
+     ],
+     "erm_wise05-base": [
+      -0.046,
+      -0.152,
+      0.056
+     ]
+    },
+    "d2": {
+     "base": 3.138,
+     "erm_wise05": 3.102,
+     "unist_wise05": 3.062,
+     "unist": 2.986,
+     "unist_wise05-base": [
+      -0.076,
+      -0.163,
+      0.012
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.04,
+      -0.127,
+      0.044
+     ],
+     "unist-base": [
+      -0.152,
+      -0.244,
+      -0.058
+     ],
+     "unist-erm_wise05": [
+      -0.117,
+      -0.214,
+      -0.026
+     ],
+     "erm_wise05-base": [
+      -0.035,
+      -0.134,
+      0.066
+     ]
+    }
+   },
+   "noisy": {
+    "n_sentences": 164,
+    "n_units": 98,
+    "text": {
+     "base": 37.022,
+     "erm_wise05": 40.149,
+     "unist_wise05": 38.944,
+     "unist": 37.611,
+     "base_r1": 37.815,
+     "base_r2": 36.948,
+     "base_mean": 37.261,
+     "base_floor": 0.867,
+     "unist_wise05-base": [
+      1.922,
+      -1.231,
+      4.912
+     ],
+     "unist_wise05-base_mean": [
+      1.682,
+      -1.478,
+      4.601
+     ],
+     "unist_wise05-erm_wise05": [
+      -1.205,
+      -4.054,
+      1.521
+     ],
+     "unist-base": [
+      0.589,
+      -2.92,
+      3.693
+     ],
+     "unist-base_mean": [
+      0.35,
+      -3.219,
+      3.35
+     ],
+     "unist-erm_wise05": [
+      -2.537,
+      -5.708,
+      0.267
+     ],
+     "erm_wise05-base": [
+      3.127,
+      0.577,
+      5.627
+     ],
+     "erm_wise05-base_mean": [
+      2.887,
+      0.437,
+      5.249
+     ]
+    },
+    "asr": {
+     "base": 34.037,
+     "erm_wise05": 35.565,
+     "unist_wise05": 37.257,
+     "unist": 35.708,
+     "unist_wise05-base": [
+      3.221,
+      0.599,
+      5.746
+     ],
+     "unist_wise05-erm_wise05": [
+      1.692,
+      -1.26,
+      4.778
+     ],
+     "unist-base": [
+      1.672,
+      -1.319,
+      4.293
+     ],
+     "unist-erm_wise05": [
+      0.143,
+      -3.017,
+      3.199
+     ],
+     "erm_wise05-base": [
+      1.529,
+      -1.23,
+      4.23
+     ]
+    },
+    "d1": {
+     "base": 2.548,
+     "erm_wise05": 2.474,
+     "unist_wise05": 2.4,
+     "unist": 2.358,
+     "unist_wise05-base": [
+      -0.148,
+      -0.244,
+      -0.047
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.073,
+      -0.173,
+      0.024
+     ],
+     "unist-base": [
+      -0.19,
+      -0.285,
+      -0.102
+     ],
+     "unist-erm_wise05": [
+      -0.115,
+      -0.206,
+      -0.03
+     ],
+     "erm_wise05-base": [
+      -0.075,
+      -0.174,
+      0.018
+     ]
+    },
+    "d2": {
+     "base": 3.168,
+     "erm_wise05": 3.131,
+     "unist_wise05": 3.029,
+     "unist": 2.982,
+     "unist_wise05-base": [
+      -0.139,
+      -0.228,
+      -0.053
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.102,
+      -0.193,
+      -0.014
+     ],
+     "unist-base": [
+      -0.186,
+      -0.271,
+      -0.106
+     ],
+     "unist-erm_wise05": [
+      -0.15,
+      -0.234,
+      -0.069
+     ],
+     "erm_wise05-base": [
+      -0.037,
+      -0.116,
+      0.042
+     ]
+    }
+   }
+  }
+ },
+ "zh2en": {
+  "a": {
+   "clean": {
+    "n_sentences": 300,
+    "n_units": 300,
+    "text": {
+     "base": 33.226,
+     "erm_wise05": 33.491,
+     "unist_wise05": 28.666,
+     "unist": 28.701,
+     "base_r1": 33.075,
+     "base_r2": 33.163,
+     "base_mean": 33.155,
+     "base_floor": 0.152,
+     "unist_wise05-base": [
+      -4.561,
+      -6.557,
+      -2.432
+     ],
+     "unist_wise05-base_mean": [
+      -4.489,
+      -6.467,
+      -2.447
+     ],
+     "unist_wise05-erm_wise05": [
+      -4.825,
+      -7.039,
+      -2.41
+     ],
+     "unist-base": [
+      -4.525,
+      -6.812,
+      -2.177
+     ],
+     "unist-base_mean": [
+      -4.453,
+      -6.657,
+      -2.138
+     ],
+     "unist-erm_wise05": [
+      -4.789,
+      -6.741,
+      -2.497
+     ],
+     "erm_wise05-base": [
+      0.264,
+      -1.58,
+      1.97
+     ],
+     "erm_wise05-base_mean": [
+      0.336,
+      -1.408,
+      1.983
+     ]
+    },
+    "asr": {
+     "base": 30.495,
+     "erm_wise05": 31.236,
+     "unist_wise05": 27.035,
+     "unist": 26.991,
+     "unist_wise05-base": [
+      -3.459,
+      -5.678,
+      -1.401
+     ],
+     "unist_wise05-erm_wise05": [
+      -4.201,
+      -6.736,
+      -1.867
+     ],
+     "unist-base": [
+      -3.504,
+      -5.936,
+      -1.048
+     ],
+     "unist-erm_wise05": [
+      -4.245,
+      -6.625,
+      -1.976
+     ],
+     "erm_wise05-base": [
+      0.741,
+      -0.944,
+      2.422
+     ]
+    },
+    "d1": {
+     "base": 3.008,
+     "erm_wise05": 3.05,
+     "unist_wise05": 2.99,
+     "unist": 2.952,
+     "unist_wise05-base": [
+      -0.018,
+      -0.117,
+      0.075
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.061,
+      -0.163,
+      0.03
+     ],
+     "unist-base": [
+      -0.056,
+      -0.157,
+      0.042
+     ],
+     "unist-erm_wise05": [
+      -0.098,
+      -0.202,
+      -0.011
+     ],
+     "erm_wise05-base": [
+      0.042,
+      -0.056,
+      0.139
+     ]
+    },
+    "d2": {
+     "base": 3.856,
+     "erm_wise05": 3.91,
+     "unist_wise05": 3.858,
+     "unist": 3.813,
+     "unist_wise05-base": [
+      0.002,
+      -0.082,
+      0.082
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.052,
+      -0.145,
+      0.034
+     ],
+     "unist-base": [
+      -0.043,
+      -0.131,
+      0.047
+     ],
+     "unist-erm_wise05": [
+      -0.097,
+      -0.199,
+      -0.007
+     ],
+     "erm_wise05-base": [
+      0.054,
+      -0.039,
+      0.147
+     ]
+    }
+   },
+   "noisy": {
+    "n_sentences": 300,
+    "n_units": 300,
+    "text": {
+     "base": 30.008,
+     "erm_wise05": 34.904,
+     "unist_wise05": 29.555,
+     "unist": 28.798,
+     "base_r1": 30.355,
+     "base_r2": 29.834,
+     "base_mean": 30.066,
+     "base_floor": 0.521,
+     "unist_wise05-base": [
+      -0.452,
+      -2.775,
+      1.956
+     ],
+     "unist_wise05-base_mean": [
+      -0.51,
+      -2.82,
+      1.921
+     ],
+     "unist_wise05-erm_wise05": [
+      -5.349,
+      -7.486,
+      -3.051
+     ],
+     "unist-base": [
+      -1.21,
+      -3.486,
+      1.107
+     ],
+     "unist-base_mean": [
+      -1.267,
+      -3.525,
+      1.073
+     ],
+     "unist-erm_wise05": [
+      -6.106,
+      -8.471,
+      -3.493
+     ],
+     "erm_wise05-base": [
+      4.897,
+      2.325,
+      7.342
+     ],
+     "erm_wise05-base_mean": [
+      4.839,
+      2.234,
+      7.261
+     ]
+    },
+    "asr": {
+     "base": 27.016,
+     "erm_wise05": 31.97,
+     "unist_wise05": 26.947,
+     "unist": 27.326,
+     "unist_wise05-base": [
+      -0.069,
+      -2.831,
+      2.393
+     ],
+     "unist_wise05-erm_wise05": [
+      -5.023,
+      -7.59,
+      -2.653
+     ],
+     "unist-base": [
+      0.31,
+      -2.033,
+      2.37
+     ],
+     "unist-erm_wise05": [
+      -4.644,
+      -6.951,
+      -2.351
+     ],
+     "erm_wise05-base": [
+      4.954,
+      2.911,
+      7.077
+     ]
+    },
+    "d1": {
+     "base": 3.053,
+     "erm_wise05": 3.131,
+     "unist_wise05": 3.001,
+     "unist": 3.012,
+     "unist_wise05-base": [
+      -0.052,
+      -0.137,
+      0.035
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.13,
+      -0.227,
+      -0.041
+     ],
+     "unist-base": [
+      -0.042,
+      -0.145,
+      0.061
+     ],
+     "unist-erm_wise05": [
+      -0.12,
+      -0.223,
+      -0.019
+     ],
+     "erm_wise05-base": [
+      0.078,
+      -0.015,
+      0.179
+     ]
+    },
+    "d2": {
+     "base": 3.878,
+     "erm_wise05": 3.956,
+     "unist_wise05": 3.845,
+     "unist": 3.869,
+     "unist_wise05-base": [
+      -0.032,
+      -0.109,
+      0.044
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.111,
+      -0.205,
+      -0.025
+     ],
+     "unist-base": [
+      -0.009,
+      -0.096,
+      0.081
+     ],
+     "unist-erm_wise05": [
+      -0.087,
+      -0.184,
+      0.002
+     ],
+     "erm_wise05-base": [
+      0.079,
+      -0.011,
+      0.172
+     ]
+    }
+   }
+  },
+  "b": {
+   "clean": {
+    "n_sentences": 706,
+    "n_units": 59,
+    "text": {
+     "base": 27.948,
+     "erm_wise05": 29.002,
+     "unist_wise05": 25.323,
+     "unist": 24.451,
+     "base_r1": 27.624,
+     "base_r2": 27.941,
+     "base_mean": 27.838,
+     "base_floor": 0.324,
+     "unist_wise05-base": [
+      -2.625,
+      -3.882,
+      -1.197
+     ],
+     "unist_wise05-base_mean": [
+      -2.515,
+      -3.725,
+      -1.136
+     ],
+     "unist_wise05-erm_wise05": [
+      -3.679,
+      -5.142,
+      -1.937
+     ],
+     "unist-base": [
+      -3.496,
+      -4.687,
+      -2.096
+     ],
+     "unist-base_mean": [
+      -3.386,
+      -4.557,
+      -1.988
+     ],
+     "unist-erm_wise05": [
+      -4.55,
+      -6.029,
+      -2.707
+     ],
+     "erm_wise05-base": [
+      1.054,
+      -0.376,
+      2.275
+     ],
+     "erm_wise05-base_mean": [
+      1.164,
+      -0.257,
+      2.37
+     ]
+    },
+    "asr": {
+     "base": 25.274,
+     "erm_wise05": 26.825,
+     "unist_wise05": 23.632,
+     "unist": 23.202,
+     "unist_wise05-base": [
+      -1.641,
+      -3.001,
+      -0.024
+     ],
+     "unist_wise05-erm_wise05": [
+      -3.193,
+      -4.548,
+      -1.715
+     ],
+     "unist-base": [
+      -2.072,
+      -3.396,
+      -0.448
+     ],
+     "unist-erm_wise05": [
+      -3.623,
+      -5.076,
+      -2.235
+     ],
+     "erm_wise05-base": [
+      1.551,
+      0.349,
+      2.902
+     ]
+    },
+    "d1": {
+     "base": 3.054,
+     "erm_wise05": 3.066,
+     "unist_wise05": 3.022,
+     "unist": 2.991,
+     "unist_wise05-base": [
+      -0.032,
+      -0.09,
+      0.025
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.044,
+      -0.114,
+      0.021
+     ],
+     "unist-base": [
+      -0.063,
+      -0.128,
+      0.004
+     ],
+     "unist-erm_wise05": [
+      -0.075,
+      -0.145,
+      -0.006
+     ],
+     "erm_wise05-base": [
+      0.012,
+      -0.046,
+      0.075
+     ]
+    },
+    "d2": {
+     "base": 3.874,
+     "erm_wise05": 3.875,
+     "unist_wise05": 3.835,
+     "unist": 3.78,
+     "unist_wise05-base": [
+      -0.039,
+      -0.092,
+      0.015
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.04,
+      -0.096,
+      0.014
+     ],
+     "unist-base": [
+      -0.094,
+      -0.162,
+      -0.026
+     ],
+     "unist-erm_wise05": [
+      -0.095,
+      -0.163,
+      -0.034
+     ],
+     "erm_wise05-base": [
+      0.001,
+      -0.049,
+      0.054
+     ]
+    }
+   },
+   "noisy": {
+    "n_sentences": 706,
+    "n_units": 59,
+    "text": {
+     "base": 25.156,
+     "erm_wise05": 28.744,
+     "unist_wise05": 25.275,
+     "unist": 25.083,
+     "base_r1": 25.083,
+     "base_r2": 25.191,
+     "base_mean": 25.143,
+     "base_floor": 0.107,
+     "unist_wise05-base": [
+      0.119,
+      -1.755,
+      2.584
+     ],
+     "unist_wise05-base_mean": [
+      0.131,
+      -1.74,
+      2.588
+     ],
+     "unist_wise05-erm_wise05": [
+      -3.47,
+      -5.074,
+      -1.66
+     ],
+     "unist-base": [
+      -0.073,
+      -1.787,
+      2.195
+     ],
+     "unist-base_mean": [
+      -0.06,
+      -1.782,
+      2.189
+     ],
+     "unist-erm_wise05": [
+      -3.661,
+      -5.306,
+      -1.884
+     ],
+     "erm_wise05-base": [
+      3.589,
+      1.466,
+      5.985
+     ],
+     "erm_wise05-base_mean": [
+      3.601,
+      1.455,
+      6.002
+     ]
+    },
+    "asr": {
+     "base": 23.345,
+     "erm_wise05": 26.138,
+     "unist_wise05": 23.195,
+     "unist": 23.38,
+     "unist_wise05-base": [
+      -0.15,
+      -1.894,
+      3.089
+     ],
+     "unist_wise05-erm_wise05": [
+      -2.943,
+      -4.864,
+      -0.408
+     ],
+     "unist-base": [
+      0.035,
+      -1.605,
+      3.193
+     ],
+     "unist-erm_wise05": [
+      -2.757,
+      -4.763,
+      -0.249
+     ],
+     "erm_wise05-base": [
+      2.793,
+      0.026,
+      6.424
+     ]
+    },
+    "d1": {
+     "base": 3.084,
+     "erm_wise05": 3.098,
+     "unist_wise05": 3.009,
+     "unist": 3.008,
+     "unist_wise05-base": [
+      -0.075,
+      -0.129,
+      -0.019
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.089,
+      -0.148,
+      -0.034
+     ],
+     "unist-base": [
+      -0.076,
+      -0.136,
+      -0.014
+     ],
+     "unist-erm_wise05": [
+      -0.09,
+      -0.158,
+      -0.027
+     ],
+     "erm_wise05-base": [
+      0.014,
+      -0.054,
+      0.084
+     ]
+    },
+    "d2": {
+     "base": 3.856,
+     "erm_wise05": 3.902,
+     "unist_wise05": 3.8,
+     "unist": 3.781,
+     "unist_wise05-base": [
+      -0.057,
+      -0.105,
+      -0.007
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.102,
+      -0.158,
+      -0.047
+     ],
+     "unist-base": [
+      -0.075,
+      -0.131,
+      -0.017
+     ],
+     "unist-erm_wise05": [
+      -0.121,
+      -0.181,
+      -0.059
+     ],
+     "erm_wise05-base": [
+      0.045,
+      -0.022,
+      0.111
+     ]
+    }
+   }
+  },
+  "b_no_crosstalk": {
+   "clean": {
+    "n_sentences": 298,
+    "n_units": 58,
+    "text": {
+     "base": 30.741,
+     "erm_wise05": 29.388,
+     "unist_wise05": 28.048,
+     "unist": 27.74,
+     "base_r1": 30.25,
+     "base_r2": 30.622,
+     "base_mean": 30.538,
+     "base_floor": 0.492,
+     "unist_wise05-base": [
+      -2.693,
+      -4.251,
+      -1.004
+     ],
+     "unist_wise05-base_mean": [
+      -2.489,
+      -4.057,
+      -0.91
+     ],
+     "unist_wise05-erm_wise05": [
+      -1.34,
+      -4.263,
+      2.154
+     ],
+     "unist-base": [
+      -3.002,
+      -4.612,
+      -1.338
+     ],
+     "unist-base_mean": [
+      -2.798,
+      -4.428,
+      -1.131
+     ],
+     "unist-erm_wise05": [
+      -1.648,
+      -4.276,
+      2.053
+     ],
+     "erm_wise05-base": [
+      -1.353,
+      -4.744,
+      1.222
+     ],
+     "erm_wise05-base_mean": [
+      -1.149,
+      -4.37,
+      1.424
+     ]
+    },
+    "asr": {
+     "base": 28.015,
+     "erm_wise05": 28.454,
+     "unist_wise05": 26.13,
+     "unist": 26.422,
+     "unist_wise05-base": [
+      -1.886,
+      -3.81,
+      0.495
+     ],
+     "unist_wise05-erm_wise05": [
+      -2.324,
+      -4.284,
+      -0.411
+     ],
+     "unist-base": [
+      -1.593,
+      -3.259,
+      0.608
+     ],
+     "unist-erm_wise05": [
+      -2.032,
+      -3.946,
+      -0.296
+     ],
+     "erm_wise05-base": [
+      0.439,
+      -1.08,
+      2.46
+     ]
+    },
+    "d1": {
+     "base": 3.005,
+     "erm_wise05": 3.017,
+     "unist_wise05": 3.032,
+     "unist": 2.996,
+     "unist_wise05-base": [
+      0.027,
+      -0.053,
+      0.116
+     ],
+     "unist_wise05-erm_wise05": [
+      0.015,
+      -0.059,
+      0.087
+     ],
+     "unist-base": [
+      -0.009,
+      -0.098,
+      0.085
+     ],
+     "unist-erm_wise05": [
+      -0.02,
+      -0.125,
+      0.083
+     ],
+     "erm_wise05-base": [
+      0.011,
+      -0.065,
+      0.099
+     ]
+    },
+    "d2": {
+     "base": 3.867,
+     "erm_wise05": 3.859,
+     "unist_wise05": 3.841,
+     "unist": 3.791,
+     "unist_wise05-base": [
+      -0.026,
+      -0.102,
+      0.052
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.018,
+      -0.077,
+      0.037
+     ],
+     "unist-base": [
+      -0.076,
+      -0.18,
+      0.029
+     ],
+     "unist-erm_wise05": [
+      -0.068,
+      -0.161,
+      0.017
+     ],
+     "erm_wise05-base": [
+      -0.008,
+      -0.077,
+      0.07
+     ]
+    }
+   },
+   "noisy": {
+    "n_sentences": 298,
+    "n_units": 58,
+    "text": {
+     "base": 29.592,
+     "erm_wise05": 31.775,
+     "unist_wise05": 27.947,
+     "unist": 28.417,
+     "base_r1": 29.538,
+     "base_r2": 29.701,
+     "base_mean": 29.611,
+     "base_floor": 0.163,
+     "unist_wise05-base": [
+      -1.645,
+      -3.588,
+      0.305
+     ],
+     "unist_wise05-base_mean": [
+      -1.664,
+      -3.611,
+      0.297
+     ],
+     "unist_wise05-erm_wise05": [
+      -3.828,
+      -5.418,
+      -1.934
+     ],
+     "unist-base": [
+      -1.175,
+      -3.226,
+      0.841
+     ],
+     "unist-base_mean": [
+      -1.194,
+      -3.266,
+      0.815
+     ],
+     "unist-erm_wise05": [
+      -3.358,
+      -5.539,
+      -1.06
+     ],
+     "erm_wise05-base": [
+      2.183,
+      0.151,
+      3.841
+     ],
+     "erm_wise05-base_mean": [
+      2.164,
+      0.12,
+      3.809
+     ]
+    },
+    "asr": {
+     "base": 27.396,
+     "erm_wise05": 29.738,
+     "unist_wise05": 25.716,
+     "unist": 26.652,
+     "unist_wise05-base": [
+      -1.681,
+      -3.811,
+      0.123
+     ],
+     "unist_wise05-erm_wise05": [
+      -4.022,
+      -6.232,
+      -1.767
+     ],
+     "unist-base": [
+      -0.745,
+      -2.897,
+      1.23
+     ],
+     "unist-erm_wise05": [
+      -3.086,
+      -5.731,
+      -0.561
+     ],
+     "erm_wise05-base": [
+      2.341,
+      0.521,
+      4.104
+     ]
+    },
+    "d1": {
+     "base": 3.115,
+     "erm_wise05": 3.13,
+     "unist_wise05": 3.007,
+     "unist": 2.997,
+     "unist_wise05-base": [
+      -0.109,
+      -0.187,
+      -0.025
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.124,
+      -0.216,
+      -0.036
+     ],
+     "unist-base": [
+      -0.118,
+      -0.195,
+      -0.034
+     ],
+     "unist-erm_wise05": [
+      -0.133,
+      -0.235,
+      -0.035
+     ],
+     "erm_wise05-base": [
+      0.015,
+      -0.073,
+      0.106
+     ]
+    },
+    "d2": {
+     "base": 3.888,
+     "erm_wise05": 3.928,
+     "unist_wise05": 3.763,
+     "unist": 3.781,
+     "unist_wise05-base": [
+      -0.126,
+      -0.198,
+      -0.046
+     ],
+     "unist_wise05-erm_wise05": [
+      -0.166,
+      -0.248,
+      -0.093
+     ],
+     "unist-base": [
+      -0.107,
+      -0.17,
+      -0.04
+     ],
+     "unist-erm_wise05": [
+      -0.147,
+      -0.236,
+      -0.067
+     ],
+     "erm_wise05-base": [
+      0.04,
+      -0.04,
+      0.124
+     ]
+    }
+   }
+  }
+ },
+ "gates": {
+  "unist_wise05": {
+   "rule1_no_degradation": false,
+   "rule1_no_degradation_failures": {
+    "en2zh/a/clean/text": [
+     -3.612,
+     -6.212,
+     -1.289
+    ],
+    "en2zh/a/noisy/text": [
+     -3.534,
+     -6.028,
+     -1.359
+    ],
+    "en2zh/b/clean/text": [
+     -0.797,
+     -2.768,
+     1.139
+    ],
+    "zh2en/a/clean/text": [
+     -4.489,
+     -6.467,
+     -2.447
+    ],
+    "zh2en/a/clean/asr": [
+     -3.459,
+     -5.678,
+     -1.401
+    ],
+    "zh2en/a/noisy/text": [
+     -0.51,
+     -2.82,
+     1.921
+    ],
+    "zh2en/b/clean/text": [
+     -2.515,
+     -3.725,
+     -1.136
+    ],
+    "zh2en/b/clean/asr": [
+     -1.641,
+     -3.001,
+     -0.024
+    ]
+   },
+   "rule1_improvement": false,
+   "rule1_improvement_cells_[d,lo,hi,floor]": {},
+   "rule1_PASS": false,
+   "rule2_increment": false,
+   "rule2_increment_cells_[d,lo,hi,floor]": {},
+   "rule2_all_text_vs_erm_wise05_[d,lo,hi,floor]": {
+    "en2zh/a/clean/text": [
+     -5.741,
+     -9.061,
+     -2.723,
+     0.309
+    ],
+    "en2zh/a/noisy/text": [
+     -5.014,
+     -7.93,
+     -2.275,
+     0.295
+    ],
+    "en2zh/b/clean/text": [
+     -2.46,
+     -4.581,
+     -0.402,
+     0.377
+    ],
+    "en2zh/b/noisy/text": [
+     -3.811,
+     -5.82,
+     -1.743,
+     0.46
+    ],
+    "en2zh/b_no_crosstalk/clean/text": [
+     -2.383,
+     -5.515,
+     0.461,
+     0.638
+    ],
+    "en2zh/b_no_crosstalk/noisy/text": [
+     -1.205,
+     -4.054,
+     1.521,
+     0.867
+    ],
+    "zh2en/a/clean/text": [
+     -4.825,
+     -7.039,
+     -2.41,
+     0.152
+    ],
+    "zh2en/a/noisy/text": [
+     -5.349,
+     -7.486,
+     -3.051,
+     0.521
+    ],
+    "zh2en/b/clean/text": [
+     -3.679,
+     -5.142,
+     -1.937,
+     0.324
+    ],
+    "zh2en/b/noisy/text": [
+     -3.47,
+     -5.074,
+     -1.66,
+     0.107
+    ],
+    "zh2en/b_no_crosstalk/clean/text": [
+     -1.34,
+     -4.263,
+     2.154,
+     0.492
+    ],
+    "zh2en/b_no_crosstalk/noisy/text": [
+     -3.828,
+     -5.418,
+     -1.934,
+     0.163
+    ]
+   },
+   "rule2_no_harm": false,
+   "rule2_harm_cells": {
+    "en2zh/a/clean/text": [
+     -5.741,
+     -9.061,
+     -2.723
+    ],
+    "en2zh/a/noisy/text": [
+     -5.014,
+     -7.93,
+     -2.275
+    ],
+    "en2zh/b/clean/text": [
+     -2.46,
+     -4.581,
+     -0.402
+    ],
+    "en2zh/b/noisy/text": [
+     -3.811,
+     -5.82,
+     -1.743
+    ],
+    "zh2en/a/clean/text": [
+     -4.825,
+     -7.039,
+     -2.41
+    ],
+    "zh2en/a/clean/asr": [
+     -4.201,
+     -6.736,
+     -1.867
+    ],
+    "zh2en/a/noisy/text": [
+     -5.349,
+     -7.486,
+     -3.051
+    ],
+    "zh2en/a/noisy/asr": [
+     -5.023,
+     -7.59,
+     -2.653
+    ],
+    "zh2en/b/clean/text": [
+     -3.679,
+     -5.142,
+     -1.937
+    ],
+    "zh2en/b/clean/asr": [
+     -3.193,
+     -4.548,
+     -1.715
+    ],
+    "zh2en/b/noisy/text": [
+     -3.47,
+     -5.074,
+     -1.66
+    ],
+    "zh2en/b/noisy/asr": [
+     -2.943,
+     -4.864,
+     -0.408
+    ]
+   },
+   "rule2_PASS": false,
+   "VERDICT": "FAIL (rule 1)"
+  },
+  "erm_wise05": {
+   "rule1_no_degradation": true,
+   "rule1_no_degradation_failures": {},
+   "rule1_improvement": true,
+   "rule1_improvement_cells_[d,lo,hi,floor]": {
+    "en2zh/b/noisy/text": [
+     4.024,
+     1.909,
+     6.074,
+     0.46
+    ],
+    "en2zh/b_no_crosstalk/noisy/text": [
+     2.887,
+     0.437,
+     5.249,
+     0.867
+    ],
+    "zh2en/a/noisy/text": [
+     4.839,
+     2.234,
+     7.261,
+     0.521
+    ],
+    "zh2en/b/noisy/text": [
+     3.601,
+     1.455,
+     6.002,
+     0.107
+    ],
+    "zh2en/b_no_crosstalk/noisy/text": [
+     2.164,
+     0.12,
+     3.809,
+     0.163
+    ]
+   },
+   "rule1_PASS": true
+  }
+ },
+ "aux_unist_alpha1": {
+  "zh2en/a/clean": {
+   "text": {
+    "base": 33.226,
+    "base_mean": 33.155,
+    "erm_wise05": 33.491,
+    "unist": 28.701,
+    "unist-base": [
+     -4.525,
+     -6.812,
+     -2.177
+    ],
+    "unist-base_mean": [
+     -4.453,
+     -6.657,
+     -2.138
+    ],
+    "unist-erm_wise05": [
+     -4.789,
+     -6.741,
+     -2.497
+    ]
+   },
+   "asr": {
+    "base": 30.495,
+    "base_mean": null,
+    "erm_wise05": 31.236,
+    "unist": 26.991,
+    "unist-base": [
+     -3.504,
+     -5.936,
+     -1.048
+    ],
+    "unist-base_mean": null,
+    "unist-erm_wise05": [
+     -4.245,
+     -6.625,
+     -1.976
+    ]
+   }
+  },
+  "no_degradation_failures_vs_base": {
+   "en2zh/a/clean/text": [
+    -3.848,
+    -6.375,
+    -1.419
+   ],
+   "en2zh/a/noisy/text": [
+    -4.32,
+    -6.998,
+    -2.044
+   ],
+   "en2zh/a/noisy/asr": [
+    -1.293,
+    -3.139,
+    0.405
+   ],
+   "en2zh/b/clean/text": [
+    -1.463,
+    -3.525,
+    0.558
+   ],
+   "en2zh/b/noisy/text": [
+    -0.675,
+    -2.676,
+    1.264
+   ],
+   "zh2en/a/clean/text": [
+    -4.453,
+    -6.657,
+    -2.138
+   ],
+   "zh2en/a/clean/asr": [
+    -3.504,
+    -5.936,
+    -1.048
+   ],
+   "zh2en/a/noisy/text": [
+    -1.267,
+    -3.525,
+    1.073
+   ],
+   "zh2en/b/clean/text": [
+    -3.386,
+    -4.557,
+    -1.988
+   ],
+   "zh2en/b/clean/asr": [
+    -2.072,
+    -3.396,
+    -0.448
+   ]
+  }
+ },
+ "self_check": "erm_wise05 vs base equals eval_outputs/mist_w3po_v1/wave5/M/summary_erm_wise05.json (180 values + rule-1 gate)"
+}

@@ -1,0 +1,24 @@
+{
+ "peft_type": "LORA",
+ "task_type": "CAUSAL_LM",
+ "r": 16,
+ "lora_alpha": 32.0,
+ "lora_dropout": 0.0,
+ "bias": "none",
+ "target_modules": [
+  "k_proj",
+  "o_proj",
+  "q_proj",
+  "v_proj"
+ ],
+ "use_rslora": false,
+ "use_dora": false,
+ "modules_to_save": null,
+ "base_model_name_or_path": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/pretrained_models/Qwen3-Omni-30B-A3B-Instruct",
+ "wave16": {
+  "wise_alpha": 1.0,
+  "trained_lora_alpha": 32.0,
+  "scale": 2.0,
+  "adapters": "eval_outputs/sst_hsmm_v1/t/train/adapters_final.pt"
+ }
+}
