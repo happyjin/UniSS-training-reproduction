@@ -1,0 +1,407 @@
+{
+ "doc": "v22 CRF evidence analysis (prereg reports/mist_w3po_v1/v22_crf_evidence_prereg.zh-CN.md). CPU, read-only; writes\none new JSON (refuses to overwrite).\n\n  --stage dev    experiment 2's dev choice: C1 (__rlplemcrf) / C2 (__rlplemcrf2) against R5 on devz, deve; prints\n                 CHOSEN=<variant or none> as the last line.\n  --stage test   experiments 1-3 on ami / ali / en (--crf <variant> = the dev winner, or none).\n\n    python -m experiments.mist_w3po_v1.evaluation.v22_analysis --stage dev|test [--crf plemcrf|plemcrf2|none] --out <new json>\n",
+ "rows": {
+  "R5": "__rlplem",
+  "C1": "__rlplemcrf",
+  "C2": "__rlplemcrf2"
+ },
+ "sets": {
+  "devz": {
+   "rows": {
+    "R5": {
+     "runs": [
+      "jdev_bz_joint_v8h6k_20261113T073658Z_s06000__rlplem",
+      "jdev_bz_joint_v8h6k_20261113T073658Z_s06000__rlplem_tts2"
+     ],
+     "asr_all": 23.28,
+     "asr_ov": 17.89,
+     "asr_1spk": 25.755,
+     "laal_spread": 3.5291,
+     "endoff": 3.1011,
+     "startoff": 2.9008,
+     "laal_block": 2.9827,
+     "rate": 3.5571,
+     "speech_min": 288.1
+    },
+    "C1": {
+     "runs": [
+      "jdev_bz_joint_v8h6k_20261113T073658Z_s06000__rlplemcrf",
+      "jdev_bz_joint_v8h6k_20261113T073658Z_s06000__rlplemcrf_tts2"
+     ],
+     "asr_all": 23.295,
+     "asr_ov": 17.7,
+     "asr_1spk": 25.86,
+     "laal_spread": 3.5119,
+     "endoff": 3.028,
+     "startoff": 2.8988,
+     "laal_block": 2.9781,
+     "rate": 3.6871,
+     "speech_min": 277.9
+    },
+    "C2": {
+     "runs": [
+      "jdev_bz_joint_v8h6k_20261113T073658Z_s06000__rlplemcrf2",
+      "jdev_bz_joint_v8h6k_20261113T073658Z_s06000__rlplemcrf2_tts2"
+     ],
+     "asr_all": 23.3,
+     "asr_ov": 17.855,
+     "asr_1spk": 25.795,
+     "laal_spread": 3.5073,
+     "endoff": 3.0151,
+     "startoff": 2.8979,
+     "laal_block": 2.9772,
+     "rate": 3.7192,
+     "speech_min": 275.5
+    }
+   },
+   "paired": {
+    "C1-R5": {
+     "asr_all": {
+      "diff": 0.015,
+      "p": 0.81549072265625,
+      "ci95": [
+       -0.096,
+       0.148
+      ],
+      "meetings": 15
+     },
+     "asr_ov": {
+      "diff": -0.188,
+      "p": 0.12237548828125,
+      "ci95": [
+       -0.449,
+       0.025
+      ],
+      "meetings": 15
+     },
+     "laal_spread": {
+      "diff_pooled": -0.0172,
+      "ci95": [
+       -0.0198,
+       -0.015
+      ],
+      "p_signflip": 6.103515625e-05,
+      "p_boot_le0": 1.0,
+      "meetings": 15
+     },
+     "laal_block": {
+      "diff_pooled": -0.0046,
+      "ci95": [
+       -0.006,
+       -0.0034
+      ],
+      "p_signflip": 6.103515625e-05,
+      "p_boot_le0": 1.0,
+      "meetings": 15
+     },
+     "startoff": {
+      "diff_pooled": -0.0021,
+      "ci95": [
+       -0.0029,
+       -0.0012
+      ],
+      "p_signflip": 0.00067138671875,
+      "p_boot_le0": 1.0,
+      "meetings": 15
+     },
+     "endoff": {
+      "diff_pooled": -0.0731,
+      "ci95": [
+       -0.0836,
+       -0.0652
+      ],
+      "p_signflip": 6.103515625e-05,
+      "p_boot_le0": 1.0,
+      "meetings": 15
+     },
+     "rate": {
+      "diff_pooled": 0.13,
+      "ci95": [
+       0.1219,
+       0.1392
+      ],
+      "p_signflip": 6.103515625e-05,
+      "p_boot_le0": 0.0,
+      "meetings": 15
+     }
+    },
+    "C2-R5": {
+     "asr_all": {
+      "diff": 0.017,
+      "p": 0.881103515625,
+      "ci95": [
+       -0.182,
+       0.261
+      ],
+      "meetings": 15
+     },
+     "asr_ov": {
+      "diff": -0.037,
+      "p": 0.77838134765625,
+      "ci95": [
+       -0.287,
+       0.206
+      ],
+      "meetings": 15
+     },
+     "laal_spread": {
+      "diff_pooled": -0.0218,
+      "ci95": [
+       -0.0248,
+       -0.0193
+      ],
+      "p_signflip": 6.103515625e-05,
+      "p_boot_le0": 1.0,
+      "meetings": 15
+     },
+     "laal_block": {
+      "diff_pooled": -0.0055,
+      "ci95": [
+       -0.0067,
+       -0.0046
+      ],
+      "p_signflip": 6.103515625e-05,
+      "p_boot_le0": 1.0,
+      "meetings": 15
+     },
+     "startoff": {
+      "diff_pooled": -0.0029,
+      "ci95": [
+       -0.004,
+       -0.0018
+      ],
+      "p_signflip": 0.0003662109375,
+      "p_boot_le0": 1.0,
+      "meetings": 15
+     },
+     "endoff": {
+      "diff_pooled": -0.086,
+      "ci95": [
+       -0.1003,
+       -0.0755
+      ],
+      "p_signflip": 6.103515625e-05,
+      "p_boot_le0": 1.0,
+      "meetings": 15
+     },
+     "rate": {
+      "diff_pooled": 0.1621,
+      "ci95": [
+       0.1492,
+       0.1776
+      ],
+      "p_signflip": 6.103515625e-05,
+      "p_boot_le0": 0.0,
+      "meetings": 15
+     }
+    }
+   }
+  },
+  "deve": {
+   "rows": {
+    "R5": {
+     "runs": [
+      "jdev_be_joint_v8h6k_20261113T073658Z_s06000__rlplem",
+      "jdev_be_joint_v8h6k_20261113T073658Z_s06000__rlplem_tts2"
+     ],
+     "asr_all": 31.57,
+     "asr_ov": 26.465,
+     "asr_1spk": 35.055,
+     "laal_spread": 2.8575,
+     "endoff": 2.8347,
+     "startoff": 2.3194,
+     "laal_block": 2.3723,
+     "rate": 5.0682,
+     "speech_min": 460.7
+    },
+    "C1": {
+     "runs": [
+      "jdev_be_joint_v8h6k_20261113T073658Z_s06000__rlplemcrf",
+      "jdev_be_joint_v8h6k_20261113T073658Z_s06000__rlplemcrf_tts2"
+     ],
+     "asr_all": 31.505,
+     "asr_ov": 26.415,
+     "asr_1spk": 34.97,
+     "laal_spread": 2.8369,
+     "endoff": 2.7615,
+     "startoff": 2.3146,
+     "laal_block": 2.3653,
+     "rate": 5.2864,
+     "speech_min": 441.7
+    },
+    "C2": {
+     "runs": [
+      "jdev_be_joint_v8h6k_20261113T073658Z_s06000__rlplemcrf2",
+      "jdev_be_joint_v8h6k_20261113T073658Z_s06000__rlplemcrf2_tts2"
+     ],
+     "asr_all": 31.495,
+     "asr_ov": 26.455,
+     "asr_1spk": 34.925,
+     "laal_spread": 2.8326,
+     "endoff": 2.7536,
+     "startoff": 2.3141,
+     "laal_block": 2.3638,
+     "rate": 5.3097,
+     "speech_min": 439.8
+    }
+   },
+   "paired": {
+    "C1-R5": {
+     "asr_all": {
+      "diff": -0.072,
+      "p": 0.00653076171875,
+      "ci95": [
+       -0.119,
+       -0.028
+      ],
+      "meetings": 18
+     },
+     "asr_ov": {
+      "diff": -0.054,
+      "p": 0.00838470458984375,
+      "ci95": [
+       -0.101,
+       -0.018
+      ],
+      "meetings": 18
+     },
+     "laal_spread": {
+      "diff_pooled": -0.0206,
+      "ci95": [
+       -0.0245,
+       -0.0171
+      ],
+      "p_signflip": 7.62939453125e-06,
+      "p_boot_le0": 1.0,
+      "meetings": 18
+     },
+     "laal_block": {
+      "diff_pooled": -0.0071,
+      "ci95": [
+       -0.0091,
+       -0.0051
+      ],
+      "p_signflip": 7.62939453125e-06,
+      "p_boot_le0": 1.0,
+      "meetings": 18
+     },
+     "startoff": {
+      "diff_pooled": -0.0048,
+      "ci95": [
+       -0.0067,
+       -0.003
+      ],
+      "p_signflip": 1.52587890625e-05,
+      "p_boot_le0": 1.0,
+      "meetings": 18
+     },
+     "endoff": {
+      "diff_pooled": -0.0732,
+      "ci95": [
+       -0.0835,
+       -0.0633
+      ],
+      "p_signflip": 7.62939453125e-06,
+      "p_boot_le0": 1.0,
+      "meetings": 18
+     },
+     "rate": {
+      "diff_pooled": 0.2182,
+      "ci95": [
+       0.2015,
+       0.2306
+      ],
+      "p_signflip": 7.62939453125e-06,
+      "p_boot_le0": 0.0,
+      "meetings": 18
+     }
+    },
+    "C2-R5": {
+     "asr_all": {
+      "diff": -0.083,
+      "p": 0.0196380615234375,
+      "ci95": [
+       -0.15,
+       -0.02
+      ],
+      "meetings": 18
+     },
+     "asr_ov": {
+      "diff": -0.011,
+      "p": 0.8189773559570312,
+      "ci95": [
+       -0.09,
+       0.082
+      ],
+      "meetings": 18
+     },
+     "laal_spread": {
+      "diff_pooled": -0.0249,
+      "ci95": [
+       -0.0299,
+       -0.0205
+      ],
+      "p_signflip": 7.62939453125e-06,
+      "p_boot_le0": 1.0,
+      "meetings": 18
+     },
+     "laal_block": {
+      "diff_pooled": -0.0085,
+      "ci95": [
+       -0.0111,
+       -0.0063
+      ],
+      "p_signflip": 7.62939453125e-06,
+      "p_boot_le0": 1.0,
+      "meetings": 18
+     },
+     "startoff": {
+      "diff_pooled": -0.0053,
+      "ci95": [
+       -0.0074,
+       -0.0033
+      ],
+      "p_signflip": 2.288818359375e-05,
+      "p_boot_le0": 1.0,
+      "meetings": 18
+     },
+     "endoff": {
+      "diff_pooled": -0.0811,
+      "ci95": [
+       -0.092,
+       -0.0707
+      ],
+      "p_signflip": 7.62939453125e-06,
+      "p_boot_le0": 1.0,
+      "meetings": 18
+     },
+     "rate": {
+      "diff_pooled": 0.2415,
+      "ci95": [
+       0.2253,
+       0.257
+      ],
+      "p_signflip": 7.62939453125e-06,
+      "p_boot_le0": 0.0,
+      "meetings": 18
+     }
+    }
+   }
+  }
+ },
+ "choice": {
+  "candidates": {
+   "C1": {
+    "eligible": false,
+    "endoff_rel_mean": -0.02469755959959169,
+    "lower_somewhere": true
+   },
+   "C2": {
+    "eligible": false,
+    "endoff_rel_mean": -0.028170912243836388,
+    "lower_somewhere": true
+   }
+  },
+  "winner": "none"
+ }
+}

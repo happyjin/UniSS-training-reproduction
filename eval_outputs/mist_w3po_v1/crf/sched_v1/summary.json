@@ -1,0 +1,122 @@
+{
+ "stats": {
+  "v8_rows_match": 130560,
+  "windows": 27953,
+  "v8_windows_with_rows": 27953,
+  "tokens": 915457,
+  "reads": 188853,
+  "viol_lo_tokens": 0,
+  "viol_hi_tokens": 0,
+  "viol_windows": 0,
+  "empty_S_windows": 0,
+  "chunks": 95488,
+  "units": 69540,
+  "ov_units": 33853,
+  "time_tokens_capped": 112,
+  "empty_reads": 116426,
+  "empty_reads_nonlast": 116426,
+  "reads_nonlast": 160900,
+  "dummy_infeasible": 0,
+  "dummy_heur_inadmissible": 0,
+  "dummy_lat_mismatch": 0,
+  "dummy_infeasible_wcap": 0,
+  "dummy_heur_inadmissible_wcap": 0
+ },
+ "v8_read_rows_total": 130560,
+ "N": {
+  "n": 27953,
+  "mean": 32.7498658462419,
+  "p10": 5.0,
+  "p50": 23.0,
+  "p90": 75.79999999999927,
+  "p99": 131.0,
+  "max": 219.0,
+  "min": 5.0
+ },
+ "R": {
+  "n": 27953,
+  "mean": 6.756090580617465,
+  "p10": 2.0,
+  "p50": 5.0,
+  "p90": 16.0,
+  "p99": 20.0,
+  "max": 22.0,
+  "min": 1.0
+ },
+ "heur_block_tokens_nonempty": {
+  "n": 72427,
+  "mean": 12.639719993924917,
+  "p10": 5.0,
+  "p50": 11.0,
+  "p90": 23.0,
+  "p99": 36.0,
+  "max": 77.0,
+  "min": 4.0
+ },
+ "heur_block_chunks_nonempty": {
+  "n": 72427,
+  "mean": 1.3184033578637802,
+  "p10": 1.0,
+  "p50": 1.0,
+  "p90": 2.0,
+  "p99": 4.0,
+  "max": 10.0,
+  "min": 1.0
+ },
+ "share_empty_reads": 0.6164900742905858,
+ "share_empty_reads_nonlast": 0.7235922933499068,
+ "L_ref_mean_lat_heur_windows": 0.8256026179905381,
+ "L_ref_token_weighted": 1.0860488368104673,
+ "lat_heur": {
+  "n": 27953,
+  "mean": 0.8256026179905381,
+  "p10": 0.416,
+  "p50": 0.8198000000000001,
+  "p90": 1.3357650082175407,
+  "p99": 1.5259940457380456,
+  "max": 1.7650833333333333,
+  "min": 0.0
+ },
+ "dummy_fb_s": {
+  "n": 27953,
+  "mean": 0.002392864070627544,
+  "p10": 0.0008700761827640235,
+  "p50": 0.0015071220113895833,
+  "p90": 0.00530399598646909,
+  "p99": 0.010806166189722714,
+  "max": 0.02459513198118657,
+  "min": 0.0006446929764933884
+ },
+ "dummy_viterbi_s": {
+  "n": 27953,
+  "mean": 0.0009921983550622699,
+  "p10": 0.0004690519766882062,
+  "p50": 0.0007442359928973019,
+  "p90": 0.0019537219777703285,
+  "p99": 0.002932509672828018,
+  "max": 0.013162389979697764,
+  "min": 0.00035525800194591284
+ },
+ "dummy_fb_s_wcap": {
+  "n": 27953,
+  "mean": 0.00288688041686139,
+  "p10": 0.0009443540242500603,
+  "p50": 0.0018275589682161808,
+  "p90": 0.006767874967772513,
+  "p99": 0.010781511678360401,
+  "max": 0.020929153950419277,
+  "min": 0.0006778649985790253
+ },
+ "args": {
+  "src": "data/ami_multispk_si_v1/e2e_gstar_zh2en_v1",
+  "v8_rows": "data/ami_multispk_si_v1/e2e_gstar_stream_zh2en_v1/rows_train.jsonl",
+  "out": "eval_outputs/mist_w3po_v1/crf/sched_v1",
+  "lag": 1.0,
+  "dmax": 4.0,
+  "wcap": 128,
+  "workers": 32,
+  "shard_size": 500,
+  "limit": 0
+ },
+ "elapsed_s": 16.820740222930908
+}

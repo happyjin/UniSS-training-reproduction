@@ -1,0 +1,327 @@
+{
+ "registration": "reports/mist_w3po_v1/multispk_s2st_baselines_prereg_v2.zh-CN.md §1 S3 (E9)",
+ "models": {
+  "zh2en": "eval_outputs/uniss_qwen3_omni_v1/thinker_gstar_s2dlnosd_zh2en_v8/thinker_merged",
+  "en2zh": "eval_outputs/uniss_qwen3_omni_v1/thinker_gstar_s2dlnosd_en2zh_v8/thinker_merged"
+ },
+ "sets": {
+  "ami": {
+   "label": "AMI Zh->En",
+   "decode": "jtest_ami_cascade_blind_s03000",
+   "relabelled": "jtest_ami_cascade_blind_s03000_rel",
+   "text": {
+    "tcpBLEU_all": 23.51,
+    "tcpBLEU_ov": 15.65,
+    "tcpBLEU_1spk": 26.93,
+    "CR": 0.5427,
+    "collapse": 0.4261,
+    "duplicate_rate": 0.0761
+   },
+   "raw_blind_text": {
+    "tcpBLEU_all": 10.91,
+    "tcpBLEU_ov": 7.52,
+    "tcpBLEU_1spk": 11.92,
+    "CR": 0.3511,
+    "collapse": 0.5489,
+    "duplicate_rate": 0.0485
+   },
+   "text_laal_chunk": 3.347,
+   "speech": {
+    "runs": [
+     "jtest_ami_cascade_blind_s03000_rel__t1c",
+     "jtest_ami_cascade_blind_s03000_rel__t1c_tts2"
+    ],
+    "tcpASR_BLEU_per_seed": [
+     18.41,
+     18.33
+    ],
+    "tcpASR_BLEU": 18.37,
+    "speech_laal_online_per_seed": [
+     4.398,
+     4.395
+    ],
+    "StartOffset": 3.391,
+    "EndOffset": 4.546,
+    "LAAL_spread": 4.397,
+    "LAAL_block": 3.51
+   },
+   "counts": {
+    "windows": 3973,
+    "relabel": {
+     "windows": 3973,
+     "windows_without_post": 0,
+     "segments": 12036,
+     "unk_segments": 1,
+     "changed_vs_model": 8277,
+     "blocks": 12039,
+     "blocks_before_segment_close": 8,
+     "ambiguous_block_keys": 70,
+     "unk_blocks": 1
+    },
+    "spk_segments": {
+     "1": 4536,
+     "2": 3172,
+     "3": 2560,
+     "4": 1723,
+     "5": 44,
+     "unk": 1
+    },
+    "talker_streams": [
+     5619,
+     5619
+    ],
+    "talker_results": [
+     5619,
+     5619
+    ],
+    "dropped_streams": [
+     0,
+     0
+    ]
+   },
+   "B_reference": {
+    "decode": "jtest_bami_joint_v8h6k_20261113T073658Z_s06000",
+    "text": {
+     "tcpBLEU_all": 25.02,
+     "tcpBLEU_ov": 19.97,
+     "tcpBLEU_1spk": 27.1,
+     "CR": 0.8258,
+     "collapse": 0.1693,
+     "duplicate_rate": 0.0651
+    },
+    "text_laal_chunk": 2.986,
+    "speech": {
+     "runs": [
+      "jtest_bami_joint_v8h6k_20261113T073658Z_s06000__t1c",
+      "jtest_bami_joint_v8h6k_20261113T073658Z_s06000__t1c_tts2"
+     ],
+     "tcpASR_BLEU_per_seed": [
+      18.09,
+      18.04
+     ],
+     "tcpASR_BLEU": 18.06,
+     "speech_laal_online_per_seed": [
+      4.012,
+      4.016
+     ],
+     "StartOffset": 2.986,
+     "EndOffset": 4.083,
+     "LAAL_spread": 4.014,
+     "LAAL_block": 3.119
+    }
+   }
+  },
+  "ali": {
+   "label": "AliMeeting Zh->En",
+   "decode": "jtest_ali_cascade_blind_s03000",
+   "relabelled": "jtest_ali_cascade_blind_s03000_rel",
+   "text": {
+    "tcpBLEU_all": 19.94,
+    "tcpBLEU_ov": 14.5,
+    "tcpBLEU_1spk": 22.2,
+    "CR": 0.6533,
+    "collapse": 0.3075,
+    "duplicate_rate": 0.1829
+   },
+   "raw_blind_text": {
+    "tcpBLEU_all": 11.42,
+    "tcpBLEU_ov": 6.56,
+    "tcpBLEU_1spk": 13.28,
+    "CR": 0.4169,
+    "collapse": 0.5025,
+    "duplicate_rate": 0.1447
+   },
+   "text_laal_chunk": 3.054,
+   "speech": {
+    "runs": [
+     "jtest_ali_cascade_blind_s03000_rel__t1c",
+     "jtest_ali_cascade_blind_s03000_rel__t1c_tts2"
+    ],
+    "tcpASR_BLEU_per_seed": [
+     15.69,
+     16.12
+    ],
+    "tcpASR_BLEU": 15.91,
+    "speech_laal_online_per_seed": [
+     4.582,
+     4.589
+    ],
+    "StartOffset": 3.272,
+    "EndOffset": 4.866,
+    "LAAL_spread": 4.585,
+    "LAAL_block": 3.551
+   },
+   "counts": {
+    "windows": 4065,
+    "relabel": {
+     "windows": 4065,
+     "windows_without_post": 0,
+     "segments": 31376,
+     "unk_segments": 18,
+     "changed_vs_model": 20213,
+     "blocks": 31426,
+     "blocks_before_segment_close": 44,
+     "ambiguous_block_keys": 989,
+     "unk_blocks": 20,
+     "orphan_blocks": 18
+    },
+    "spk_segments": {
+     "1": 11857,
+     "2": 11251,
+     "3": 4962,
+     "4": 3288,
+     "unk": 18
+    },
+    "talker_streams": [
+     7158,
+     7158
+    ],
+    "talker_results": [
+     7158,
+     7158
+    ],
+    "dropped_streams": [
+     0,
+     0
+    ]
+   },
+   "B_reference": {
+    "decode": "jtest_bali_joint_v8h6k_20261113T073658Z_s06000",
+    "text": {
+     "tcpBLEU_all": 21.43,
+     "tcpBLEU_ov": 16.91,
+     "tcpBLEU_1spk": 23.05,
+     "CR": 0.8601,
+     "collapse": 0.1344,
+     "duplicate_rate": 0.1809
+    },
+    "text_laal_chunk": 2.823,
+    "speech": {
+     "runs": [
+      "jtest_bali_joint_v8h6k_20261113T073658Z_s06000__t1c",
+      "jtest_bali_joint_v8h6k_20261113T073658Z_s06000__t1c_tts2"
+     ],
+     "tcpASR_BLEU_per_seed": [
+      16.71,
+      16.74
+     ],
+     "tcpASR_BLEU": 16.73,
+     "speech_laal_online_per_seed": [
+      4.279,
+      4.274
+     ],
+     "StartOffset": 3.052,
+     "EndOffset": 4.565,
+     "LAAL_spread": 4.276,
+     "LAAL_block": 3.279
+    }
+   }
+  },
+  "en": {
+   "label": "AMI En->Zh",
+   "decode": "jtest_en_cascade_blind_s03000",
+   "relabelled": "jtest_en_cascade_blind_s03000_rel",
+   "text": {
+    "tcpBLEU_all": 39.96,
+    "tcpBLEU_ov": 30.87,
+    "tcpBLEU_1spk": 43.19,
+    "CR": 0.64,
+    "collapse": 0.3223,
+    "duplicate_rate": 0.0883
+   },
+   "raw_blind_text": {
+    "tcpBLEU_all": 24.38,
+    "tcpBLEU_ov": 16.33,
+    "tcpBLEU_1spk": 27.51,
+    "CR": 0.3388,
+    "collapse": 0.5418,
+    "duplicate_rate": 0.0608
+   },
+   "text_laal_chunk": 2.543,
+   "speech": {
+    "runs": [
+     "jtest_en_cascade_blind_s03000_rel__t1c",
+     "jtest_en_cascade_blind_s03000_rel__t1c_tts2"
+    ],
+    "tcpASR_BLEU_per_seed": [
+     30.89,
+     31.05
+    ],
+    "tcpASR_BLEU": 30.97,
+    "speech_laal_online_per_seed": [
+     3.512,
+     3.507
+    ],
+    "StartOffset": 2.74,
+    "EndOffset": 3.72,
+    "LAAL_spread": 3.51,
+    "LAAL_block": 2.803
+   },
+   "counts": {
+    "windows": 5126,
+    "relabel": {
+     "windows": 5126,
+     "windows_without_post": 0,
+     "segments": 20651,
+     "unk_segments": 0,
+     "changed_vs_model": 16076,
+     "blocks": 20666,
+     "blocks_before_segment_close": 9,
+     "ambiguous_block_keys": 310,
+     "unk_blocks": 0,
+     "orphan_blocks": 3
+    },
+    "spk_segments": {
+     "1": 6402,
+     "2": 5320,
+     "3": 4936,
+     "4": 3634,
+     "5": 359
+    },
+    "talker_streams": [
+     7192,
+     7192
+    ],
+    "talker_results": [
+     7192,
+     7192
+    ],
+    "dropped_streams": [
+     0,
+     0
+    ]
+   },
+   "B_reference": {
+    "decode": "jtest_ben_joint_v8h6k_20261113T073658Z_s06000",
+    "text": {
+     "tcpBLEU_all": 41.15,
+     "tcpBLEU_ov": 36.16,
+     "tcpBLEU_1spk": 42.51,
+     "CR": 0.8494,
+     "collapse": 0.1442,
+     "duplicate_rate": 0.0783
+    },
+    "text_laal_chunk": 2.368,
+    "speech": {
+     "runs": [
+      "jtest_ben_joint_v8h6k_20261113T073658Z_s06000__t1c",
+      "jtest_ben_joint_v8h6k_20261113T073658Z_s06000__t1c_tts2"
+     ],
+     "tcpASR_BLEU_per_seed": [
+      31.64,
+      31.65
+     ],
+     "tcpASR_BLEU": 31.64,
+     "speech_laal_online_per_seed": [
+      3.207,
+      3.214
+     ],
+     "StartOffset": 2.434,
+     "EndOffset": 3.484,
+     "LAAL_spread": 3.21,
+     "LAAL_block": 2.539
+    }
+   }
+  }
+ }
+}

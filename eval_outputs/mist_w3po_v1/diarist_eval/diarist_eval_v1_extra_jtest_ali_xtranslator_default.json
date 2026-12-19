@@ -1,0 +1,48 @@
+{
+ "set": "test",
+ "key": "X-Translator:asr",
+ "runs": [
+  "jtest_ali_xtranslator_default"
+ ],
+ "hyp": "hyp_asr.jsonl",
+ "later": {
+  "per_run": [
+   {
+    "run": "jtest_ali_xtranslator_default",
+    "hyp": "hyp_asr.jsonl",
+    "windows_missing": 0,
+    "segments": 6553,
+    "segments_in_overlap": 56,
+    "segments_after_last_end": 0,
+    "empty_mini_sessions": 0,
+    "dir": "eval_outputs/mist_w3po_v1/diarist_eval/hyp/later/test/jtest_ali_xtranslator_default",
+    "n_mini_sessions": 195,
+    "SAgBLEU": 16.04,
+    "SAtBLEU": 13.66
+   }
+  ],
+  "SAgBLEU": 16.04,
+  "SAtBLEU": 13.66,
+  "n_mini_sessions": 195
+ },
+ "earlier": {
+  "per_run": [
+   {
+    "run": "jtest_ali_xtranslator_default",
+    "hyp": "hyp_asr.jsonl",
+    "windows_missing": 0,
+    "segments": 6553,
+    "segments_in_overlap": 56,
+    "segments_after_last_end": 0,
+    "empty_mini_sessions": 0,
+    "dir": "eval_outputs/mist_w3po_v1/diarist_eval/hyp/earlier/test/jtest_ali_xtranslator_default",
+    "n_mini_sessions": 195,
+    "SAgBLEU": 15.96,
+    "SAtBLEU": 13.58
+   }
+  ],
+  "SAgBLEU": 15.96,
+  "SAtBLEU": 13.58,
+  "n_mini_sessions": 195
+ }
+}
