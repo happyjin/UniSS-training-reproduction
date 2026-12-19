@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{lp{0.76\textwidth}}
+\toprule
+Policy & Operating points: BLEU / StreamLAAL (s), ordered by latency; \qabcc{} points carry their base bias \\
+\midrule
+LA2 & \parbox[t]{0.74\textwidth}{\raggedright 40.42/1.66, 45.06/1.87, 49.09/2.18, 50.85/2.58, 50.67/2.88, 51.27/3.26, 51.27/3.40, 51.12/3.54} \\[2pt]
+TTB ($\tau{=}0.5$) & \parbox[t]{0.74\textwidth}{\raggedright 43.96/1.58, 38.45/1.80, 45.42/1.84, 48.28/2.02, 49.88/2.25, 50.91/2.52, 51.57/2.82, 50.93/3.23} \\[2pt]
+\ttb{} + queue risk & \parbox[t]{0.74\textwidth}{\raggedright 36.54/1.84, 44.47/1.86, 45.39/1.92, 39.29/1.94, 49.77/2.21, 50.04/2.26} \\[2pt]
+\qabcc{} & \parbox[t]{0.74\textwidth}{\raggedright 39.40/1.15$_{b_0=0}$, 46.14/1.41$_{b_0=1}$, 45.87/1.48$_{b_0=0}$, 49.04/1.83$_{b_0=2}$, 48.81/1.85$_{b_0=0}$, 49.39/1.85$_{b_0=1}$, 49.58/2.04$_{b_0=0}$, 50.55/2.16$_{b_0=1}$, 50.51/2.27$_{b_0=2}$, 50.97/2.35$_{b_0=1}$, 49.86/2.35$_{b_0=0}$, 50.40/2.52$_{b_0=2}$, 50.34/2.57$_{b_0=1}$, 51.32/2.67$_{b_0=2}$, 50.45/2.83$_{b_0=2}$, 50.41/2.87$_{b_0=0}$, 50.88/3.02$_{b_0=1}$, 51.36/3.13$_{b_0=2}$} \\[2pt]
+\qabc & \parbox[t]{0.74\textwidth}{\raggedright 43.94/1.23$_{b_0=0}$, 47.33/1.52$_{b_0=1}$, 46.38/1.54$_{b_0=0}$, 48.76/1.88$_{b_0=0}$, 49.87/1.91$_{b_0=1}$, 49.30/1.94$_{b_0=2}$, 49.61/2.05$_{b_0=0}$, 50.53/2.19$_{b_0=1}$, 50.71/2.31$_{b_0=2}$, 50.98/2.35$_{b_0=1}$, 49.95/2.35$_{b_0=0}$, 50.37/2.54$_{b_0=2}$, 50.41/2.57$_{b_0=1}$, 51.49/2.67$_{b_0=2}$, 50.47/2.83$_{b_0=2}$, 50.37/2.87$_{b_0=0}$, 50.84/3.01$_{b_0=1}$, 51.31/3.12$_{b_0=2}$} \\[2pt]
+Oracle commitment & \parbox[t]{0.74\textwidth}{\raggedright 49.59/1.60, 50.08/1.86, 50.43/2.16} \\[2pt]
+\bottomrule
+\end{tabular}
+\caption{All ACL60/60-dev long-form En$\rightarrow$Zh S2TT operating points. Figure~\ref{fig:curves} draws the upper
+envelope of each policy.}
+\label{tab:appendix-acl}
+\end{table*}

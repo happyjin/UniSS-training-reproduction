@@ -1,0 +1,21 @@
+\begin{table}[!tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{cccc}
+\toprule
+$\Delta$ (s) & $b_0$ & En$\rightarrow$Zh: \qabc{} $-$ \qabcc{} [95\% CI] & Zh$\rightarrow$En: \qabc{} $-$ \qabcc{} [95\% CI] \\
+\midrule
+0.5 & $-$1 & +2.96 {\scriptsize[+1.64,+4.43]} & +2.33 {\scriptsize[+0.27,+5.00]} \\
+0.5 & 0 & +1.87 {\scriptsize[+0.95,+2.64]} & +1.91 {\scriptsize[+0.15,+4.00]} \\
+0.5 & 1 & +1.15 {\scriptsize[+0.53,+1.72]} & +0.72 {\scriptsize[$-$0.30,+1.69]} \\
+1 & 0 & +0.48 {\scriptsize[$-$0.07,+1.03]} & +0.85 {\scriptsize[+0.26,+1.46]} \\
+1 & 1 & +0.44 {\scriptsize[$-$0.04,+1.02]} & +0.58 {\scriptsize[$-$0.08,+1.24]} \\
+\bottomrule
+\end{tabular}}
+\caption{The queue-aware threshold: ASR-BLEU of \qabc{} minus its constant-delay variant \qabcc{} on RealSI with the
+same adapter, read window $\Delta$ and base bias $b_0$ (three talker seeds); the two variants' segment LAAL differ by at
+most 0.05\,s.}
+\label{tab:queue}
+\end{table}

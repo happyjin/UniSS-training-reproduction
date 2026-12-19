@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Derived vs.\ binary gate & E1 [95\% CI] & $p_\mathrm{Holm}$ & E2 (s) & $p_\mathrm{Holm}$ \\
+\midrule
+RealSI En$\rightarrow$Zh, speech & +0.35 {\scriptsize[+0.02,+0.83]} & 0.060 & +0.11 & 0.153 \\
+RealSI Zh$\rightarrow$En, speech & $-$0.26 {\scriptsize[$-$0.48,+0.28]} & 0.711 & $-$0.32 & 0.946 \\
+ACL60/60 En$\rightarrow$Zh, text & +0.24 {\scriptsize[$-$0.23,+0.46]} & 0.580 & +0.02 & 0.946 \\
+\bottomrule
+\end{tabular}}
+\caption{The derived queue-aware threshold against a binary queue gate on the same posterior (s0) and the same tracked
+queue (the gate holds every uncertain unit while a whole read window of speech is queued and otherwise uses $\tau_0$),
+over LA2's 15 windows; RealSI with talker seeds 0--1. Prereg.~v5, C2: one-sided, Holm over the three test sets.}
+\label{tab:v10-gate}
+\end{table}

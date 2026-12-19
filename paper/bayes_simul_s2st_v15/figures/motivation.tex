@@ -1,0 +1,83 @@
+% Motivation figure (single column, page 1), modelled on the layout of SEE's Figure 1: three strategies side by side,
+% each with what is spoken and a coloured verdict box. The example and the survival probabilities are illustrative.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize,
+  word/.style={draw=black!55, rounded corners=1pt, inner sep=1.6pt, minimum height=3.6mm, font=\tiny},
+  heard/.style={word, fill=black!8},
+  unheard/.style={word, draw=black!30, dashed, text=black!45},
+  unit/.style={draw=frozen!80, fill=frozen!10, rounded corners=1pt, inner sep=1.4pt, minimum height=3.6mm, font=\tiny},
+  spoken/.style={rounded corners=2pt, inner sep=1.8pt, font=\tiny, align=center, text width=2.3cm},
+  verdict/.style={rounded corners=3pt, inner sep=2pt, text width=2.25cm, align=center, font=\tiny, minimum height=8mm},
+  ptitle/.style={font=\scriptsize\bfseries, align=center},
+  note/.style={font=\tiny, align=center, text width=2.35cm},
+  arr/.style={-{Stealth[length=1.6mm]}, black!60},
+]
+% ---------------- title
+\node[font=\footnotesize\bfseries] at (4.0,0.05) {When should a simultaneous interpreter speak?};
+% ---------------- shared source and draft
+\node[anchor=west, font=\tiny, text=black!70] at (-0.05,-0.55) {Source (Zh, glossed)};
+\node[heard]   (s1) at (2.75,-0.55) {next week};
+\node[heard,   right=0.8mm of s1] (s2) {we};
+\node[unheard, right=0.8mm of s2] (s3) {not};
+\node[unheard, right=0.8mm of s3] (s4) {go};
+\node[unheard, right=0.8mm of s4] (s5) {to Beijing};
+\draw[trained, thick] ($(s2.east)!0.5!(s3.west)+(0,0.29)$) -- ++(0,-0.58) node[pos=0, above, font=\tiny, text=trained, inner sep=1pt] {now};
+\node[anchor=west, font=\tiny, text=black!70] at (-0.05,-1.1) {Thinker draft at this read};
+\node[unit] (d1) at (2.63,-1.1) {Next};
+\node[unit, right=0.8mm of d1] (d2) {week};
+\node[unit, right=0.8mm of d2] (d3) {we};
+\node[unit, right=0.8mm of d3] (d4) {will};
+\node[unit, right=0.8mm of d4] (d5) {go};
+\node[anchor=west, font=\tiny, text=black!55] at ($(d5.east)+(0.1,0)$) {full context: \ldots{} will \textbf{not} go};
+\draw[black!25] (-0.05,-1.45) -- (8.1,-1.45);
+% ---------------- panel separators
+\draw[black!40, dashed] (2.72,-1.6) -- (2.72,-5.55);
+\draw[black!40, dashed] (5.42,-1.6) -- (5.42,-5.55);
+% ---------------- panel 1: speak the whole draft at once
+\node[ptitle] at (1.33,-1.82) {(1) Speak at once};
+\node[spoken, fill=trained!12, draw=trained!50] (p1s) at (1.33,-2.3) {speaks: Next week we will \textbf{go}};
+\draw[arr] (0.75,-2.52) -- node[right, font=\tiny, text=black!60, inner sep=1pt] {later audio: \emph{not}} (0.75,-3.05);
+\node[note] at (1.33,-3.3) {full context: \ldots{} will \textbf{not} go};
+\node[font=\small, text=trained] at (0.3,-3.85) {$\boldsymbol{\times}$};
+\node[note, text width=2.1cm, anchor=west] at (0.48,-3.85) {``go'' is already spoken and stays wrong};
+\node[verdict, fill=trained!15, draw=trained!60] at (1.33,-5.05) {Premature commitment: spoken words cannot be revised.};
+% ---------------- panel 2: LocalAgreement
+\node[ptitle] at (4.07,-1.82) {(2) LocalAgreement};
+\node[note] at (4.07,-2.12) {previous draft: Next week we};
+\node[spoken, fill=orange!15, draw=orange!60] at (4.07,-2.72) {speaks the shared prefix: Next week we};
+\node[anchor=west, font=\tiny, text=black!60] at (2.78,-3.3) {listener};
+\fill[orange!35] (3.5,-3.2) rectangle (4.3,-3.4);
+\fill[pattern=north east lines, pattern color=black!35] (4.3,-3.2) rectangle (4.95,-3.4);
+\draw[black!40] (4.3,-3.2) rectangle (4.95,-3.4);
+\fill[orange!35] (4.95,-3.2) rectangle (5.3,-3.4);
+\node[font=\tiny, text=black!60] at (4.625,-3.55) {silence};
+\node[note] at (4.07,-4.1) {``will'' waits a whole read for agreement while nothing is playing};
+\node[verdict, fill=orange!15, draw=orange!60] at (4.07,-5.05) {0/1 agreement ignores the playback queue: needless silence.};
+% ---------------- panel 3: QABC
+\node[ptitle] at (6.78,-1.82) {(3) \qabc{} (ours)};
+\def\base{-3.3}
+\foreach \w/\p/\x in {Next/0.97/5.7, week/0.95/6.18, we/0.90/6.66, will/0.72/7.14, go/0.31/7.62}{
+  \pgfmathsetmacro{\h}{0.95*\p}
+  \ifdim\p pt>0.6pt
+    \fill[decision!70] (\x-0.17,\base) rectangle (\x+0.17,\base+\h);
+  \else
+    \fill[black!25] (\x-0.17,\base) rectangle (\x+0.17,\base+\h);
+  \fi
+  \node[font=\tiny, inner sep=0.8pt, anchor=north] at (\x,\base) {\strut\w};
+}
+\draw[black!50] (5.5,\base) -- (7.85,\base);
+\node[font=\tiny, anchor=south west, inner sep=1pt, text=black!60] at (5.5,\base+1.0) {survival $\rho$ of each unit};
+\draw[trained, densely dashed, thick] (5.5,\base+0.57) -- (7.85,\base+0.57) node[above left, font=\tiny, text=trained, inner sep=1pt] {$\tau(q)$};
+\node[note, text width=2.45cm] at (6.72,-3.82) {queue empty: speak ``Next week we will''; ``go'' waits};
+\node[note, text width=2.45cm] at (6.72,-4.3) {speech still queued: $\tau(q)$ rises and waiting is free};
+\node[verdict, fill=decision!15, draw=decision!60] at (6.72,-5.05) {Speak what will survive; wait while queued speech hides the wait.};
+\end{tikzpicture}
+\caption{Motivation (illustrative Zh$\rightarrow$En example, source glossed). Having heard only ``next week we'', the Thinker
+drafts ``Next week we will go'', but the source goes on to negate the verb. (1)~Speaking each draft at once commits
+``go'', which cannot be revised. (2)~LocalAgreement speaks only the prefix two consecutive drafts share; this 0/1 signal
+ignores the speech still queued for playback, so the listener may hear silence. (3)~\qabc{} estimates how likely each unit
+is to survive and speaks the units above a threshold set by the playback queue, in one decoding pass
+(\S\ref{sec:posterior}--\S\ref{sec:decode}).}
+\label{fig:motivation}
+\end{figure}

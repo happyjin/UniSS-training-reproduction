@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{llcc}
+\toprule
+Reads & Dir. & NLL$\downarrow$ & ECE$\downarrow$ \\
+\midrule
+RealSI test & En$\rightarrow$Zh & 0.500 & 0.082 \\
+ & Zh$\rightarrow$En & 0.571 & 0.109 \\
+Dev & En$\rightarrow$Zh & 0.514 & 0.083 \\
+ & Zh$\rightarrow$En & 0.529 & 0.092 \\
+\bottomrule
+\end{tabular}
+\caption{The amortized posterior on the reads \qabc{} itself makes (adapter seed 0, every read window): NLL and
+expected calibration error (ECE) of $\rho_{\theta,k}(u)$, the survival of unit $u{+}1$ given that units $1..u$ survive,
+against the adapted Thinker's whole-sentence continuation.}
+\label{tab:v10-calib}
+\end{table}

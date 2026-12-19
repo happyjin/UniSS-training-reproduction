@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+& $\Delta$ & LAAL (LA2 / \qabc) & Irreversible (\%) & LA2 by crossing & \qabc{} by crossing \\
+\midrule
+En$\rightarrow$Zh & 0.5\,s & 1.60 / 1.77 & 82.6 / 70.2 & 81 / 84 / 82 & 72 / 73 / 65 \\
+ & 1\,s & 2.51 / 2.25 & 66.1 / 62.7 & 66 / 69 / 62 & 64 / 65 / 58 \\
+ & 2\,s & 4.13 / 2.75 & 43.1 / 56.2 & 50 / 42 / 37 & 56 / 58 / 54 \\
+ & 3\,s & 5.24 / 3.19 & 31.8 / 49.3 & 40 / 33 / 21 & 54 / 48 / 46 \\
+Zh$\rightarrow$En & 0.5\,s & 1.78 / 1.72 & 75.3 / 68.9 & 71 / 76 / 78 & 71 / 70 / 66 \\
+ & 1\,s & 2.70 / 2.18 & 58.2 / 60.9 & 57 / 52 / 66 & 58 / 62 / 62 \\
+ & 2\,s & 4.28 / 2.67 & 43.0 / 57.4 & 33 / 39 / 53 & 53 / 57 / 61 \\
+ & 3\,s & 5.33 / 3.00 & 28.5 / 48.4 & 23 / 25 / 35 & 47 / 47 / 51 \\
+En$\rightarrow$Zh & at LAAL 2\,s & -- & 72.6 / 66.7 & & \\
+ & at LAAL 2.5\,s & -- & 66.2 / 59.4 & & \\
+Zh$\rightarrow$En & at LAAL 2\,s & -- & 70.0 / 62.7 & & \\
+ & at LAAL 2.5\,s & -- & 60.9 / 58.6 & & \\
+\bottomrule
+\end{tabular}}
+\caption{Irreversible deviations on RealSI (registered runs, talker seed 0): share of units committed before a sentence's last read that lie beyond the common prefix with the same Thinker's whole-utterance translation (an upper bound on irreversible errors: wording can differ without error), overall and by tercile of word-order crossing (low / mid / high; mBERT alignment of transcript and reference). Compare at equal LAAL, not equal $\Delta$.}
+\label{tab:v11-irrev}
+\end{table}

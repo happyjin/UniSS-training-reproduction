@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{En$\rightarrow$Zh} & \multicolumn{3}{c}{Zh$\rightarrow$En} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Policy & ms/read & LAAL & +CA & ms/read & LAAL & +CA \\
+\midrule
+LA2 ($\Delta{=}1$) & 72 & 3.17 & +0.08 & 76 & 3.50 & +0.08 \\
+Vote ($\Delta{=}0.5$) & 135 & 3.33 & +0.11 & 107 & 3.40 & +0.09 \\
+\ttb ($\Delta{=}1$) & 132 & 2.54 & +0.13 & 136 & 3.10 & +0.14 \\
+\qabcc ($\Delta{=}1$) & 57 & 3.19 & +0.07 & 59 & 3.11 & +0.06 \\
+\qabc ($\Delta{=}1$) & 59 & 3.23 & +0.07 & 58 & 3.10 & +0.06 \\
+\bottomrule
+\end{tabular}}
+\caption{Computation-aware latency: one stream at a time on one H200, 100 RealSI sentences. ms/read: Thinker time per
+read (\ttb{} includes its virtual draft); LAAL: word-aligned speech LAAL (s) without computation; +CA: its increase when
+each read's computation is added on the source clock.}
+\label{tab:v2-cost}
+\end{table}

@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Registered s0 vs.\ LA2 & E1 & $p_\mathrm{sent}$ & Talks & $p_\mathrm{talk}$ [CI] & Leave one talk out & Grid 0.025--0.1\,s & No envelope \\
+\midrule
+RealSI En$\rightarrow$Zh, speech & +0.76 & 0.024 & 10 & 0.057 {\scriptsize[$-$0.20,+1.63]} & +0.49..+1.04 & +0.76..+0.77 & +0.48 \\
+RealSI Zh$\rightarrow$En, speech & +0.78 & 0.011 & 10 & 0.014 {\scriptsize[+0.14,+1.77]} & +0.65..+1.08 & +0.77..+0.78 & +0.53 \\
+ACL60/60 En$\rightarrow$Zh, text & +2.63 & ${<}.001$ & 5 & ${<}.001$ {\scriptsize[+1.85,+5.14]} & +2.77..+3.94 & +2.60..+2.79 & +2.26 \\
+RealSI En$\rightarrow$Zh, text$^\ast$ & +0.57 & 0.060 & 10 & 0.086 {\scriptsize[$-$0.29,+1.44]} & +0.30..+0.73 & +0.56..+0.58 & +0.37 \\
+RealSI Zh$\rightarrow$En, text$^\ast$ & +0.19 & 0.234 & 10 & 0.130 {\scriptsize[$-$0.35,+0.82]} & +0.05..+0.38 & +0.19..+0.19 & $-$0.03 \\
+\bottomrule
+\end{tabular}}
+\caption{Robustness of the registered endpoints (prereg.~v5, \S3). $p_\mathrm{sent}$: the registered bootstrap over sentences
+(segments), uncorrected; $p_\mathrm{talk}$: whole talks resampled (RealSI 10 per direction, ACL60/60 5; with five
+clusters the interval is coarse). Leave one talk out: the range of E1 without each talk. Grid: E1 with latency steps of
+0.025/0.05/0.1\,s; no envelope: linear between the actual operating points instead of their upper envelope.
+$^\ast$Committed text.}
+\label{tab:v10-robust}
+\end{table*}

@@ -1,0 +1,19 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+\qabc{} derives when to speak from an observation model, a posterior and a myopic loss, with the speech queue acting as a
+log-odds offset of the decision. In a registered test it beats LocalAgreement at equal latency on all three test sets,
+mostly below about 2.5\,s; over five adapter training seeds the mean gain is +0.36/+1.10/+2.13, significant on RealSI Zh$\rightarrow$En and ACL60/60 only, so the RealSI En$\rightarrow$Zh claim is sensitive to adapter training.
+
+\subsection*{Limitations}
+
+\textbf{Evidence.} Our learned stoppers share the labels; no hidden-state or queue-conditioned stopping head,
+policy-gradient or imitation policy, separately trained content and stopping parameters, COMET, human listening test or
+human error annotation was run (early errors are checked by rules). Over five adapter seeds and over talks the RealSI
+En$\rightarrow$Zh gain is not significant (worst seed +0.003), nor are the commit-time text endpoints.
+\textbf{Theory.} Results are exact for a myopic per-unit loss; the bounds cover per-unit decisions, $\chi^2(Q\|P)$ is
+not estimated and the measured target shift (Corollary~\ref{cor:target}) is too large to certify the adapted policy.
+\textbf{Scope.} One Thinker, one Talker, two directions; ACL60/60 is text output; claims are for the sentence-level
+protocol. On one clock per recording the Talker cannot keep up and \qabc{} defers speech into a backlog that never
+drains (\S\ref{sec:res-cont}); deployment needs throughput control or a queue cost for persistent backlog. \flu{} is
+hand-designed and costs about 0.5 ASR-BLEU in En$\rightarrow$Zh.

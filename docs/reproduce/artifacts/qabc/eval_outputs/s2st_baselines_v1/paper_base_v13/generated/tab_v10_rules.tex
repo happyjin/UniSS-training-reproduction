@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{4}{c}{Dev: E1 vs.\ p5 (text / speech)} & & \multicolumn{2}{c}{RealSI speech E1 vs.\ p5} \\ \cmidrule(lr){2-5}\cmidrule(lr){7-8}Decision rule on the same posterior & En$\rightarrow$Zh txt & sp & Zh$\rightarrow$En txt & sp & Pass & En$\rightarrow$Zh & Zh$\rightarrow$En \\
+\midrule
+Theorem~\ref{prop:threshold} exactly (seq) & $-$0.36 & -- & $-$0.47 & -- & no & -- & -- \\
+Within-block queue (seq-B) & +0.57 & +0.01 & +0.02 & +0.47 & yes & +0.19 {\scriptsize(0.324)} & +0.37 {\scriptsize(0.212)} \\
+Global argmin (glob) & $-$0.76 & -- & +0.21 & -- & no & -- & -- \\
+Platt recalibration (recal) & $-$0.43 & -- & $-$0.97 & -- & no & -- & -- \\
+\bottomrule
+\end{tabular}}
+\caption{Decision rules on the same s0 posterior and the same drafts, against p5, the replay of the deployed rule
+(Proposition~\ref{prop:bias}). Dev: 805 held-out training-domain utterances, 8 windows, speech with one talker seed;
+a rule passes if its speech E1 is $\ge0$ in both directions and its text E1 is not negative (prereg.~v5, \S4); recal is
+fitted on one half of the dev sentences and scored on the other. Only passing rules are run on RealSI (15 windows, one
+talker seed; one-sided $p$, exploratory).}
+\label{tab:v10-rules}
+\end{table*}

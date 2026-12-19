@@ -1,0 +1,71 @@
+\section{Robustness, attribution and decision-rule analyses}
+\label{app:v10}
+
+This appendix collects the analyses added after the registered test: a second registration (``prereg.~v5'', a
+time-stamped commit before any of its runs) for adapter training randomness (C1) and for the derived threshold against
+a binary queue gate (C2), robustness of the registered endpoints, where the speech gain comes from, how well the queue
+model matches playback, RealSI on one clock per talk, and the decision rules of \S\ref{sec:decision} applied explicitly
+to the learned posterior. Talker seeds, read windows, metrics and bootstrap are as in \S\ref{sec:setup} unless stated.
+
+\paragraph{Adapter training randomness (C1).} Two more adapters (s3, s4) were trained with the recipe of s0 (s4 with
+micro-batch 16 and two accumulation steps, the same global batch, because the card it shared did not fit micro-batch
+32); s1 and s2 already existed. Every seed is decoded on LA2's 15 windows; RealSI speech uses talker seeds 0 and 1 for every
+adapter seed, s0 included (an amendment registered before any of these endpoints was computed, when a colleague's jobs
+grew and left us two cards; the registered three-seed s0 test is unchanged). A Talker job
+whose vLLM engine failed to start was re-run unchanged into a new folder; some speech jobs ran with a smaller Talker KV
+cache (same model and sampling), which changes nothing but scheduling. Table~\ref{tab:v10-seeds} gives every seed.
+Averaged over the seeds, E1 is +0.36/+1.10/+2.13 (Holm $p{=}0.139, p{=}0.004, p{<}0.001$): the mean gain stays significant on RealSI Zh$\rightarrow$En and ACL60/60 but not on RealSI En$\rightarrow$Zh; every seed is ahead on all three test sets, and the worst seed gives +0.00/+0.65/+1.66. Resampling whole talks with the seeds gives RealSI En$\rightarrow$Zh $p{=}0.253$, RealSI Zh$\rightarrow$En $p{=}0.009$, ACL60/60 $p{<}0.001$. On the committed text the seed means are +0.18/+0.54.
+
+\input{generated/tab_v10_seeds}
+
+\paragraph{Derived threshold against a binary queue gate (C2).} The derived threshold against a binary queue gate on the same posterior (registered): E1 +0.35/$-$0.26/+0.24 (Holm $p{=}0.060, p{=}0.711, p{=}0.580$; Table~\ref{tab:v10-gate}), so the continuous threshold is not shown to beat the simpler gate.
+
+\input{generated/tab_v10_gate}
+
+\paragraph{Robustness of the registered endpoints.} Table~\ref{tab:v10-robust} resamples whole talks instead of
+sentences. The ACL60/60 and RealSI Zh$\rightarrow$En gains survive it
+($p{<}0.001$ and $p{=}0.014$); RealSI En$\rightarrow$Zh does not reach 0.05 ($p{=}0.057$), so its registered result rests
+on sentence-level resampling across ten talks. Dropping any one talk leaves every speech and ACL60/60 E1 positive
+(smallest +0.49, +0.65, +2.77); the latency step of the grid changes E1 by at most 0.16. Without the upper envelope (linear between
+the actual operating points) E1 is smaller, +0.48/+0.53/+2.26, because LA2's curve has more non-monotone points that the
+envelope removes.
+
+\input{generated/tab_v10_robust}
+
+\paragraph{Where the speech gain comes from.} Table~\ref{tab:v10-decomp} scores, for the same speech runs, the committed
+text the Talker was given at the latency at which it was heard. In En$\rightarrow$Zh this content term equals the
+registered speech gain (+0.76 vs.\ +0.76): the Talker and the recogniser add nothing ($+0.00$), so the
+gain is in what is committed and when it is delivered. In Zh$\rightarrow$En the content term is +0.50 and the
+remaining +0.27 (not significant, $p{=}0.05$) comes from realisation: \qabc{} produces fewer single-unit blocks
+(14.3\% vs.\ 16.5\% single-unit blocks at windows up to 3\,s). The commit-time text endpoint (+0.57/+0.19) is smaller than the content term because \qabc's queue
+delays delivery of some commits relative to LocalAgreement's; the two text endpoints differ only in the latency axis.
+Word-aligned LAAL shifts both systems by 0.7--1.1\,s and favours \qabc{} about 0.2\,s less (Table~\ref{tab:wordlaal}).
+
+\input{generated/tab_v10_decomp}
+
+\paragraph{The queue model against playback.} Table~\ref{tab:v10-delay} measures, for every unit the deployed policy
+committed, the delay that waiting one more read would really have cost. $D_k$ of Eq.~\eqref{eq:delay} overstates it by a
+factor of about two and barely correlates with it ($r\le0.16$), because it ignores that later units of a block are
+played after earlier ones; the within-block $D_k(u)$ of Remark~\ref{rem:block} is within 0.12\,s on average
+($r\ge0.91$). The rule built on $D_k(u)$ is evaluated below.
+
+\input{generated/tab_v10_delay}
+
+\paragraph{One clock per talk, re-timed after the fact (v10).} RealSI is scored sentence by sentence. v10 placed the
+blocks of the sentence-level runs on one clock per recording after decoding (Table~\ref{tab:v10-talk}): every
+decision had been taken with the queue reset at its sentence's start, so \qabc{} never saw the backlog, the Talker had
+no throughput control, and ASR-BLEU is that of the sentence-level runs. The re-timing therefore does not test the
+queue-aware rule. With either policy the Talker falls 3--8\,s behind and the speech ends 5--18\,s after the talk;
+\qabc{} has the lower LAAL, wait, drift and tail at every $\Delta$ (Table~\ref{tab:v11-posthoc}), and the E1 of
+$-$0.07/$-$0.78 averages over 4--13\,s of continuous LAAL, a range the backlog dominates (registered E1: up to 3\,s).
+\S\ref{sec:res-cont} replaces it with a run in which decisions see the carried-over queue.
+
+\input{generated/tab_v10_talk}
+
+\paragraph{Decision rules on the same posterior.} Table~\ref{tab:v10-rules} applies four rules to the same s0 posterior and drafts. On dev, removing the extra caution of greedy decoding (seq) changes text E1 by $-$0.36/$-$0.47, the global argmin by $-$0.76/+0.21, and Platt recalibration by $-$0.43/$-$0.97; all three fail the gate on text. The within-block rule (seq-B) gains +0.57/+0.02 in text and +0.01/+0.47 in speech and passes; on the test sets it is ahead of the deployed rule by +0.19 ($p{=}0.324$)/+0.37 ($p{=}0.212$) ASR-BLEU on RealSI, +0.17 ($p{=}0.250$)/+0.29 ($p{=}0.222$) BLEU on the RealSI committed text, +0.32 ($p{=}0.055$) on ACL60/60 (exploratory, one talker seed).
+
+\input{generated/tab_v10_rules}
+
+\paragraph{The posterior on the policy's own reads.} On the reads \qabc{} makes on RealSI, $\rho_\theta$ has ECE 0.082/0.109 and NLL 0.500/0.571, close to the training-domain values of Table~\ref{tab:refine-dev}; a Platt fit shrinks its log-odds by about 0.4 (dev). The median $\pi_k(u)$ is 0.87/0.97, so Proposition~\ref{prop:bias}'s threshold exceeds $\tau(q_k)$ by 0.044/0.027 on average and withholds 4.4\%/3.1\% of the units Theorem~\ref{prop:threshold} would commit. The sequential and global rules choose differently on 31\%/17\% of reads; under the loss each rule optimises, it has the lowest realised loss (glob under $D_k$, seq-B under $D_k(u)$), yet only seq-B also improves dev quality. On dev reads, the frozen Thinker (whose continuations labelled the training reads) and the adapted one give a different stable length on 22\%/16\% of reads, and $\rho_\theta$ is less calibrated against the frozen labels (ECE 0.106/0.105 vs.\ 0.083/0.092).
+
+\input{generated/tab_v10_calib}

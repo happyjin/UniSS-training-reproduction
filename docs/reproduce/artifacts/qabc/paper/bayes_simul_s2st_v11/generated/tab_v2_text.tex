@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+ & Policy & $\le$1.5\,s & $\le$2.0\,s & $\le$2.5\,s & $\le$3.0\,s \\
+\midrule
+En$\rightarrow$Zh & LA2 & \textbf{28.66} & \textbf{29.86} & 31.03 & 31.56 \\
+ & Hold-$n$ & 21.44 & 26.67 & 27.97 & 29.78 \\
+ & Vote & -- & -- & -- & 30.39 \\
+ & \ttb{} ($\beta{=}4$) & 26.85 & 29.12 & 29.12 & 30.97 \\
+ & \qabcc{} (s0) & 25.91 & 29.12 & 31.40 & \textbf{32.03} \\
+ & \qabc{} (s0) & 27.87 & 29.68 & \textbf{31.84} & 31.90 \\
+\midrule
+Zh$\rightarrow$En & LA2 & -- & 20.76 & 22.21 & \textbf{23.58} \\
+ & Hold-$n$ & 17.18 & 20.30 & 21.18 & 21.87 \\
+ & Vote & -- & -- & -- & 23.41 \\
+ & \ttb{} ($\beta{=}4$) & -- & 20.66 & \textbf{22.47} & 23.30 \\
+ & \qabcc{} (s0) & \textbf{20.27} & \textbf{21.42} & 21.42 & 22.65 \\
+ & \qabc{} (s0) & 19.18 & 20.99 & 22.07 & 22.76 \\
+\bottomrule
+\end{tabular}}
+\caption{Text side (RealSI S2TT): best text BLEU among a policy's operating points whose text LAAL fits each budget, i.e.\ commitment quality without the Talker and the speech recogniser. Bold: best per budget; ``--'': no point fits.}
+\label{tab:v2-text}
+\end{table}

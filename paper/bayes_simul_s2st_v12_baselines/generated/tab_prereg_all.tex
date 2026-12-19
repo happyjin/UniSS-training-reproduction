@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\qabc{} vs.\ LA2 & E1 [95\% CI] & $p_\mathrm{Holm}$ & E2 (s) & $p_\mathrm{Holm}$ \\
+\midrule
+RealSI En$\rightarrow$Zh, speech & \textbf{+0.76} {\scriptsize[+0.00,+1.54]} & 0.030 & +0.21 & 0.208 \\
+RealSI Zh$\rightarrow$En, speech & \textbf{+0.78} {\scriptsize[+0.12,+1.79]} & 0.030 & +0.12 & 0.264 \\
+ACL60/60 En$\rightarrow$Zh, text & \textbf{+2.63} {\scriptsize[+1.54,+5.76]} & <.001 & \textbf{+0.35} & 0.015 \\
+\midrule
+RealSI En$\rightarrow$Zh, text & +0.57 {\scriptsize[$-$0.13,+1.38]} & 0.057$^\ast$ & +0.13 & 0.179$^\ast$ \\
+RealSI Zh$\rightarrow$En, text & +0.19 {\scriptsize[$-$0.50,+1.13]} & 0.240$^\ast$ & $-$0.17 & 0.536$^\ast$ \\
+\bottomrule
+\end{tabular}}
+\caption{The registered test: \qabc{} ($b_0{=}1$) against LocalAgreement on the same Thinker and Talker over LA2's grid
+of read windows (RealSI: 15 windows, three talker seeds each; ACL60/60: the same 15, completed in v8, Table~\ref{tab:acl-sens}).
+E1: mean BLEU gain at equal latency up to 3\,s; E2: mean latency saved at equal quality (s). Paired bootstrap over
+sentences or reference segments (1{,}000 resamples), one-sided, Holm over the three test sets as registered; the
+bracketed intervals are two-sided 95\% intervals of the same draws, so a one-sided $p<0.05$ can sit beside a bound that
+rounds to $+0.00$ (Table~\ref{tab:protocol}).
+$^\ast$Second registered test, committed text only, uncorrected $p$.}
+\label{tab:prereg}
+\end{table}

@@ -1,0 +1,42 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Tier (budget, s) & Omni$^\dagger$ & LI$^\S$ & LA2 & \qabc & $\Delta$ ($p_\mathrm{Holm}$) \\
+\midrule
+\multicolumn{6}{l}{\emph{RealSI En$\rightarrow$Zh (ASR-BLEU)}} \\
+m1 (1.18) & 19.80 & -- & -- & -- & -- \\
+m2 (1.98) & 24.21 & -- & 27.40\,{\scriptsize(1.85)} & \textbf{29.35}\,{\scriptsize(1.92)} & \textbf{+1.95} (0.005) \\
+m3 (2.46) & 25.01 & -- & 29.31\,{\scriptsize(2.42)} & \textbf{29.59}\,{\scriptsize(2.33)} & +0.28 (0.909) \\
+m4 (2.98) & 25.54 & -- & 30.23\,{\scriptsize(2.76)} & \textbf{30.32}\,{\scriptsize(2.78)} & +0.10 (0.909) \\
+m5 (3.48) & 25.92 & 29.09\,{\scriptsize(3.12)} & 30.88\,{\scriptsize(3.42)} & \textbf{30.94}\,{\scriptsize(3.20)} & +0.07 (0.909) \\
+m6 (4.04) & 26.32 & 29.09\,{\scriptsize(3.12)} & 30.88\,{\scriptsize(3.42)} & \textbf{31.21}\,{\scriptsize(3.90)} & +0.34 (0.868) \\
+\midrule
+\multicolumn{6}{l}{\emph{RealSI Zh$\rightarrow$En (ASR-BLEU)}} \\
+m1 (1.18) & 14.89 & -- & -- & \textbf{17.12}\,{\scriptsize(1.08)} & -- \\
+m2 (1.92) & 19.55 & -- & 20.50\,{\scriptsize(1.78)} & \textbf{22.39}\,{\scriptsize(1.78)} & \textbf{+1.88} (0.005) \\
+m3 (2.40) & 21.07 & -- & 21.95\,{\scriptsize(2.23)} & \textbf{23.20}\,{\scriptsize(2.35)} & +1.25 (0.072) \\
+m4 (2.98) & 22.47 & -- & \textbf{23.69}\,{\scriptsize(2.80)} & 23.20\,{\scriptsize(2.35)} & $-$0.49 (0.779) \\
+m5 (3.62) & 22.94 & -- & 24.17\,{\scriptsize(3.03)} & \textbf{24.72}\,{\scriptsize(3.41)} & +0.55 (0.480) \\
+m6 (4.24) & 23.47 & 22.19\,{\scriptsize(3.79)} & 25.09\,{\scriptsize(3.89)} & \textbf{25.36}\,{\scriptsize(4.20)} & +0.27 (0.608) \\
+\midrule
+\multicolumn{6}{l}{\emph{ACL60/60 En$\rightarrow$Zh (BLEU)}} \\
+m1 (1.30) & 40.80 & n/a & \textbf{21.22}\,{\scriptsize(1.05)} & -- & -- \\
+m2 (1.90) & 51.51 & n/a & 45.06\,{\scriptsize(1.87)} & \textbf{47.70}\,{\scriptsize(1.61)} & \textbf{+2.64} (0.005) \\
+m3 (2.48) & 51.94 & n/a & 49.49\,{\scriptsize(2.44)} & \textbf{51.41}\,{\scriptsize(2.48)} & \textbf{+1.92} (0.016) \\
+m4 (2.89) & 53.24 & n/a & 50.85\,{\scriptsize(2.58)} & \textbf{51.86}\,{\scriptsize(2.68)} & +1.01 (0.051) \\
+m5 (3.40) & 53.09 & n/a & 51.27\,{\scriptsize(3.40)} & \textbf{51.86}\,{\scriptsize(2.68)} & +0.59 (0.250) \\
+m6 (3.88) & 51.29 & n/a & 51.27\,{\scriptsize(3.40)} & \textbf{51.86}\,{\scriptsize(2.68)} & +0.59 (0.250) \\
+\bottomrule
+\end{tabular}}
+\caption{Supplementary, not registered. Latency tiers m1--m6 of SimulS2ST-Omni: each policy's best point within the budget (LAAL, s, in parentheses),
+same Thinker and Talker, talker seed 0. \qabc{} uses the adapter seed chosen on dev
+(s1) after the registered s0 results were known. $\Delta$: \qabc{} minus LA2, paired
+bootstrap, one-sided, Holm over six tiers. $^\dagger$Reported by \citet{he2026simuls2st} for another model. $^\S$LiveInterpret~2.0: ASR-BLEU reported by
+\citet{he2026simuls2st}, at the LAAL of its own paper (own definition and test sets; Table~\ref{tab:tiers}). Text BLEU,
+Hold-$n$ and Vote in Table~\ref{tab:tiers}.}
+\label{tab:tiers-main}
+\end{table}

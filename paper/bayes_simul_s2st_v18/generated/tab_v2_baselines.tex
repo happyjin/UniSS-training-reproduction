@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{RealSI En$\rightarrow$Zh} & \multicolumn{2}{c}{RealSI Zh$\rightarrow$En} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Comparison & $\bar{\Delta}$BLEU [95\% CI] & Holm & $\bar{\Delta}$BLEU [95\% CI] & Holm \\
+\midrule
+\qabc{} vs.\ LA2 & +0.78 {\scriptsize[$-$0.22,+1.55]} & 0.171 & +0.15 {\scriptsize[$-$0.82,+1.14]} & 0.730 \\
+\qabc{} vs.\ Hold-$n$ & \textbf{+2.91} {\scriptsize[+1.87,+3.78]} & <.001 & \textbf{+1.37} {\scriptsize[+0.37,+2.54]} & 0.032 \\
+\qabc{} vs.\ Vote & \textbf{+2.19} {\scriptsize[+0.87,+3.42]} & 0.005 & $-$0.08 {\scriptsize[$-$1.50,+1.72]} & 0.730 \\
+LA2 vs.\ Hold-$n$ & \textbf{+2.13} {\scriptsize[+1.31,+2.95]} & -- & \textbf{+1.22} {\scriptsize[+0.45,+2.16]} & -- \\
+LA2 vs.\ Vote & \textbf{+1.76} {\scriptsize[+0.62,+2.79]} & -- & +0.57 {\scriptsize[$-$0.53,+2.18]} & -- \\
+\bottomrule
+\end{tabular}}
+\caption{\qabc{} against every heuristic: mean ASR-BLEU difference across budgets of 2--3\,s with one setting per
+policy (Table~\ref{tab:range}); paired bootstrap, one-sided, Holm over the six comparisons of \qabc{} (bold: Holm
+$<0.05$). The LA2 rows are reference points.}
+\label{tab:v2-baselines}
+\end{table}

@@ -1,0 +1,47 @@
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+System & Setting & ASR-BLEU & Text & D1 & D0w \\
+\multicolumn{6}{l}{\emph{RealSI En$\rightarrow$Zh}} \\
+SeamlessStreaming & $\tau{=}0.1$, $W{=}192$, $C{=}50$ & 14.62 & 16.04 & 2.19 & 1.67 \\
+ & $\tau{=}0.3$, $W{=}192$, $C{=}50$ & 15.08 & 16.75 & 2.26 & 1.78 \\
+ & $\tau{=}0.5$, $W{=}192$, $C{=}50$ & 15.03 & 16.61 & 2.30 & 1.85 \\
+ & $\tau{=}0.7$, $W{=}192$, $C{=}50$ & 15.01 & 16.72 & 2.34 & 1.91 \\
+ & $\tau{=}0.9$, $W{=}192$, $C{=}50$ & 15.09 & 16.80 & 2.41 & 2.00 \\
+ & $\tau{=}0.1$, $W{=}32$, $C{=}25$ & 13.21 & 14.77 & 1.98 & 1.29 \\
+ & $\tau{=}0.3$, $W{=}32$, $C{=}25$ & 13.36 & 14.88 & 2.09 & 1.46 \\
+ & $\tau{=}0.5$, $W{=}32$, $C{=}25$ & 13.69 & 15.16 & 2.11 & 1.50 \\
+Hy-SimulMT + Talker & short\_chunk (1.6\,s, then 0.8\,s) & 25.67$\pm$0.11 & 26.60 & 1.72 & 1.46 \\
+ & standard (1.6\,s chunks) & 27.96$\pm$0.05 & 28.85 & 2.05 & 1.90 \\
+QABC & tier m1 point & 25.33 & -- & 1.13 & 1.00 \\
+ & tier m2 point & 28.26 & -- & 1.77 & 1.67 \\
+ & tier m3 point & 30.33 & -- & 2.25 & 2.17 \\
+ & tier m4 point & 30.51 & -- & 2.75 & 2.67 \\
+\midrule
+\multicolumn{6}{l}{\emph{RealSI Zh$\rightarrow$En}} \\
+SeamlessStreaming & $\tau{=}0.1$, $W{=}192$, $C{=}50$ & 13.38 & 13.86 & 2.24 & 2.11 \\
+ & $\tau{=}0.3$, $W{=}192$, $C{=}50$ & 13.90 & 13.89 & 2.58 & 2.46 \\
+ & $\tau{=}0.5$, $W{=}192$, $C{=}50$ & 13.38 & 13.72 & 2.71 & 2.60 \\
+ & $\tau{=}0.7$, $W{=}192$, $C{=}50$ & 14.09 & 13.95 & 2.85 & 2.75 \\
+ & $\tau{=}0.9$, $W{=}192$, $C{=}50$ & 14.17 & 13.91 & 3.07 & 2.96 \\
+ & $\tau{=}0.1$, $W{=}32$, $C{=}25$ & 13.73 & 14.11 & 1.84 & 1.67 \\
+ & $\tau{=}0.3$, $W{=}32$, $C{=}25$ & 13.92 & 14.01 & 2.24 & 2.08 \\
+ & $\tau{=}0.5$, $W{=}32$, $C{=}25$ & 13.34 & 13.74 & 2.40 & 2.23 \\
+Hy-SimulMT + Talker & short\_chunk (1.6\,s, then 0.8\,s) & 20.04$\pm$0.32 & 19.82 & 1.57 & 1.31 \\
+ & standard (1.6\,s chunks) & 21.88$\pm$0.02 & 21.54 & 1.75 & 1.61 \\
+QABC & tier m1 point & 17.83 & -- & 1.14 & 1.04 \\
+ & tier m2 point & 21.42 & -- & 1.70 & 1.61 \\
+ & tier m3 point & 22.46 & -- & 2.18 & 2.08 \\
+ & tier m4 point & 22.65 & -- & 2.67 & 2.57 \\
+\bottomrule
+\end{tabular}}
+\caption{External systems run by us on RealSI (sentence level) with the paper's protocol, inference only, every operating
+point of the grids registered before the runs. ASR-BLEU: speech only, Whisper-large-v3/Paraformer, sacreBLEU (Hy-SimulMT:
+mean $\pm$ s.d.\ over three talker seeds); Text: BLEU of the committed text; D1: segment LAAL as in all our tables (s);
+D0w: SimulEval word LAAL, units timed at emission, no queue (s). QABC rows: its tier points for reference.}
+\label{tab:baselines}
+\end{table}

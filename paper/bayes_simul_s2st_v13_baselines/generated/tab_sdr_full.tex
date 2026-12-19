@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+ & $\Delta$ (s) & $b_0$ & \qabcc & \qabc & Gain [95\% CI] & $p$ \\
+\midrule
+En$\rightarrow$Zh & 0.5 & $-1$ & 22.37 & 25.33 & \textbf{+2.96} {\scriptsize[+1.64,+4.43]} & <.001 \\
+ & 0.5 & 0 & 24.65 & 26.52 & \textbf{+1.87} {\scriptsize[+0.95,+2.64]} & <.001 \\
+ & 0.5 & 1 & 27.12 & 28.26 & \textbf{+1.15} {\scriptsize[+0.53,+1.72]} & 0.001 \\
+ & 1 & 0 & 27.59 & 28.07 & \textbf{+0.48} {\scriptsize[-0.07,+1.03]} & 0.038 \\
+ & 1 & 1 & 29.89 & 30.33 & \textbf{+0.44} {\scriptsize[-0.04,+1.02]} & 0.035 \\
+\midrule
+Zh$\rightarrow$En & 0.5 & $-1$ & 15.50 & 17.83 & \textbf{+2.33} {\scriptsize[+0.27,+5.00]} & 0.010 \\
+ & 0.5 & 0 & 17.57 & 19.49 & \textbf{+1.91} {\scriptsize[+0.15,+4.00]} & 0.012 \\
+ & 0.5 & 1 & 20.46 & 21.18 & +0.72 {\scriptsize[-0.30,+1.69]} & 0.078 \\
+ & 1 & 0 & 20.57 & 21.42 & \textbf{+0.85} {\scriptsize[+0.26,+1.46]} & 0.002 \\
+ & 1 & 1 & 21.88 & 22.46 & \textbf{+0.58} {\scriptsize[-0.08,+1.24]} & 0.043 \\
+\midrule
+ACL60/60 & \multicolumn{2}{c}{budgets 1.2--2.0\,s} & & & \textbf{+1.22} {\scriptsize[+0.02,+3.51]} & 0.024 \\
+ACL60/60 & \multicolumn{2}{c}{budgets 2.0--3.0\,s} & & & +0.12 {\scriptsize[-0.03,+0.24]} & 0.051 \\
+\bottomrule
+\end{tabular}}
+\caption{Full ablation of the queue-aware risk: \qabcc{} with and without queue-aware risk{} (RealSI ASR-BLEU, three seeds each; ACL60/60 BLEU at
+matched StreamLAAL budgets). Bold: one-sided $p<0.05$; intervals are two-sided.}
+\label{tab:sdr-full}
+\end{table}

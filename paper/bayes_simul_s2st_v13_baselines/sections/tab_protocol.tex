@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llllc}
+\toprule
+Test (where) & Registered & Resampled unit & Generalises to & Holm family \\
+\midrule
+E1/E2, s0 (Table~\ref{tab:prereg}) & v4, before run & sentence / segment & new sentences & 3 test sets \\
+C1, five seeds (Table~\ref{tab:v10-seeds-main}) & v5, before run & seed $\times$ sentence & new adapter seeds & 3 test sets \\
+C1 by talk; s0 by talk & v5 (robustness) & seed $\times$ talk; talk & new talks & -- \\
+C2, derived vs.\ gate & v5, before run & sentence & same & 3 test sets \\
+H1, H2, one clock (\S\ref{sec:res-cont}) & v6, before run & talk & new talks & 2 dir.\ (not computable) \\
+Commit-time text, tiers, rules & secondary / dev-gated & sentence & -- & -- \\
+\bottomrule
+\end{tabular}}
+\caption{Statistical protocol. Every $p$ is one-sided (share of $B{=}1000$ draws with the endpoint $\le0$); intervals
+are two-sided 95\% percentile intervals of the same draws, so a one-sided $p<0.05$ can sit beside an interval that
+touches 0. The primary claim is the registered s0 test; seeds and talks are its robustness, each a different question.}
+\label{tab:protocol}
+\end{table}

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Dev pseudo-talks & Control & ASR-BLEU & Drift (s/min) & Wait (s) & Tail (s) & Speech / source \\
+\midrule
+En$\rightarrow$Zh & none & 33.40 & 0.15 & 2.06 & 4.2 & 0.89 \\
+ & fr & 33.34 & 0.01 & 1.34 & 4.0 & 0.84 \\
+ & strong & 33.43 & -0.02 & 1.30 & 3.9 & 0.83 \\
+Zh$\rightarrow$En & none & 20.87 & 1.16 & 4.49 & 10.2 & 0.97 \\
+ & fr & 20.34 & 0.44 & 2.49 & 6.0 & 0.93 \\
+ & strong & 20.06 & 0.45 & 2.33 & 6.0 & 0.92 \\
+\bottomrule
+\end{tabular}}
+\caption{Choosing the throughput control on the spontaneous dev (prereg.~v6 \S1; LA2 and \qabc's sentence-level blocks at 0.5/1/2\,s, one talker seed, means over the six runs). Paired speed gain per step $\gamma$ = 0.0149 / 0.0193. Chosen: none.}
+\label{tab:v11-dev}
+\end{table}

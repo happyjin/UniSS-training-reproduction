@@ -1,0 +1,26 @@
+\begin{table}[!tb]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+\qabc{} vs.\ LA2 & Adapter & E1 [95\% CI] & E2 (s) & Ahead \\
+\midrule
+RealSI En$\rightarrow$Zh (ASR-BLEU) & adapter seed 0 & +0.76 [+0.00,+1.54] & +0.21 & -- \\
+ & five seeds & +0.36\,$\pm$\,0.32 [$-$0.34,+1.20] & $-$0.04 & 5/5 \\
+\addlinespace
+RealSI Zh$\rightarrow$En (ASR-BLEU) & adapter seed 0 & +0.78 [+0.12,+1.79] & +0.12 & -- \\
+ & five seeds & +1.10\,$\pm$\,0.40 [+0.38,+2.02] & +0.16 & 5/5 \\
+\addlinespace
+ACL60/60 En$\rightarrow$Zh (BLEU) & adapter seed 0 & +2.63 [+1.54,+5.76] & +0.35 & -- \\
+ & five seeds & +2.13\,$\pm$\,0.45 [+1.15,+4.16] & +0.20 & 5/5 \\
+\bottomrule
+\end{tabular}}
+\caption{Primary comparison on the same Thinker and Talker: \qabc{} ($b_0{=}1$) against LocalAgreement over
+LocalAgreement's 15 read windows. E1: mean quality gain at equal latency up to 3\,s; E2: mean latency saved at equal
+quality. Adapter seed 0 was fixed before the test sets were run (interval: paired bootstrap over sentences or reference
+segments, three talker seeds). Five seeds: mean\,$\pm$\,sd over adapters trained with different seeds (interval: seeds and
+sentences resampled); Ahead: adapters with a positive E1.}
+\label{tab:primary}
+\end{table}

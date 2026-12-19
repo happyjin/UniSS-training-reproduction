@@ -1,0 +1,31 @@
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{2}{c}{ASR-BLEU} & & \multicolumn{2}{c}{D1 (s)} & \multicolumn{2}{c}{Talker WER/CER} \\
+Tier & Ours & Omni & $\Delta$ & Ours & Omni & Ours & Omni \\
+\midrule
+\multicolumn{8}{l}{\emph{RealSI En$\rightarrow$Zh} (talker CER)} \\
+m1 & \textbf{25.33}$\pm$0.04 & 24.54$\pm$0.08 & +0.79 & 1.13 & 1.28 & 5.40 & 5.72 \\
+m2 & \textbf{28.26}$\pm$0.07 & 27.01$\pm$0.05 & +1.26 & 1.77 & 1.85 & 4.73 & 7.40 \\
+m3 & \textbf{30.33}$\pm$0.07 & 29.57$\pm$0.26 & +0.76 & 2.25 & 2.28 & 4.18 & 4.88 \\
+m4 & \textbf{30.51}$\pm$0.04 & 29.30$\pm$0.08 & +1.20 & 2.75 & 2.75 & 3.67 & 6.24 \\
+\midrule
+\multicolumn{8}{l}{\emph{RealSI Zh$\rightarrow$En} (talker WER)} \\
+m1 & \textbf{17.83}$\pm$0.29 & 14.24$\pm$1.02 & +3.59 & 1.14 & 1.41 & 11.93 & 23.68 \\
+m2 & \textbf{21.42}$\pm$0.26 & 18.36$\pm$1.21 & +3.06 & 1.70 & 1.88 & 8.67 & 16.28 \\
+m3 & \textbf{22.46}$\pm$0.32 & 20.39$\pm$1.18 & +2.07 & 2.18 & 2.31 & 9.11 & 13.43 \\
+m4 & \textbf{22.65}$\pm$0.76 & 21.66$\pm$0.23 & +0.99 & 2.67 & 2.72 & 10.14 & 9.57 \\
+\bottomrule
+\end{tabular}}
+\caption{Speech generator ablation on RealSI (sentence level): \qabc's committed blocks at its four tier points of
+Table~\ref{tab:realsi-main}, spoken by our Talker (Ours) or by Qwen3-Omni-30B-A3B-Instruct's native Thinker, Talker and
+code2wav asked to read each block verbatim (Omni; preset voice, official talker sampling, run by us, inference only).
+Mean $\pm$ s.d.\ over three seeds; $\Delta$: Ours minus Omni; D1: segment LAAL as in all our tables (D0w is the same for
+both, as are the blocks); talker WER/CER: per sentence, the speech-only ASR transcript against the committed text (\%). Omni's Thinker
+reproduces the block text exactly for 99.1--99.9\% of blocks (seed 0).}
+\label{tab:omnitalker}
+\end{table}

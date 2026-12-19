@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+One clock per talk & $\Delta$ & LAAL (s) & Queue wait (s) & Drift (s/min) & Tail (s) \\
+\midrule
+En$\rightarrow$Zh & 1\,s & 5.92 / 4.92 & 3.13 / 2.63 & 0.79 / 0.26 & 7.4 / 7.6 \\
+ & 2\,s & 8.14 / 6.29 & 3.10 / 3.14 & 1.01 / 0.63 & 10.5 / 8.3 \\
+ & 3\,s & 9.90 / 8.51 & 3.35 / 4.35 & 1.13 / 1.12 & 11.5 / 10.4 \\
+Zh$\rightarrow$En & 1\,s & 6.49 / 4.92 & 4.06 / 2.85 & 0.45 / 0.40 & 6.0 / 4.9 \\
+ & 2\,s & 11.61 / 7.29 & 7.25 / 4.74 & 2.48 / 1.10 & 15.6 / 9.7 \\
+ & 3\,s & 13.70 / 9.27 & 7.90 / 6.06 & 2.46 / 1.80 & 17.6 / 11.5 \\
+\bottomrule
+\end{tabular}}
+\caption{RealSI on one clock per recording (LA2 / \qabc, s0, three talker seeds): every block is committed at its sentence's
+offset plus its write time and one Talker plays the talk's blocks in order, so the queue carries over between
+sentences. LAAL: each unit at its block's start; queue wait: start minus commit; drift: slope of the wait over talk
+time; tail: speech still playing after the talk ends. At equal continuous LAAL, \qabc{} is not ahead
+(E1 over the common range: $-$0.07 / $-$0.78, $p{=}0.47$ / $0.88$).}
+\label{tab:v10-talk}
+\end{table}

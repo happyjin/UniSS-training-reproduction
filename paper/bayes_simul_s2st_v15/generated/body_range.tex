@@ -1,0 +1,35 @@
+\begin{table}[!tb]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Mean gain over LA2 & RealSI En$\rightarrow$Zh & RealSI Zh$\rightarrow$En & ACL60/60 \\
+\midrule
+\multicolumn{4}{l}{\textit{Budgets 2--3\,s}} \\
+\ttb{} (test-time, frozen Thinker) & $-$0.27 {\scriptsize[$-$0.76,+0.33]} & +0.47 {\scriptsize[$-$0.25,+1.02]} & +0.83 {\scriptsize[+0.02,+1.80]} \\
+\qabcc{} (amortized, constant delay) & +0.35 {\scriptsize[$-$0.64,+1.11]} & $-$0.21 {\scriptsize[$-$1.26,+0.79]} & +1.53 {\scriptsize[+0.36,+2.78]} \\
+\qabc{} (amortized, queue-aware) & +0.78 {\scriptsize[$-$0.22,+1.55]} & +0.15 {\scriptsize[$-$0.82,+1.14]} & +1.63 {\scriptsize[+0.41,+2.85]} \\
+\multicolumn{4}{l}{\textit{Budgets below 2\,s}} \\
+\ttb{} (test-time, frozen Thinker) & $-$0.52 {\scriptsize[$-$1.41,+0.41]} & +1.01 {\scriptsize[$-$0.30,+2.07]} & +2.39 {\scriptsize[+0.74,+3.98]} \\
+\qabcc{} (amortized, constant delay) & $-$0.25 {\scriptsize[$-$1.43,+0.75]} & $-$0.00 {\scriptsize[$-$1.22,+1.41]} & +5.13 {\scriptsize[+3.35,+7.38]} \\
+\qabc{} (amortized, queue-aware) & +0.90 {\scriptsize[$-$0.26,+1.79]} & +0.72 {\scriptsize[$-$0.61,+2.27]} & +5.65 {\scriptsize[+3.79,+7.65]} \\
+\bottomrule
+\end{tabular}}
+
+\vspace{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Thinker time per read (ms), En$\rightarrow$Zh / Zh$\rightarrow$En & LA2 & Vote & \ttb & \qabcc & \qabc \\
+\midrule
+ & 72/76 & 135/107 & 132/136 & 57/59 & 59/58 \\
+\bottomrule
+\end{tabular}}
+\caption{Amortized against test-time posterior. Top: mean quality gain over LocalAgreement across latency budgets, one
+fixed setting per policy ($b_0{=}1$), with 95\% intervals (RealSI ASR-BLEU, three talker seeds; ACL60/60 BLEU). Bottom:
+Thinker computation per read on one H200 (\ttb{} includes its second draft, Vote its eight samples); adding it to the
+latency raises LAAL by at most 0.14\,s for any policy.}
+\label{tab:range}
+\end{table}

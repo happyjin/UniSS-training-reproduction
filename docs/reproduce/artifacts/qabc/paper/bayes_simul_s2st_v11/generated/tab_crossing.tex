@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lccccc}
+\toprule
+ & $b_0$ & $\tau_0$ & Multi-cross.\ (\%) & $\ne\arg\min$ (\%) & Gap (\%) \\
+\midrule
+En$\rightarrow$Zh & $-$1 & 0.27 & 37.1 & 16.5 & 17 \\
+ & 0 & 0.50 & 51.9 & 20.7 & 27 \\
+ & 1 & 0.73 & 64.0 & 22.0 & 31 \\
+ & 2 & 0.88 & 74.2 & 20.8 & 31 \\
+\midrule
+Zh$\rightarrow$En & $-$1 & 0.27 & 22.6 & 9.4 & 16 \\
+ & 0 & 0.50 & 35.9 & 15.1 & 23 \\
+ & 1 & 0.73 & 45.0 & 14.9 & 26 \\
+ & 2 & 0.88 & 48.3 & 10.7 & 26 \\
+\bottomrule
+\end{tabular}
+\caption{The myopic sequential rule (Theorem~\ref{prop:threshold}) against the global minimiser over prefix
+lengths of the summed per-unit losses, on held-out training-domain reads (7483/3361
+reads, empty queue): reads whose amortized survival crosses the threshold more than once (Multi-cross.); reads where the
+two choose different prefixes ($\ne\arg\min$); and, on those, the mean relative loss reduction of the global minimiser (Gap).}
+\label{tab:crossing}
+\end{table}

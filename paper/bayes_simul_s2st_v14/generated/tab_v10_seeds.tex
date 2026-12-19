@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccccc}
+\toprule
+\qabc{} vs.\ LA2 & s0 & s1 & s2 & s3 & s4 & Mean E1 [95\% CI] & $p_\mathrm{Holm}$ & Worst & $p_\mathrm{talk}$ & E2 & $p_\mathrm{Holm}$ \\
+\midrule
+RealSI En$\rightarrow$Zh, speech & +0.74 & +0.62 & +0.08 & +0.00 & +0.34 & +0.36 {\scriptsize[$-$0.34,+1.20]} & 0.139 & +0.00 & 0.253 & $-$0.04 & 0.576 \\
+RealSI Zh$\rightarrow$En, speech & +0.78 & +0.65 & +1.33 & +1.12 & +1.63 & \textbf{+1.10} {\scriptsize[+0.38,+2.02]} & 0.004 & +0.65 & 0.009 & +0.16 & 0.256 \\
+\midrule
+ACL60/60 En$\rightarrow$Zh, text & +2.63 & +2.60 & +1.66 & +1.93 & +1.84 & \textbf{+2.13} {\scriptsize[+1.15,+4.16]} & ${<}.001$ & +1.66 & ${<}.001$ & +0.20 & 0.054 \\
+RealSI En$\rightarrow$Zh, text$^\ast$ & +0.57 & +0.55 & +0.01 & $-$0.19 & $-$0.04 & +0.18 {\scriptsize[$-$0.51,+1.06]} & 0.268$^\ast$ & $-$0.19 & 0.332 & $-$0.13 & 0.731$^\ast$ \\
+RealSI Zh$\rightarrow$En, text$^\ast$ & +0.19 & +0.13 & +0.83 & +0.73 & +0.82 & +0.54 {\scriptsize[$-$0.17,+1.39]} & 0.065$^\ast$ & +0.13 & 0.063 & +0.01 & 0.404$^\ast$ \\
+\bottomrule
+\end{tabular}}
+\caption{Adapter training randomness (prereg.~v5, C1): \qabc{} ($b_0{=}1$) against LocalAgreement over LA2's 15 read windows
+for five adapters trained with the same recipe and different seeds (s0 is the registered adapter; RealSI speech with
+talker seeds 0--1 for every adapter). E1 per seed, their
+mean with a two-level bootstrap interval (seeds and sentences/segments resampled, 1{,}000 draws), one-sided $p$ Holm-corrected
+over the three registered test sets, the worst seed, the $p$ of the same mean when whole talks are resampled, and the
+mean E2 (s). $^\ast$Committed text, secondary, uncorrected.}
+\label{tab:v10-seeds}
+\end{table*}

@@ -1,0 +1,10 @@
+\section{Analysis: where the remaining headroom is}
+\label{sec:analysis}
+
+An oracle that commits exactly each read's stable length $S_k$ is within 0.1--1.2 BLEU of offline quality at
+1.6--1.9\,s, where LocalAgreement loses 2.7--6.2 (Table~\ref{tab:oracle}); \qabc{} closes most of this gap on ACL60/60
+(49.9 vs.\ 50.1), less on RealSI (Table~\ref{tab:oracle-fr}). Test-time inference does not close the rest:
+recalibration, an online hierarchical per-sentence effect and the unit's read history improve calibration (held-out NLL
+0.488 to 0.307) but barely the ranking (+0.03 AUC), and Bayes-risk policies on them give no consistent RealSI gain
+(Appendix~\ref{app:refine}). What remains is information the posterior lacks, mostly about word order
+(\S\ref{sec:res-zh2en}).

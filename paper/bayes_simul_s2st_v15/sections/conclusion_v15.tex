@@ -1,0 +1,13 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+\qabc{} decides when to speak from a stable-length posterior and a myopic loss in which the speech queue enters only as a
+log-odds offset of the decision. Learned once from the Thinker's own full-context outputs and applied in one greedy pass per
+read, it beats LocalAgreement at equal latency on all three test sets, mostly below about 2.5\,s, and controls on the same
+drafts attribute the gain to the queue-aware decision.
+
+\paragraph{Limitations.} We use one Thinker, one Talker and two translation directions, and ACL60/60 is evaluated on text
+output. Evaluation is at the sentence level, where the playback queue starts empty at every sentence. Over five adapter
+seeds the RealSI En$\rightarrow$Zh gain is not significant, so it depends on adapter training. The theory covers a myopic
+per-unit loss under the training distribution; its corrections for the deployed policy are not small enough to certify it.
+We report automatic metrics only, without a human listening test.

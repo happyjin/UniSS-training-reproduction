@@ -1,0 +1,84 @@
+\subsection{Offline S2ST}
+\label{sec:res-offline}
+
+Before simultaneous operation we place the shared Thinker and Talker offline. On CVSS-T (Table~\ref{tab:cvss}) they
+translate whole utterances above every S2ST system and SimulS2ST-Omni, as expected from a much larger Thinker; the table
+fixes the quality that simultaneous policies can at best approach, not a better offline recipe. Adding the \qabc{} adapter
+leaves offline quality intact (+0.5/+0.9 ASR-BLEU), as its training targets are prefixes of the model's own outputs
+(Eq.~\eqref{eq:target}): the adapter learns when to stop, not what to say (\S\ref{sec:abc}).
+
+\input{figures/curves}
+
+\subsection{Simultaneous S2ST}
+\label{sec:res-realsi}
+
+\input{generated/body_tiers}
+
+\paragraph{Sentence-level RealSI.} Figure~\ref{fig:curves} compares the quality--latency curves and
+Table~\ref{tab:realsi-main} places every system in SimulS2ST-Omni's latency tiers. \qabc{} is the only policy with an
+operating point in the lowest tier and leads every system we ran in En$\rightarrow$Zh, by 0.8 ASR-BLEU over LocalAgreement
+at the 2-second tier; in Zh$\rightarrow$En it leads in tiers m1 and m3, while Hy-SimulMT, a dedicated 30B simultaneous
+model speaking through our Talker, is ahead in tier m2 and LocalAgreement in tier m4. The gains concentrate below about
+2.5\,s, where the queue most often hides waiting (\S\ref{sec:res-queue}).
+
+\paragraph{Long-form ACL60/60.} On whole talks with resegmented output, \qabc{} is above LocalAgreement in every tier and
+reaches tier m1, which LocalAgreement cannot; its largest margin is at the low-latency end
+(Figure~\ref{fig:curves}, right).
+
+\input{generated/body_primary}
+
+\paragraph{Primary comparison and adapter seeds.} Table~\ref{tab:primary} gives the comparison fixed before the test sets
+were run: \qabc{} against LocalAgreement over LocalAgreement's whole grid of read windows. At equal latency \qabc{} is
+ahead on all three test sets, by 2.63 BLEU on ACL60/60, and the gains are significant on all three
+(Appendix~\ref{app:protocol}). Over five adapters trained with different seeds, every adapter is ahead on all three test
+sets; the interval of the mean gain excludes zero on RealSI Zh$\rightarrow$En and ACL60/60 but not on RealSI
+En$\rightarrow$Zh, where the gain depends on adapter training. No single talk drives the gains
+(Appendix~\ref{app:robust}).
+
+\subsection{Effect of the Queue-Aware Rule}
+\label{sec:res-queue}
+
+\input{generated/body_queue}
+
+Corollary~\ref{cor:shift-prior} predicts that the queue should matter only while earlier speech is still playing.
+Table~\ref{tab:queue} (top) compares \qabc{} with its constant-delay variant \qabcc{} on the same posterior: the queue-aware
+threshold is ahead in all ten matched settings, most at the shortest read window, where the Talker is most often still
+speaking (up to +3.0 ASR-BLEU). The controls (bottom) separate the rule from its ingredients. On the adapted Thinker's own
+drafts with $\wait$ banned, \qabc's rule still beats LocalAgreement in En$\rightarrow$Zh and is on par in
+Zh$\rightarrow$En, so the gain comes from the decision rather than from changed translations; letting LocalAgreement commit
+nothing while a whole read window of speech is queued does not help it, so the queue pays off only through the posterior. The gain also
+appears on the time line on which speech is heard, not when text is committed (Appendix~\ref{app:queue}): the queue changes
+the decision without changing the posterior, as Corollary~\ref{cor:shift-prior} states.
+
+\subsection{Effect of Amortized Learning and Single-Pass Decoding}
+\label{sec:res-amort}
+
+\input{generated/body_range}
+
+Amortization should give a posterior at least as useful as one estimated at test time, at lower cost.
+Table~\ref{tab:range} compares, with a constant delay, the amortized posterior (\qabcc) with \ttb, a test-time posterior on
+the frozen Thinker that adds the evidence of a second draft to a learned prior. The amortized posterior is ahead on ACL60/60
+and RealSI En$\rightarrow$Zh, while \ttb{} is ahead on RealSI Zh$\rightarrow$En; adding the queue (\qabc) raises the gain in
+all three test sets. Test-time estimates are badly calibrated, whereas the amortized posterior is far better calibrated on the
+reads \qabc{} itself makes (Appendix~\ref{app:posterior}), consistent with Proposition~\ref{prop:kl}. The amortized policy is
+also the cheapest: one greedy pass per read takes 57--59\,ms, against 132--136\,ms for \ttb{}, which needs a second draft,
+and 107--135\,ms for Vote, which needs eight samples (Proposition~\ref{prop:bias}, \S\ref{sec:decode}).
+
+\subsection{Ablation Analysis}
+\label{sec:res-ablation}
+
+\input{generated/body_ablation}
+
+\paragraph{Full-context labels outperform consensus labels.} We replace the labels of Eq.~\eqref{eq:target} by the
+agreement among sampled outputs. Table~\ref{tab:ablation} shows that the full-context labels give higher committed-text
+BLEU in seven of the eight direction--budget pairs, by up to 2.2 BLEU: the posterior should learn whether more audio would
+change a unit, not whether samples agree (\S\ref{sec:abc}).
+
+\paragraph{The posterior is insensitive to training length.} Across four checkpoints of the same run, the standard
+deviation stays at or below 0.61 BLEU (Table~\ref{tab:ablation}), so the result does not depend on the checkpoint chosen
+on the development set.
+
+\paragraph{The queue gain holds across speech rates.} The queue model needs the Talker's mean speaking time per unit $r$
+(Assumption~\ref{ass:queue}). Scaling $r$ by 0.75--1.25 keeps the gain over \qabcc{} positive in both directions
+(Table~\ref{tab:ablation}, bottom); a larger $r$ predicts a longer queue, so the policy waits more and gains more, at up to 0.09\,s of
+extra latency.

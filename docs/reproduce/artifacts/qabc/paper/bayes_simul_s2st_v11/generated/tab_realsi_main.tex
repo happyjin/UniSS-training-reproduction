@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+ & Tier & Budget (s) & SimulS2ST-Omni$^\dagger$ & LA2 & Hold-$n$ & Vote & \ttb{}($+$q) & \qabcc{} & \qabc \\
+\midrule
+En$\rightarrow$Zh & m1 & 1.18 & 19.80 & -- & -- & -- & -- & 22.37\,{\scriptsize(1.17)} & \textbf{25.33}\,{\scriptsize(1.13)} \\
+ & m2 & 1.98 & 24.21 & 27.42\,{\scriptsize(1.84)} & 25.67\,{\scriptsize(1.89)} & -- & 27.96\,{\scriptsize(1.86)} & 27.59\,{\scriptsize(1.68)} & \textbf{28.26}\,{\scriptsize(1.77)} \\
+ & m3 & 2.46 & 25.01 & 29.28\,{\scriptsize(2.41)} & 26.96\,{\scriptsize(2.29)} & -- & 29.46\,{\scriptsize(2.41)} & 29.89\,{\scriptsize(2.24)} & \textbf{30.33}\,{\scriptsize(2.25)} \\
+ & m4 & 2.98 & 25.54 & 30.14\,{\scriptsize(2.76)} & 28.60\,{\scriptsize(2.78)} & 28.32\,{\scriptsize(2.73)} & 29.92\,{\scriptsize(2.93)} & \textbf{30.70}\,{\scriptsize(2.75)} & 30.51\,{\scriptsize(2.75)} \\
+\midrule
+Zh$\rightarrow$En & m1 & 1.18 & 14.89 & -- & -- & -- & -- & 15.50\,{\scriptsize(1.12)} & \textbf{17.83}\,{\scriptsize(1.14)} \\
+ & m2 & 1.92 & 19.55 & 20.31\,{\scriptsize(1.78)} & 16.73\,{\scriptsize(1.65)} & -- & -- & 20.57\,{\scriptsize(1.67)} & \textbf{21.42}\,{\scriptsize(1.70)} \\
+ & m3 & 2.40 & 21.07 & 21.50\,{\scriptsize(2.24)} & 20.62\,{\scriptsize(2.05)} & -- & \textbf{23.16}\,{\scriptsize(2.30)} & 21.88\,{\scriptsize(2.13)} & 22.46\,{\scriptsize(2.18)} \\
+ & m4 & 2.98 & 22.47 & 23.47\,{\scriptsize(2.80)} & 21.58\,{\scriptsize(2.47)} & -- & \textbf{24.06}\,{\scriptsize(2.91)} & 22.99\,{\scriptsize(2.53)} & 22.65\,{\scriptsize(2.67)} \\
+\bottomrule
+\end{tabular}}
+\caption{RealSI S2ST within SimulS2ST-Omni's latency tiers ($\leq$3\,s): best ASR-BLEU (mean of three talker seeds) among
+a policy's operating points whose segment LAAL (s, in parentheses) fits the tier's budget; ``--'': none fits. $^\dagger$Reported numbers (beam search, $n{=}4$) from \citet{he2026simuls2st}.}
+\label{tab:realsi-main}
+\end{table*}

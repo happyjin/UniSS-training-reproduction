@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+E1 vs.\ LA2 & Text at commit & Text when heard & Speech \\
+\midrule
+En$\rightarrow$Zh & +0.57 & +0.76 & +0.76 \\
+ & {\scriptsize[$-$0.20, +1.38]} & {\scriptsize[$-$0.03, +1.57]} & {\scriptsize[+0.01, +1.56]} \\
+Zh$\rightarrow$En & +0.19 & +0.50 & +0.78 \\
+ & {\scriptsize[$-$0.50, +1.05]} & {\scriptsize[$-$0.24, +1.37]} & {\scriptsize[+0.09, +1.76]} \\
+\bottomrule
+\end{tabular}
+\caption{E1 of \qabc{} against LA2 on RealSI on three time axes (adapter seed 0, LA2's 15 read windows, three talker
+seeds), with 95\% intervals from 1{,}000 sentence draws. Text at commit: BLEU of the committed text, each unit timed when
+it is committed. Text when heard: the same text, each unit timed at the playback start of its block. Speech:
+ASR-BLEU, timed as the text when heard.}
+\label{tab:timeaxes}
+\end{table}

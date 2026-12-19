@@ -1,0 +1,35 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+ & Policy & $\le$1.5\,s & $\le$2.0\,s & $\le$2.5\,s & $\le$3.0\,s \\
+\midrule
+En$\rightarrow$Zh & \ttb{} ($\beta{=}0$, prior only) & -- & -- & 30.53 & 30.53 \\
+ & \ttb{} ($\beta{=}2$) & 27.54 & 27.54 & 30.51 & 30.51 \\
+ & \ttb{} ($\beta{=}4$) & 26.85 & 29.12 & 29.12 & 30.97 \\
+ & \ttb{} ($\beta{=}8$) & 26.68 & 28.92 & 30.08 & 30.08 \\
+ & \qabcc{} step 200 & 27.62 & 29.05 & 31.45 & 31.90 \\
+ & \qabcc{} step 400 & \textbf{28.29} & \textbf{30.17} & 31.24 & 31.51 \\
+ & \qabcc{} step 600 & 28.22 & 29.89 & 31.46 & \textbf{32.15} \\
+ & \qabcc{} step 800 & 27.69 & 29.78 & \textbf{31.50} & 31.96 \\
+ & consensus labels (run 1) & 25.04 & 27.16 & 28.67 & 30.76 \\
+ & consensus labels (run 2) & 28.19 & 29.40 & 29.85 & 29.85 \\
+\midrule
+Zh$\rightarrow$En & \ttb{} ($\beta{=}0$, prior only) & -- & -- & -- & \textbf{24.21} \\
+ & \ttb{} ($\beta{=}2$) & -- & 21.86 & 21.86 & 22.80 \\
+ & \ttb{} ($\beta{=}4$) & -- & 20.66 & 22.47 & 23.30 \\
+ & \ttb{} ($\beta{=}8$) & 20.08 & \textbf{22.14} & \textbf{23.01} & 23.01 \\
+ & \qabcc{} step 200 & 20.31 & 21.51 & 21.51 & 23.32 \\
+ & \qabcc{} step 400 & 19.53 & 21.22 & 22.70 & 22.97 \\
+ & \qabcc{} step 600 & \textbf{20.56} & 21.33 & 22.76 & 23.74 \\
+ & \qabcc{} step 800 & 19.98 & 21.72 & 22.72 & 23.42 \\
+ & consensus labels (run 1) & 18.04 & 20.22 & 21.48 & 22.81 \\
+ & consensus labels (run 2) & 18.92 & 20.97 & 21.94 & 21.94 \\
+\bottomrule
+\end{tabular}}
+\caption{Ablations on the text side (RealSI S2TT, best text BLEU within each text-LAAL budget): the evidence weight $\beta$ of \ttb{} ($\beta{=}0$ keeps only the prior), the training length of \qabcc{} (oracle labels), and adapters trained with consensus labels from sampled outputs instead of oracle labels.}
+\label{tab:v2-abl-text}
+\end{table}

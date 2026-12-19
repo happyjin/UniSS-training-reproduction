@@ -1,0 +1,111 @@
+% When to Speak: Queue-Aware Amortized Bayesian Commitment for Simultaneous Speech-to-Speech Translation (v17, ICML 2027 format)
+% Build: tectonic main.tex   (or: pdflatex main && bibtex main && pdflatex main && pdflatex main)
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Initial blind version submitted for review:
+\usepackage{icml2027}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{inconsolata}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{thmtools,thm-restate}
+% the abstract and introduction type "→" directly; Times has no such glyph, so map it to \rightarrow
+\usepackage{iftex}
+\ifXeTeX\usepackage{newunicodechar}\newunicodechar{→}{\ensuremath{\rightarrow}}\else\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}\fi
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,calc,patterns}
+\usepackage{float}
+% float placement in the body: tables next to the text that cites them, no float-only pages
+\setcounter{topnumber}{3}\setcounter{dbltopnumber}{2}
+\renewcommand{\topfraction}{0.85}\renewcommand{\dbltopfraction}{0.8}
+\renewcommand{\textfraction}{0.12}\renewcommand{\floatpagefraction}{0.85}\renewcommand{\dblfloatpagefraction}{0.85}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{bm}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\qabc}{\textsc{QABC}}
+\newcommand{\qabcc}{\textsc{QABC}\ensuremath{_\Delta}}
+\newcommand{\abc}{\textsc{ABC}}
+\newcommand{\sdr}{\textsc{SDR}}
+\newcommand{\ttb}{\textsc{TTB}}
+\newcommand{\flu}{\textsc{FR}}
+\newcommand{\lat}{\mathrm{LAAL}}
+\newcommand{\wait}{\langle\mathrm{wait}\rangle}
+\definecolor{frozen}{HTML}{4C78A8}
+\definecolor{trained}{HTML}{E4572E}
+\definecolor{decision}{HTML}{2E8B57}
+\definecolor{cLA}{HTML}{7F7F7F}
+\definecolor{cTTB}{HTML}{4C78A8}
+\definecolor{cABC}{HTML}{8DAA57}
+\definecolor{cSDR}{HTML}{E4572E}
+
+\icmltitlerunning{Queue-Aware Amortized Bayesian Commitment for Simultaneous S2ST}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{When to Speak: Queue-Aware Amortized Bayesian Commitment\\
+    for Simultaneous Speech-to-Speech Translation}
+
+  \icmlsetsymbol{equal}{*}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{anon}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{anon}{Anonymous Institution}
+
+  \icmlcorrespondingauthor{Anonymous Authors}{anon@example.com}
+
+  \icmlkeywords{Simultaneous Translation, Bayesian Decision Theory, Amortized Inference, Speech-to-Speech Translation}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\input{sections/abstract}
+\input{figures/motivation}
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/method_v14}
+\input{sections/setup_v14}
+\input{sections/results_v15}
+\input{sections/conclusion_v15}
+
+\input{sections/impact}
+\input{sections/aiuse}
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+\clearpage
+\appendix
+% float placement in the appendix: tables next to the text that cites them, little white space
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\dblfloatpagefraction}{0.85}
+\IfFileExists{sections/appendix_v14.tex}{\input{sections/appendix_v14}}{}
+
+\end{document}

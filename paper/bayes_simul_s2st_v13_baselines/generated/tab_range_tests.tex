@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{RealSI En$\rightarrow$Zh} & \multicolumn{2}{c}{RealSI Zh$\rightarrow$En} & \multicolumn{2}{c}{ACL60/60} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+vs.\ LA2 & $\bar{\Delta}$ & $p$ & $\bar{\Delta}$ & $p$ & $\bar{\Delta}$ & $p$ \\
+\midrule
+\multicolumn{7}{l}{\emph{Budgets 2.0--3.0\,s}} \\
+\ttb{} (frozen Thinker) & $-$0.27 & 0.781 & +0.47 & 0.090 & \textbf{+0.83} & 0.022 \\
+\qabcc{} (constant risk) & +0.35 & 0.271 & $-$0.21 & 0.680 & \textbf{+1.53} & 0.003 \\
+\qabc & +0.78 & 0.057 & +0.15 & 0.365 & \textbf{+1.63} & 0.004 \\
+\midrule
+\multicolumn{7}{l}{\emph{Budgets below 2\,s}} \\
+\ttb{} (frozen Thinker) & $-$0.52 & 0.847 & +1.01 & 0.066 & \textbf{+2.39} & 0.003 \\
+\qabcc{} (constant risk) & $-$0.25 & 0.708 & $-$0.00 & 0.454 & \textbf{+5.13} & <.001 \\
+\qabc & +0.90 & 0.064 & +0.72 & 0.113 & \textbf{+5.65} & <.001 \\
+\bottomrule
+\end{tabular}}
+\caption{Fixed-setting range test (defined with the first results, not time-stamped): mean BLEU gain over LA2 across a range of budgets, one fixed setting per policy
+($b_0{=}1$, no \flu); RealSI ASR-BLEU (three talker seeds), ACL60/60 text BLEU; paired bootstrap, one-sided $p$. Holm
+over the three test sets (2--3\,s, \qabc): 0.114, 0.365, 0.012.
+Intervals in Table~\ref{tab:range-full}.}
+\label{tab:range}
+\end{table}

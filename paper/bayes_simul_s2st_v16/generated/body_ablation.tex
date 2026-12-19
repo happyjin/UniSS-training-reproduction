@@ -1,0 +1,32 @@
+\begin{table}[!tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Committed-text BLEU within budget & ${\le}1.5$\,s & ${\le}2.0$\,s & ${\le}2.5$\,s & ${\le}3.0$\,s \\
+\midrule
+\multicolumn{5}{l}{\textit{En$\rightarrow$Zh}} \\
+Full-context labels (step 200, deployed) & 27.62 & 29.05 & 31.45 & 31.90 \\
+Consensus labels (two runs) & 26.62\,$\pm$\,2.23 & 28.28\,$\pm$\,1.58 & 29.26\,$\pm$\,0.83 & 30.30\,$\pm$\,0.64 \\
+Full-context labels, steps 200--800 & 27.95\,$\pm$\,0.35 & 29.72\,$\pm$\,0.48 & 31.41\,$\pm$\,0.12 & 31.88\,$\pm$\,0.27 \\
+\multicolumn{5}{l}{\textit{Zh$\rightarrow$En}} \\
+Full-context labels (step 200, deployed) & 20.31 & 21.51 & 21.51 & 23.32 \\
+Consensus labels (two runs) & 18.48\,$\pm$\,0.62 & 20.59\,$\pm$\,0.53 & 21.71\,$\pm$\,0.33 & 22.38\,$\pm$\,0.62 \\
+Full-context labels, steps 200--800 & 20.09\,$\pm$\,0.45 & 21.45\,$\pm$\,0.22 & 22.42\,$\pm$\,0.61 & 23.36\,$\pm$\,0.32 \\
+\midrule
+Speech rate (gain of \qabc{} over \qabcc) & $r{\times}0.75$ & $r{\times}1$ & $r{\times}1.25$ & \\
+\midrule
+En$\rightarrow$Zh & +0.97 (1.28) & +1.49 (1.29) & +2.52 (1.38) & \\
+Zh$\rightarrow$En & +0.45 (1.31) & +1.09 (1.32) & +1.42 (1.40) & \\
+\bottomrule
+\end{tabular}}
+\caption{Ablations. Top: posterior learning on RealSI (\qabcc, committed text, best BLEU among the operating points whose
+latency fits each budget). Consensus labels: adapters trained on the agreement among sampled outputs instead of the
+full-context continuation (mean\,$\pm$\,sd over two training runs); steps 200--800: mean\,$\pm$\,sd over four checkpoints
+of the same run. Bottom: the speech rate $r$ of the queue model, Eq.~\eqref{eq:queue}; RealSI ASR-BLEU gain over \qabcc{}
+(segment LAAL of \qabc, s) at $\Delta{=}0.5$\,s, $b_0{=}0$, one talker seed, where \qabcc{} scores 24.63 (1.30) in En$\rightarrow$Zh
+and 18.65 (1.31) in Zh$\rightarrow$En.}
+\label{tab:ablation}
+\end{table}

@@ -1,0 +1,30 @@
+\begin{table}[!tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+ & & \multicolumn{2}{c}{ASR-BLEU$\uparrow$} & \multicolumn{2}{c}{Text-BLEU$\uparrow$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Model & Params & En$\rightarrow$Zh & Zh$\rightarrow$En & En$\rightarrow$Zh & Zh$\rightarrow$En \\
+\midrule
+Cascade, 2-stage$^\dagger$ & 2.8B & 26.94 & 20.86 & 27.38 & 22.20 \\
+GPT-4o$^\dagger$ & -- & 31.64 & 19.27 & -- & -- \\
+Seamless-m4t-v2-large$^\ddagger$ & 2.3B & 20.86 & 22.25 & 20.75 & 22.60 \\
+UniSS (Q)$^\ddagger$ & 1.5B & 32.04 & 24.72 & 32.95 & 25.51 \\
+SimulS2ST-Omni, Thinker--Talker$^\ddagger$ & 3B & 31.12 & 25.18 & 33.73 & 26.41 \\
+Qwen3-Omni, own Talker$^\P$ & 30B-A3B & 36.59 & 25.91 & 38.25 & 30.56 \\
+\midrule
+Ours: Thinker + Talker & 30B-A3B & 36.60 & 28.17 & 38.45 & 30.79 \\
+\quad + \qabc{} adapter & 30B-A3B & \textbf{37.10} & \textbf{29.07} & \textbf{38.91} & \textbf{31.05} \\
+\bottomrule
+\end{tabular}}
+\caption{Offline S2ST on CVSS-T test (4{,}897 utterances a direction), the anchor for the simultaneous results.
+$^\dagger$Reported by UniSS~\citep{uniss2025} under its own protocol with the same recognisers (2-stage: SeamlessM4T-v2-large
+S2TT + CosyVoice~2). $^\ddagger$Reported or re-evaluated by \citet{he2026simuls2st}. $^\P$Run by us (its own Talker, a
+preset voice). Ours: the Thinker translates each whole utterance greedily and our Talker speaks it in the source voice.
+Our Thinker is far larger than the S2ST models, so the table places the anchor rather than ranking offline recipes.
+Bold: best in the column.}
+\label{tab:cvss}
+\end{table}

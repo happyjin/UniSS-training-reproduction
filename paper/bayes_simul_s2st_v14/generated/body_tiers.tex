@@ -1,0 +1,36 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccccc}
+\toprule
+Tier & Budget (s) & SimulS2ST-Omni$^\dagger$ & SeamlessStreaming$^\P$ & Hy-SimulMT$^\P$ & Hy-SimulMT + Qwen3-TTS$^\P$ & X-Translator$^\P$ & LA2 & Hold-$n$ & Vote & \qabc \\
+\midrule
+\multicolumn{11}{l}{\textit{RealSI En$\rightarrow$Zh (ASR-BLEU, segment LAAL)}} \\
+m1 & 1.18 & 19.80 & -- & -- & -- & -- & -- & -- & -- & \textbf{25.33}\,{\scriptsize(1.13)} \\
+m2 & 1.98 & 24.21 & 13.21\,{\scriptsize(1.98)} & 25.67\,{\scriptsize(1.72)} & 25.72\,{\scriptsize(1.90)} & -- & 27.42\,{\scriptsize(1.84)} & 25.67\,{\scriptsize(1.89)} & -- & \textbf{28.26}\,{\scriptsize(1.77)} \\
+m3 & 2.46 & 25.01 & 15.09\,{\scriptsize(2.41)} & 27.96\,{\scriptsize(2.05)} & 27.93\,{\scriptsize(2.17)} & -- & 29.28\,{\scriptsize(2.41)} & 26.96\,{\scriptsize(2.29)} & -- & \textbf{30.33}\,{\scriptsize(2.25)} \\
+m4 & 2.98 & 25.54 & 15.09\,{\scriptsize(2.41)} & 27.96\,{\scriptsize(2.05)} & 27.93\,{\scriptsize(2.17)} & 23.76\,{\scriptsize(2.53)} & 30.14\,{\scriptsize(2.76)} & 28.60\,{\scriptsize(2.78)} & 28.32\,{\scriptsize(2.73)} & \textbf{30.51}\,{\scriptsize(2.75)} \\
+\midrule
+\multicolumn{11}{l}{\textit{RealSI Zh$\rightarrow$En (ASR-BLEU, segment LAAL)}} \\
+m1 & 1.18 & 14.89 & -- & -- & -- & -- & -- & -- & -- & \textbf{17.83}\,{\scriptsize(1.14)} \\
+m2 & 1.92 & 19.55 & 13.73\,{\scriptsize(1.84)} & \textbf{21.88}\,{\scriptsize(1.75)} & -- & -- & 20.31\,{\scriptsize(1.78)} & 16.73\,{\scriptsize(1.65)} & -- & 21.42\,{\scriptsize(1.70)} \\
+m3 & 2.40 & 21.07 & 13.92\,{\scriptsize(2.24)} & 21.88\,{\scriptsize(1.75)} & 20.11\,{\scriptsize(2.11)} & 16.23\,{\scriptsize(2.27)} & 21.50\,{\scriptsize(2.24)} & 20.62\,{\scriptsize(2.05)} & -- & \textbf{22.46}\,{\scriptsize(2.18)} \\
+m4 & 2.98 & 22.47 & 14.09\,{\scriptsize(2.85)} & 21.88\,{\scriptsize(1.75)} & 20.11\,{\scriptsize(2.11)} & 16.36\,{\scriptsize(2.67)} & \textbf{23.47}\,{\scriptsize(2.80)} & 21.58\,{\scriptsize(2.47)} & -- & 22.65\,{\scriptsize(2.67)} \\
+\midrule
+\multicolumn{11}{l}{\textit{ACL60/60 En$\rightarrow$Zh (BLEU, StreamLAAL)}} \\
+m1 & 1.30 & 40.80 & n/a & n/a & n/a & n/a & -- & n/a & n/a & \textbf{43.94}\,{\scriptsize(1.23)} \\
+m2 & 1.90 & 51.51 & n/a & n/a & n/a & n/a & 45.06\,{\scriptsize(1.87)} & n/a & n/a & \textbf{48.76}\,{\scriptsize(1.88)} \\
+m3 & 2.48 & 51.94 & n/a & n/a & n/a & n/a & 49.09\,{\scriptsize(2.18)} & n/a & n/a & \textbf{50.98}\,{\scriptsize(2.35)} \\
+m4 & 2.89 & 53.24 & n/a & n/a & n/a & n/a & 50.85\,{\scriptsize(2.58)} & n/a & n/a & \textbf{51.49}\,{\scriptsize(2.67)} \\
+\bottomrule
+\end{tabular}}
+\caption{Simultaneous systems in the latency tiers of SimulS2ST-Omni (tier $m$: an $m$-second read window). Each cell is
+a system's best operating point within the tier's latency budget (latency in parentheses); RealSI: mean of three talker
+seeds. ``--'': no point fits; n/a: not run. $^\dagger$Reported by \citet{he2026simuls2st} for its own model with beam
+search; the budgets are its latencies (Appendix~\ref{app:protocol}). $^\P$Run by us with our protocol, inference only:
+SeamlessStreaming and X-Translator speak with their own speech generators; Hy-SimulMT outputs text, spoken by our Talker
+or by Qwen3-TTS. LA2, Hold-$n$, Vote and \qabc{} share our Thinker and Talker. Bold: best among the systems we ran.}
+\label{tab:realsi-main}
+\end{table*}

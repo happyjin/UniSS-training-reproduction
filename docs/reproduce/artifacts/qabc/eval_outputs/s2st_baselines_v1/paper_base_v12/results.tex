@@ -1,0 +1,78 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Offline anchor}
+\label{sec:res-offline}
+
+On CVSS-T (Table~\ref{tab:cvss}) the shared Thinker and Talker reach 36.6/28.2 ASR-BLEU, above every S2ST system and
+SimulS2ST-Omni (best 32.0/25.2); the Thinker is far larger (30B-A3B), so this places the anchor rather than claiming a
+better offline recipe. The \qabc{} adapter changes it by $+0.5$/$+0.9$ and leaves SIM-O unchanged.
+
+\subsection{Simultaneous S2ST}
+\label{sec:res-realsi}
+
+\input{generated/tab_prereg_all}
+
+\paragraph{The registered test.} Table~\ref{tab:prereg} gives the test we registered before running it: \qabc{} at the
+default $b_0{=}1$ against LocalAgreement over LA2's whole grid of read windows, RealSI in speech with three talker seeds
+and ACL60/60 in text. At equal latency \qabc{} is ahead on all three test sets, by +0.76 and +0.78 ASR-BLEU on RealSI
+and +2.63 BLEU on ACL60/60, each significant after the registered Holm correction ($p{=}0.030$, $0.030$, ${<}0.001$).
+E2 (latency saved at equal quality) is significant on ACL60/60 only (0.35\,s, $p{=}0.015$; Table~\ref{tab:acl-sens}).
+Resampling whole talks keeps ACL60/60 and RealSI Zh$\rightarrow$En significant ($p{<}0.001$, $0.014$) but not
+En$\rightarrow$Zh ($p{=}0.057$; Table~\ref{tab:v10-robust}). This single-adapter test is the primary claim; seeds and
+talks are robustness checks asking other questions (Table~\ref{tab:protocol}).
+
+\paragraph{Adapter training randomness (second registration).} We registered the same endpoints for five adapters
+trained with the same recipe and different seeds (Table~\ref{tab:v10-seeds-main}, Appendix~\ref{app:v11}). Averaged over the seeds, E1 is +0.36/+1.10/+2.13 (Holm $p{=}0.139, p{=}0.004, p{<}0.001$): the mean gain stays significant on RealSI Zh$\rightarrow$En and ACL60/60 but not on RealSI En$\rightarrow$Zh; every seed is ahead on all three test sets (the worst by +0.003/+0.65/+1.66), so on RealSI En$\rightarrow$Zh two of five adapters are barely ahead.
+
+\paragraph{Where the speech gain comes from.} The committed text, scored when it was heard, reproduces the
+En$\rightarrow$Zh speech gain (+0.76 vs.\ +0.76) and +0.50 of the +0.78 in Zh$\rightarrow$En (Table~\ref{tab:v10-decomp}):
+the gain is in what is committed and when it is heard. Timed at commit it is not significant (+0.57/+0.19;
+Table~\ref{tab:v11-axes}): that axis ignores the queue, which is what \qabc{} spends on waiting, so we claim a better
+operating point on the heard time line. Early units are not less reliable: at equal LAAL (2.0--2.5\,s) fewer of
+\qabc's early units leave the whole-utterance translation (59--67\% vs.\ 61--73\%) and fewer numbers and negations
+change (rule-based; Appendix~\ref{app:v11}).
+
+In SimulS2ST-Omni's latency tiers \qabc{} is above LA2 in 15 of 16 (Table~\ref{tab:tiers-main}).
+
+\subsection{Which part of \qabc{} matters}
+\label{sec:res-bayes}
+
+\paragraph{Amortized vs.\ test-time posterior.} With a constant risk, the amortized posterior gains +1.53 over LA2 on
+ACL60/60 against +0.83 for the frozen-Thinker one (\ttb), and the two are on par on RealSI (Table~\ref{tab:range}).
+
+\paragraph{Queue-aware threshold.} Adding the queue to the same posterior helps in all ten matched RealSI pairs, by up
+to +2.96/+2.33 ASR-BLEU where the Talker is most often still speaking (four significant after Holm;
+Table~\ref{tab:queue}), and improves all three adapters (Table~\ref{tab:v2-seeds}) at no cost; without it the registered RealSI gains drop to +0.59/+0.07 (not significant).
+
+\paragraph{Controls.} On the adapted Thinker's own drafts ($\wait$ banned), \qabc's rule beats LocalAgreement by +2.01
+BLEU and 0.30\,s in En$\rightarrow$Zh (Holm $p{<}0.001$) and is on par in Zh$\rightarrow$En (+0.17), so the
+En$\rightarrow$Zh gain is the rule, not the adapter's translation; a non-Bayesian queue gate does not help
+LocalAgreement (Table~\ref{tab:controls}). Against a binary queue gate on the same posterior (registered) the derived
+threshold gives +0.35/$-$0.26/+0.24 (Holm $p{\ge}0.06$; Table~\ref{tab:v10-gate}), so it is not shown to beat the gate. The test had little room: the rules differ on 3.8\% of reads, since most reads see no queue or a full window,
+where they coincide (Table~\ref{tab:v11-rules}); the gate switches where $D_k$ reaches 0, a discretised $\tau(q)$.
+
+\paragraph{The rule itself.} On the same posterior and drafts, the exact threshold, the global argmin and a Platt
+recalibration lower dev quality; only the within-block delay of Remark~\ref{rem:block} passes the dev gate, and leads the
+deployed rule on the test sets by +0.19/+0.37/+0.32, none significant (Table~\ref{tab:v10-rules}).
+
+\subsection{One clock per recording (third registration)}
+\label{sec:res-cont}
+
+We also decoded each RealSI recording on one clock, carrying the tracked queue across sentences so that decisions see
+the backlog (Appendix~\ref{app:v11}); no throughput control passed the dev ASR-BLEU gate. \qabc{} then sees a full
+window of queue on 53--58\% of reads (14--15\% under sentence reset) and holds: 57--60\% of a sentence goes into its
+final block at $\Delta{=}0.5$ (LA2: 31--34\%), the backlog drifts 1.1--1.8\,s/min (LA2: 0.2--0.9), and its continuous
+LAAL starts at 7.4/7.9\,s, above the 5\,s range registered for H1/H2, which therefore cannot be computed
+(Table~\ref{tab:v11-cont}). On the common range \qabc{} is not ahead of LocalAgreement ($-$0.45/$-$0.07, $p{=}0.70/0.53$,
+talks resampled). Queued time is free only while the queue drains; when the Talker cannot keep up it never does.
+Our claims are for the sentence-level protocol.
+
+\subsection{Remaining headroom and the Zh$\rightarrow$En gap}
+\label{sec:res-zh2en}
+\label{sec:analysis}
+
+An oracle that commits each read's stable length is within 0.1--1.2 BLEU of offline at 1.6--1.9\,s, where
+LocalAgreement loses 2.7--6.2 (Table~\ref{tab:oracle}). The weaker Zh$\rightarrow$En text result lies in the posterior,
+not the drafts (Appendix~\ref{app:zh2en}): \qabc{} commits prematurely in 5--10 points more sentences than LocalAgreement
+on the same drafts, mostly where Chinese defers the predicate English needs first.\label{sec:res-fluency} \flu{} halves abrupt pauses at 0.47 ASR-BLEU (Tables~\ref{tab:fluency}, \ref{tab:fr}).

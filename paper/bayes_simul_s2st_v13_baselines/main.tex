@@ -1,0 +1,98 @@
+% When to Speak: Queue-Aware Amortized Bayesian Commitment for Simultaneous Speech-to-Speech Translation (v11, ICML 2026 format)
+% Build: tectonic main.tex   (or: pdflatex main && bibtex main && pdflatex main && pdflatex main)
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Initial blind version submitted for review:
+\usepackage{icml2026}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{inconsolata}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{bm}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\qabc}{\textsc{QABC}}
+\newcommand{\qabcc}{\textsc{QABC}\ensuremath{_\Delta}}
+\newcommand{\abc}{\textsc{ABC}}
+\newcommand{\sdr}{\textsc{SDR}}
+\newcommand{\ttb}{\textsc{TTB}}
+\newcommand{\flu}{\textsc{FR}}
+\newcommand{\lat}{\mathrm{LAAL}}
+\newcommand{\wait}{\langle\mathrm{wait}\rangle}
+\definecolor{frozen}{HTML}{4C78A8}
+\definecolor{trained}{HTML}{E4572E}
+\definecolor{decision}{HTML}{2E8B57}
+\definecolor{cLA}{HTML}{7F7F7F}
+\definecolor{cTTB}{HTML}{4C78A8}
+\definecolor{cABC}{HTML}{8DAA57}
+\definecolor{cSDR}{HTML}{E4572E}
+
+\icmltitlerunning{Queue-Aware Amortized Bayesian Commitment for Simultaneous S2ST}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{When to Speak: Queue-Aware Amortized Bayesian Commitment\\
+    for Simultaneous Speech-to-Speech Translation}
+
+  \icmlsetsymbol{equal}{*}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{anon}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{anon}{Anonymous Institution}
+
+  \icmlcorrespondingauthor{Anonymous Authors}{anon@example.com}
+
+  \icmlkeywords{Simultaneous Translation, Bayesian Decision Theory, Amortized Inference, Speech-to-Speech Translation}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/method}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/conclusion}
+
+\input{sections/impact}
+
+\bibliography{references}
+\bibliographystyle{icml2026}
+
+\newpage
+\appendix
+\input{sections/appendix}
+\input{sections/appendix_v10}
+\input{sections/appendix_v11}
+
+\end{document}

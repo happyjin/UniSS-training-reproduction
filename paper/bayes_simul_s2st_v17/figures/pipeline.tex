@@ -1,0 +1,58 @@
+\begin{figure*}[t]
+\centering
+\resizebox{0.6\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\small,
+  >={Stealth[length=2.2mm]},
+  box/.style={draw, rounded corners=2pt, minimum height=9mm, align=center, inner sep=3pt, line width=0.7pt},
+  fz/.style={box, draw=frozen, fill=frozen!10},
+  tr/.style={box, draw=trained, fill=trained!12},
+  dc/.style={box, draw=decision, fill=decision!12},
+  io/.style={box, draw=black!50, fill=black!4},
+  lab/.style={font=\scriptsize, align=center, text=black!70},
+  arr/.style={->, line width=0.7pt, draw=black!70},
+]
+% main row: audio in, Thinker, draft
+\node[io, minimum width=21mm] (src) at (0,0) {Source speech\\[-1pt]{\scriptsize $\mathbf{x}_{1:t_k}$, read every $\Delta$\,s}};
+\node[fz, minimum width=24mm] (enc) at (3.4,0) {Audio encoder\\[-1pt]{\scriptsize (Qwen3-Omni, frozen)}};
+\node[fz, minimum width=33mm, minimum height=15mm] (llm) at (7.0,0) {Thinker LLM\\[-1pt]{\scriptsize 30B-A3B MoE, 48 layers (frozen)}};
+\node[tr, minimum width=33mm, minimum height=6mm, inner sep=1.5pt, anchor=north] (lora) at (7.0,-0.85) {\scriptsize LoRA $\theta$: amortized posterior (\S\ref{sec:abc})};
+\node[io, minimum width=33mm] (ctx) at (7.0,1.5) {Committed text $\mathbf{c}_k$};
+\node[io, minimum width=30mm] (draft) at (11.0,0) {Draft $\mathbf{d}_k$ + $\wait$ hazard\\[-1pt]{\scriptsize $\rho_{\theta,k}(u)=1-h_\theta(u\mid o_k)$}};
+% training-time inference (left, below)
+\node[tr, minimum width=46mm] (train) at (2.6,-2.45) {Training-time inference (once)\\[-1pt]{\scriptsize labels $S_k$ from the full-context Thinker;}\\[-1pt]{\scriptsize stopping NLL $=\mathbb{E}\,\mathrm{KL}(p\,\|\,p_\theta)+H$ (Prop.~\ref{prop:kl})}};
+% test-time decision row
+\node[dc, minimum width=30mm] (dec) at (11.0,-2.35) {Bayes action\\[-1pt]{\scriptsize commit $u{+}1$ iff $\rho_{\theta,k}(u)>\tau(q_k)$}};
+\node[dc, minimum width=34mm] (sdr) at (11.0,-4.05) {Queue-aware risk\\[-1pt]{\scriptsize $D_k=\max(0,\Delta-q_k)$, no training}};
+\node[fz, minimum width=27mm] (talker) at (15.0,-2.35) {Talker (UniSS)\\[-1pt]{\scriptsize fine-tuned once, fixed}};
+\node[fz, minimum width=27mm] (codec) at (15.0,-0.85) {BiCodec decoder\\[-1pt]{\scriptsize (frozen)}};
+\node[io, minimum width=27mm] (out) at (15.0,0.7) {Target speech};
+% arrows
+\draw[arr] (src) -- (enc);
+\draw[arr] (enc) -- (llm);
+\draw[arr] (ctx) -- (llm);
+\draw[arr] (llm) -- (draft);
+\draw[arr] (draft) -- node[lab, right] {$\rho_{\theta,k}(u)$} (dec);
+\draw[arr] (sdr) -- node[lab, right] {$\tau(q_k)$} (dec);
+\draw[arr] (dec) -- node[lab, above] {block $a_k$} (talker);
+\draw[arr] (talker) -- (codec);
+\draw[arr] (codec) -- (out);
+\draw[arr, dashed] (talker.north west) -- ++(-0.45,0) |- node[lab, pos=0.25, left] {queue $q_k$} (sdr.north east);
+\draw[arr, dashed] (dec.north east) -- ++(0.55,0) -- (13.05,2.3) -- node[lab, above, pos=0.5] {committed block appended: $\mathbf{c}_{k+1}=\mathbf{c}_k\oplus\mathbf{d}_{k,1:a_k}$} (7.0,2.3) -- (ctx.north);
+\draw[arr, densely dotted] (train.north) |- (lora.west);
+% legend
+\node[fz, minimum height=3.5mm, minimum width=6mm, inner sep=1pt] (l1) at (-0.7,2.3) {};
+\node[right=1mm of l1, font=\scriptsize] {frozen};
+\node[tr, minimum height=3.5mm, minimum width=6mm, inner sep=1pt, below=1.2mm of l1] (l2) {};
+\node[right=1mm of l2, font=\scriptsize] {trained once (posterior)};
+\node[dc, minimum height=3.5mm, minimum width=6mm, inner sep=1pt, below=1.2mm of l2] (l3) {};
+\node[right=1mm of l3, font=\scriptsize] {test-time Bayes decision (no parameters)};
+\end{tikzpicture}}
+\caption{\qabc{} in the simultaneous Thinker--Talker pipeline. At training time (red) a LoRA adapter learns the posterior
+over how much of the draft survives, from labels produced by the same Thinker on whole utterances. At test time
+(green), after every read the adapted Thinker drafts a continuation whose wait-marker hazard gives the survival
+probability $\rho_{\theta,k}(u)$; the Bayes action commits the leading units that exceed a threshold set by the speech
+queue; the block is spoken by the Talker and appended to the Thinker's context. One greedy decoding pass with a bias on
+$\wait$ evaluates the posterior and the threshold together.}
+\label{fig:pipeline}
+\end{figure*}

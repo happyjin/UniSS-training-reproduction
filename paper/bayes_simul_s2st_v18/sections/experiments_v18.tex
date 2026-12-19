@@ -1,0 +1,105 @@
+\section{Experiments}
+\label{sec:experiments}
+\label{sec:results}
+
+We ask (i)~whether \qabc{} improves the quality--latency trade-off over agreement policies on the same models
+(\S\ref{sec:res-realsi}), (ii)~whether the gain comes from the queue-aware rule, where Corollary~\ref{cor:shift-prior}
+says it should (\S\ref{sec:res-queue}), and (iii)~whether it needs the amortized posterior (\S\ref{sec:res-amort}).
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Data and benchmarks.} The \qabc{} adapter is trained on 235k reads from 39k training utterances disjoint from
+all test sets, and its checkpoint and settings are chosen on 805 held-out utterances
+(Appendices~\ref{app:data} and~\ref{app:train}). We evaluate simultaneous S2ST on RealSI~\citep{cheng2024realsi}, spontaneous
+speech from ten domains (346 En$\rightarrow$Zh and 431 Zh$\rightarrow$En sentences), at the sentence level as
+SimulS2ST-Omni does, with the playback queue reset at every sentence; long-form En$\rightarrow$Zh simultaneous S2TT on
+ACL60/60-dev~\citep{salesky2023evaluating} (five talks, 58\,min), where the policies run exactly as for speech with the
+queue simulated at the speech rate; and offline S2ST on CVSS-T test.
+
+\paragraph{Models and baselines.} The Thinker is Qwen3-Omni-30B-A3B-Instruct~\citep{xu2025qwen3omni} with greedy
+decoding, to which \qabc{} adds a LoRA adapter~\citep{hu2022lora}; the Talker is UniSS~\citep{uniss2025} (1.5B), further
+trained to continue block by block in the source speaker's voice~\citep{wang2025spark}. On this Thinker and Talker we
+compare LocalAgreement
+(LA2)~\citep{liu2020low,polak2022cuni}, Hold-$n$, which withholds the last $n$ units, and Vote, the prefix shared by eight
+sampled drafts~\citep{wang2024simultaneous}. External systems run with our protocol from their released weights are
+SeamlessStreaming~\citep{seamless2023}, X-Translator~\citep{zhao2026xtranslator} and Hy-SimulMT~\citep{hy2026simulmt},
+whose text is spoken by Qwen3-TTS~\citep{qwen2026qwen3tts}; SimulS2ST-Omni~\citep{he2026simuls2st} and
+LiveInterpret~2.0~\citep{cheng2025liveinterpret} are quoted from their papers (Appendix~\ref{app:baselines}).
+
+\paragraph{Metrics.} Speech quality is ASR-BLEU with Whisper-large-v3~\citep{radford2023robust} for English,
+Paraformer~\citep{gao2022paraformer} for Chinese and sacreBLEU~\citep{post2018call}. Latency is segment
+LAAL~\citep{papi2022over}, every unit timed at the playback start of its block, and StreamLAAL~\citep{papi2024streamatt} on
+ACL60/60; computation is excluded, as in SimulEval. E1 is the mean quality gain at equal latency up to 3\,s and E2 the
+mean latency saved at equal quality, both with paired-bootstrap intervals. The primary comparison, its endpoints and its test were fixed before the test sets were run
+(Appendix~\ref{app:protocol}).
+
+\subsection{Quality--Latency Trade-off}
+\label{sec:res-realsi}
+\label{sec:res-offline}
+
+\input{figures/curves}
+\input{tables/tiers}
+\input{tables/primary}
+
+\paragraph{\qabc{} improves on LocalAgreement, most at low latency.} Figure~\ref{fig:curves} and
+Table~\ref{tab:realsi-main} compare all systems. \qabc{} is the only policy on our models that reaches the lowest tier on
+every test set, and it leads every system we ran in RealSI En$\rightarrow$Zh (by 0.8 ASR-BLEU over LocalAgreement at the
+2-second tier) and on ACL60/60; in RealSI Zh$\rightarrow$En it leads in tiers m1--m3, while LocalAgreement is ahead in m4.
+The gains concentrate below about 2.5\,s, where the queue most often hides waiting. External systems differ in model
+size, decoding and speech generator, so they give context; the policy comparison is with LA2, Hold-$n$ and Vote on our
+Thinker and Talker.
+
+\paragraph{The preregistered comparison is significant; one direction is sensitive to the adapter seed.} The
+pre-specified single-adapter comparison (Table~\ref{tab:primary}) improves equal-latency quality over LocalAgreement on
+all three test sets, by 2.63 BLEU on ACL60/60, significantly after correction for the three test sets
+(Appendix~\ref{app:protocol}). Across five training seeds every adapter is ahead and the mean gains remain positive, but
+the interval includes zero for RealSI En$\rightarrow$Zh, so the evidence for that direction is sensitive to adapter
+training. No single talk drives the gains (Appendix~\ref{app:robust}).
+
+\paragraph{The adapter preserves offline translation quality.} On CVSS-T (Table~\ref{tab:cvss}) the shared Thinker and
+Talker translate whole utterances above the S2ST systems and SimulS2ST-Omni, as expected from a much larger Thinker,
+which fixes the quality that simultaneous policies can at best approach. The \qabc{} adapter, trained on prefixes of
+the model's own outputs (Eq.~\eqref{eq:target}), leaves it intact (+0.5/+0.9 ASR-BLEU).
+
+\subsection{Effect of the Queue-Aware Rule}
+\label{sec:res-queue}
+
+\input{figures/queue_effect}
+
+\paragraph{The queue helps where the theory says it should.} Corollary~\ref{cor:shift-prior} predicts that the queue
+matters only while earlier speech is still playing. Against its constant-delay variant \qabcc{} on the same posterior
+(Figure~\ref{fig:queue}a; $\Delta\in\{0.5,1\}$\,s, $b_0\in\{-1,0,1\}$, latencies within 0.05\,s), the queue-aware
+threshold is ahead in all ten matched settings, most at the shortest read window and the lowest latency, where the Talker
+is most often still speaking (up to +3.0 ASR-BLEU; Table~\ref{tab:queue}, Appendix~\ref{app:queue}). The prediction also holds as a dose--response: scaling the speech rate
+$r$ of the queue model (Eq.~\eqref{eq:queue}) by 0.75--1.25 predicts a longer queue, and the gain grows with it in both
+directions (Figure~\ref{fig:queue}b).
+
+\paragraph{The gain comes from the decision, and only through the posterior.} Two controls on the committed text (E1
+over LocalAgreement's 15 read windows) separate the rule from its ingredients. On the adapted Thinker's own drafts,
+\qabc's rule still beats LocalAgreement by 2.01 BLEU in En$\rightarrow$Zh and is on par in Zh$\rightarrow$En (+0.17), so
+the gain comes from the decision rather than from changed translations. Letting LocalAgreement commit nothing while a
+read window of speech is queued changes it by only +0.01/+0.07, so the queue pays off only through the posterior. These results show that the queue-aware threshold beats a constant-delay one on the learned
+posterior, not that its exact form beats every simpler queue-aware one.
+
+\subsection{Effect of Amortized Learning}
+\label{sec:res-amort}
+
+\input{tables/range}
+
+\paragraph{Amortization gives a calibrated posterior at lower cost.} Table~\ref{tab:range} compares, with a constant
+delay, the amortized posterior (\qabcc) with \ttb, estimated at test time on the frozen Thinker. The
+amortized posterior is ahead on ACL60/60 and RealSI En$\rightarrow$Zh, \ttb{} on RealSI Zh$\rightarrow$En, and adding
+the queue (\qabc) raises the gain on all three test sets. This compares complete posteriors rather than amortization
+alone: \ttb{} also differs in its labels (agreement among samples rather than full-context stable lengths) and its
+capacity (an MLP prior on 17 features). Theorem~\ref{thm:regret} ties decision regret to how well the posterior is
+fitted, and the fit shows in calibration: test-time estimates are badly over-confident (ECE 0.242 on held-out reads),
+whereas the amortized posterior stays calibrated on \qabc's own test reads (ECE 0.082/0.109;
+Appendix~\ref{app:posterior}). \qabc{} also has the lowest Thinker cost: one greedy pass takes 57--59\,ms per read on one
+H200, against 72--76\,ms for LocalAgreement, 132--136\,ms for \ttb{}, which needs a second draft, and 107--135\,ms for
+Vote (Talker excluded; \S\ref{sec:decode}).
+
+\paragraph{Full-context labels outperform consensus labels.} Replacing the labels of Eq.~\eqref{eq:target} by the
+agreement among sampled outputs (two training runs) lowers committed-text BLEU in seven of the eight direction--budget
+pairs, by up to 2.2 BLEU (Table~\ref{tab:ablation}, Appendix~\ref{app:posterior}): the posterior should learn whether more audio would change a unit,
+not whether samples agree. Across four checkpoints of one run the standard deviation is at most 0.61 BLEU.

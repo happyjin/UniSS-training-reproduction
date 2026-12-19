@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+ & Rate & \qabcc{} & \qabc & Gain & $p$ \\
+\midrule
+En$\rightarrow$Zh & $r\times0.75$ & 24.63\,{\scriptsize(1.30)} & 25.59\,{\scriptsize(1.28)} & \textbf{+0.97} & <.001 \\
+ & $r\times1$ & 24.63\,{\scriptsize(1.30)} & 26.12\,{\scriptsize(1.29)} & \textbf{+1.49} & 0.002 \\
+ & $r\times1.25$ & 24.63\,{\scriptsize(1.30)} & 27.15\,{\scriptsize(1.38)} & \textbf{+2.52} & <.001 \\
+\midrule
+Zh$\rightarrow$En & $r\times0.75$ & 18.65\,{\scriptsize(1.31)} & 19.10\,{\scriptsize(1.31)} & +0.45 & 0.314 \\
+ & $r\times1$ & 18.65\,{\scriptsize(1.31)} & 19.74\,{\scriptsize(1.32)} & +1.09 & 0.090 \\
+ & $r\times1.25$ & 18.65\,{\scriptsize(1.31)} & 20.07\,{\scriptsize(1.40)} & \textbf{+1.42} & 0.039 \\
+\bottomrule
+\end{tabular}}
+\caption{Sensitivity of the queue-aware risk to the speech rate $r$ of Eq.~\eqref{eq:queue} ($\Delta{=}0.5$\,s, $b_0{=}0$, one talker
+seed): ASR-BLEU (segment LAAL, s) of plain \qabcc{} and \qabc, paired bootstrap, one-sided $p$. A larger $r$ predicts a
+longer queue, so the policy waits more.}
+\label{tab:v2-rate}
+\end{table}

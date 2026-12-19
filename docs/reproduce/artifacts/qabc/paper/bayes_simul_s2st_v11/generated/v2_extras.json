@@ -1,0 +1,814 @@
+{
+ "text": {
+  "en2zh": {
+   "LA2": [
+    28.66,
+    29.86,
+    31.03,
+    31.56
+   ],
+   "Hold-$n$": [
+    21.44,
+    26.67,
+    27.97,
+    29.78
+   ],
+   "Vote": [
+    null,
+    null,
+    null,
+    30.39
+   ],
+   "\\ttb{} ($\\beta{=}4$)": [
+    26.85,
+    29.12,
+    29.12,
+    30.97
+   ],
+   "\\abc{} (s0)": [
+    25.91,
+    29.12,
+    31.4,
+    32.03
+   ],
+   "\\abc+\\sdr{} (s0)": [
+    27.87,
+    29.68,
+    31.84,
+    31.9
+   ],
+   "\\ttb{} ($\\beta{=}0$, prior only)": [
+    null,
+    null,
+    30.53,
+    30.53
+   ],
+   "\\ttb{} ($\\beta{=}2$)": [
+    27.54,
+    27.54,
+    30.51,
+    30.51
+   ],
+   "\\ttb{} ($\\beta{=}8$)": [
+    26.68,
+    28.92,
+    30.08,
+    30.08
+   ],
+   "\\abc{} step 200": [
+    27.62,
+    29.05,
+    31.45,
+    31.9
+   ],
+   "\\abc{} step 400": [
+    28.29,
+    30.17,
+    31.24,
+    31.51
+   ],
+   "\\abc{} step 600": [
+    28.22,
+    29.89,
+    31.46,
+    32.15
+   ],
+   "\\abc{} step 800": [
+    27.69,
+    29.78,
+    31.5,
+    31.96
+   ],
+   "consensus labels (run 1)": [
+    25.04,
+    27.16,
+    28.67,
+    30.76
+   ],
+   "consensus labels (run 2)": [
+    28.19,
+    29.4,
+    29.85,
+    29.85
+   ]
+  },
+  "zh2en": {
+   "LA2": [
+    null,
+    20.76,
+    22.21,
+    23.58
+   ],
+   "Hold-$n$": [
+    17.18,
+    20.3,
+    21.18,
+    21.87
+   ],
+   "Vote": [
+    null,
+    null,
+    null,
+    23.41
+   ],
+   "\\ttb{} ($\\beta{=}4$)": [
+    null,
+    20.66,
+    22.47,
+    23.3
+   ],
+   "\\abc{} (s0)": [
+    20.27,
+    21.42,
+    21.42,
+    22.65
+   ],
+   "\\abc+\\sdr{} (s0)": [
+    19.18,
+    20.99,
+    22.07,
+    22.76
+   ],
+   "\\ttb{} ($\\beta{=}0$, prior only)": [
+    null,
+    null,
+    null,
+    24.21
+   ],
+   "\\ttb{} ($\\beta{=}2$)": [
+    null,
+    21.86,
+    21.86,
+    22.8
+   ],
+   "\\ttb{} ($\\beta{=}8$)": [
+    20.08,
+    22.14,
+    23.01,
+    23.01
+   ],
+   "\\abc{} step 200": [
+    20.31,
+    21.51,
+    21.51,
+    23.32
+   ],
+   "\\abc{} step 400": [
+    19.53,
+    21.22,
+    22.7,
+    22.97
+   ],
+   "\\abc{} step 600": [
+    20.56,
+    21.33,
+    22.76,
+    23.74
+   ],
+   "\\abc{} step 800": [
+    19.98,
+    21.72,
+    22.72,
+    23.42
+   ],
+   "consensus labels (run 1)": [
+    18.04,
+    20.22,
+    21.48,
+    22.81
+   ],
+   "consensus labels (run 2)": [
+    18.92,
+    20.97,
+    21.94,
+    21.94
+   ]
+  }
+ },
+ "rate": {
+  "en2zh rate x0.75: plain vs SDR": {
+   "sentences": 346,
+   "a_bleu": 24.63,
+   "b_bleu": 25.59,
+   "diff": 0.966,
+   "ci95": [
+    0.342,
+    1.61
+   ],
+   "p_b_not_better": 0.0,
+   "seeds": [
+    1,
+    1
+   ]
+  },
+  "en2zh rate x1: plain vs SDR": {
+   "sentences": 346,
+   "a_bleu": 24.63,
+   "b_bleu": 26.12,
+   "diff": 1.49,
+   "ci95": [
+    0.58,
+    2.357
+   ],
+   "p_b_not_better": 0.002,
+   "seeds": [
+    1,
+    1
+   ]
+  },
+  "en2zh rate x1.25: plain vs SDR": {
+   "sentences": 346,
+   "a_bleu": 24.63,
+   "b_bleu": 27.15,
+   "diff": 2.52,
+   "ci95": [
+    1.544,
+    3.569
+   ],
+   "p_b_not_better": 0.0,
+   "seeds": [
+    1,
+    1
+   ]
+  },
+  "zh2en rate x0.75: plain vs SDR": {
+   "sentences": 431,
+   "a_bleu": 18.65,
+   "b_bleu": 19.1,
+   "diff": 0.453,
+   "ci95": [
+    -1.249,
+    2.363
+   ],
+   "p_b_not_better": 0.314,
+   "seeds": [
+    1,
+    1
+   ]
+  },
+  "zh2en rate x1: plain vs SDR": {
+   "sentences": 431,
+   "a_bleu": 18.65,
+   "b_bleu": 19.74,
+   "diff": 1.088,
+   "ci95": [
+    -0.331,
+    2.719
+   ],
+   "p_b_not_better": 0.09,
+   "seeds": [
+    1,
+    1
+   ]
+  },
+  "zh2en rate x1.25: plain vs SDR": {
+   "sentences": 431,
+   "a_bleu": 18.65,
+   "b_bleu": 20.07,
+   "diff": 1.423,
+   "ci95": [
+    -0.089,
+    3.121
+   ],
+   "p_b_not_better": 0.039,
+   "seeds": [
+    1,
+    1
+   ]
+  }
+ },
+ "rate_latency": {
+  "en2zh|plain": 1.3,
+  "en2zh|x0.75": 1.28,
+  "en2zh|x1": 1.29,
+  "en2zh|x1.25": 1.38,
+  "zh2en|plain": 1.31,
+  "zh2en|x0.75": 1.31,
+  "zh2en|x1": 1.32,
+  "zh2en|x1.25": 1.4
+ },
+ "seeds": {
+  "en2zh": {
+   "ABC-s0-LA2": [
+    0.421,
+    [
+     -0.587,
+     1.189
+    ],
+    0.24
+   ],
+   "ABC-s1-LA2": [
+    -0.006,
+    [
+     -0.872,
+     0.847
+    ],
+    0.517
+   ],
+   "ABC-s2-LA2": [
+    -1.352,
+    [
+     -2.355,
+     -0.378
+    ],
+    0.999
+   ],
+   "ABCSDR-s0-LA2": [
+    0.77,
+    [
+     -0.191,
+     1.53
+    ],
+    0.051
+   ],
+   "ABCSDR-s1-LA2": [
+    0.195,
+    [
+     -0.608,
+     1.068
+    ],
+    0.304
+   ],
+   "ABCSDR-s2-LA2": [
+    -0.661,
+    [
+     -1.52,
+     0.227
+    ],
+    0.918
+   ]
+  },
+  "zh2en": {
+   "ABC-s0-LA2": [
+    -0.115,
+    [
+     -1.182,
+     0.906
+    ],
+    0.595
+   ],
+   "ABC-s1-LA2": [
+    -0.463,
+    [
+     -1.778,
+     0.687
+    ],
+    0.771
+   ],
+   "ABC-s2-LA2": [
+    0.234,
+    [
+     -0.949,
+     1.314
+    ],
+    0.342
+   ],
+   "ABCSDR-s0-LA2": [
+    0.267,
+    [
+     -0.645,
+     1.292
+    ],
+    0.246
+   ],
+   "ABCSDR-s1-LA2": [
+    -0.236,
+    [
+     -1.168,
+     0.832
+    ],
+    0.642
+   ],
+   "ABCSDR-s2-LA2": [
+    0.739,
+    [
+     -0.288,
+     1.762
+    ],
+    0.089
+   ]
+  },
+  "acl": {
+   "ABC-s0-LA2": [
+    1.531,
+    [
+     0.36,
+     2.778
+    ],
+    0.003
+   ],
+   "ABC-s1-LA2": [
+    1.839,
+    [
+     0.696,
+     3.106
+    ],
+    0.0
+   ],
+   "ABC-s2-LA2": [
+    1.813,
+    [
+     0.67,
+     3.071
+    ],
+    0.001
+   ],
+   "ABCSDR-s0-LA2": [
+    1.631,
+    [
+     0.415,
+     2.845
+    ],
+    0.004
+   ],
+   "ABCSDR-s1-LA2": [
+    1.95,
+    [
+     0.778,
+     3.145
+    ],
+    0.0
+   ],
+   "ABCSDR-s2-LA2": [
+    1.914,
+    [
+     0.691,
+     3.089
+    ],
+    0.0
+   ]
+  }
+ },
+ "ca": {
+  "la2_en2zh_w1": {
+   "sentences": 100,
+   "read_ms_mean": 71.9,
+   "read_ms_p90": 97.4,
+   "text_laal_s": 2.26,
+   "text_ca_laal_s": 2.338,
+   "speech_laal_s": 3.173,
+   "speech_ca_laal_s": 3.248,
+   "last_commit_backlog_s": 0.082,
+   "talker_ms": 0.0
+  },
+  "la2_zh2en_w1": {
+   "sentences": 100,
+   "read_ms_mean": 76.0,
+   "read_ms_p90": 98.9,
+   "text_laal_s": 2.413,
+   "text_ca_laal_s": 2.498,
+   "speech_laal_s": 3.504,
+   "speech_ca_laal_s": 3.584,
+   "last_commit_backlog_s": 0.083,
+   "talker_ms": 0.0
+  },
+  "op4b-b1_en2zh_w1": {
+   "sentences": 100,
+   "read_ms_mean": 57.4,
+   "read_ms_p90": 73.8,
+   "text_laal_s": 2.001,
+   "text_ca_laal_s": 2.071,
+   "speech_laal_s": 3.195,
+   "speech_ca_laal_s": 3.268,
+   "last_commit_backlog_s": 0.116,
+   "talker_ms": 0.0
+  },
+  "op4b-b1_zh2en_w1": {
+   "sentences": 100,
+   "read_ms_mean": 58.6,
+   "read_ms_p90": 81.9,
+   "text_laal_s": 1.79,
+   "text_ca_laal_s": 1.867,
+   "speech_laal_s": 3.112,
+   "speech_ca_laal_s": 3.175,
+   "last_commit_backlog_s": 0.099,
+   "talker_ms": 0.0
+  },
+  "swb-q-b1_en2zh_w1": {
+   "sentences": 100,
+   "read_ms_mean": 59.2,
+   "read_ms_p90": 75.8,
+   "text_laal_s": 2.143,
+   "text_ca_laal_s": 2.215,
+   "speech_laal_s": 3.226,
+   "speech_ca_laal_s": 3.295,
+   "last_commit_backlog_s": 0.119,
+   "talker_ms": 0.0
+  },
+  "swb-q-b1_zh2en_w1": {
+   "sentences": 100,
+   "read_ms_mean": 58.2,
+   "read_ms_p90": 84.0,
+   "text_laal_s": 1.873,
+   "text_ca_laal_s": 1.945,
+   "speech_laal_s": 3.096,
+   "speech_ca_laal_s": 3.159,
+   "last_commit_backlog_s": 0.092,
+   "talker_ms": 0.0
+  },
+  "vote8g0.8_en2zh_w0.5": {
+   "sentences": 100,
+   "read_ms_mean": 134.7,
+   "read_ms_p90": 221.6,
+   "text_laal_s": 2.662,
+   "text_ca_laal_s": 2.74,
+   "speech_laal_s": 3.328,
+   "speech_ca_laal_s": 3.435,
+   "last_commit_backlog_s": 0.16,
+   "talker_ms": 0.0
+  },
+  "vote8g0.8_zh2en_w0.5": {
+   "sentences": 100,
+   "read_ms_mean": 106.6,
+   "read_ms_p90": 169.7,
+   "text_laal_s": 2.381,
+   "text_ca_laal_s": 2.499,
+   "speech_laal_s": 3.401,
+   "speech_ca_laal_s": 3.492,
+   "last_commit_backlog_s": 0.109,
+   "talker_ms": 0.0
+  },
+  "vr-t0.5_en2zh_w1": {
+   "sentences": 100,
+   "read_ms_mean": 131.6,
+   "read_ms_p90": 194.9,
+   "text_laal_s": 1.66,
+   "text_ca_laal_s": 1.794,
+   "speech_laal_s": 2.535,
+   "speech_ca_laal_s": 2.668,
+   "last_commit_backlog_s": 0.082,
+   "talker_ms": 0.0
+  },
+  "vr-t0.5_zh2en_w1": {
+   "sentences": 100,
+   "read_ms_mean": 135.8,
+   "read_ms_p90": 195.5,
+   "text_laal_s": 2.073,
+   "text_ca_laal_s": 2.249,
+   "speech_laal_s": 3.096,
+   "speech_ca_laal_s": 3.238,
+   "last_commit_backlog_s": 0.094,
+   "talker_ms": 0.0
+  }
+ },
+ "quality": {
+  "la2_m1|en2zh": {
+   "apcp": 2.776,
+   "sim_src": 0.78,
+   "laal_s": 3.25,
+   "start_offset_aligned_s_p50": 2.16,
+   "aligned_sentences": 346
+  },
+  "la2_m1|zh2en": {
+   "apcp": 2.844,
+   "sim_src": 0.885,
+   "laal_s": 3.6,
+   "start_offset_aligned_s_p50": 2.32,
+   "aligned_sentences": 431
+  },
+  "hold_m1|en2zh": {
+   "apcp": 2.661,
+   "sim_src": 0.759,
+   "laal_s": 2.23,
+   "start_offset_aligned_s_p50": 1.24,
+   "aligned_sentences": 346
+  },
+  "hold_m1|zh2en": {
+   "apcp": 2.827,
+   "sim_src": 0.875,
+   "laal_s": 2.48,
+   "start_offset_aligned_s_p50": 1.24,
+   "aligned_sentences": 431
+  },
+  "vote8g0.8_m0.5|en2zh": {
+   "apcp": 2.679,
+   "sim_src": 0.76,
+   "laal_s": 3.3,
+   "start_offset_aligned_s_p50": 1.08,
+   "aligned_sentences": 346
+  },
+  "vote8g0.8_m0.5|zh2en": {
+   "apcp": 2.74,
+   "sim_src": 0.867,
+   "laal_s": 3.94,
+   "start_offset_aligned_s_p50": 1.24,
+   "aligned_sentences": 430
+  },
+  "vr-t0.5_m1|en2zh": {
+   "apcp": 2.661,
+   "sim_src": 0.764,
+   "laal_s": 2.57,
+   "start_offset_aligned_s_p50": 1.24,
+   "aligned_sentences": 346
+  },
+  "vr-t0.5-zh_m1|zh2en": {
+   "apcp": 2.782,
+   "sim_src": 0.873,
+   "laal_s": 3.09,
+   "start_offset_aligned_s_p50": 2.16,
+   "aligned_sentences": 431
+  },
+  "op4b-b1_m1|en2zh": {
+   "apcp": 2.694,
+   "sim_src": 0.771,
+   "laal_s": 3.18,
+   "start_offset_aligned_s_p50": 1.24,
+   "aligned_sentences": 346
+  },
+  "op4b-b1-zh_m1|zh2en": {
+   "apcp": 2.816,
+   "sim_src": 0.878,
+   "laal_s": 3.26,
+   "start_offset_aligned_s_p50": 1.48,
+   "aligned_sentences": 431
+  },
+  "swb-q-b1_m1|en2zh": {
+   "apcp": 2.691,
+   "sim_src": 0.766,
+   "laal_s": 3.2,
+   "start_offset_aligned_s_p50": 1.24,
+   "aligned_sentences": 346
+  },
+  "swb-q-b1-zh_m1|zh2en": {
+   "apcp": 2.823,
+   "sim_src": 0.88,
+   "laal_s": 3.31,
+   "start_offset_aligned_s_p50": 1.48,
+   "aligned_sentences": 431
+  },
+  "op4b-b0_m0.5|en2zh": {
+   "apcp": 2.638,
+   "sim_src": 0.758,
+   "laal_s": 2.02,
+   "start_offset_aligned_s_p50": 0.74,
+   "aligned_sentences": 346
+  },
+  "op4b-b0-zh_m0.5|zh2en": {
+   "apcp": 2.74,
+   "sim_src": 0.868,
+   "laal_s": 2.27,
+   "start_offset_aligned_s_p50": 1.14,
+   "aligned_sentences": 431
+  },
+  "swb-q-b0_m0.5|en2zh": {
+   "apcp": 2.651,
+   "sim_src": 0.759,
+   "laal_s": 2.08,
+   "start_offset_aligned_s_p50": 0.74,
+   "aligned_sentences": 346
+  },
+  "swb-q-b0-zh_m0.5|zh2en": {
+   "apcp": 2.747,
+   "sim_src": 0.867,
+   "laal_s": 2.32,
+   "start_offset_aligned_s_p50": 1.11,
+   "aligned_sentences": 430
+  }
+ },
+ "baselines": {
+  "en2zh|Hold-LA2": [
+   -2.128,
+   [
+    -2.954,
+    -1.309
+   ],
+   1.0
+  ],
+  "en2zh|Vote-LA2": [
+   -1.759,
+   [
+    -2.787,
+    -0.625
+   ],
+   0.999
+  ],
+  "en2zh|Full-LA2": [
+   0.779,
+   [
+    -0.059,
+    1.547
+   ],
+   0.039
+  ],
+  "en2zh|LA2-Hold": [
+   2.128,
+   [
+    1.309,
+    2.954
+   ],
+   0.0
+  ],
+  "en2zh|Vote-Hold": [
+   -0.013,
+   [
+    -1.288,
+    1.293
+   ],
+   0.4639
+  ],
+  "en2zh|Full-Hold": [
+   2.906,
+   [
+    1.933,
+    3.784
+   ],
+   0.0
+  ],
+  "en2zh|LA2-Vote": [
+   1.759,
+   [
+    0.625,
+    2.787
+   ],
+   0.001
+  ],
+  "en2zh|Hold-Vote": [
+   0.013,
+   [
+    -1.293,
+    1.288
+   ],
+   0.5361
+  ],
+  "en2zh|Full-Vote": [
+   2.193,
+   [
+    0.921,
+    3.418
+   ],
+   0.001
+  ],
+  "zh2en|Hold-LA2": [
+   -1.224,
+   [
+    -2.158,
+    -0.445
+   ],
+   1.0
+  ],
+  "zh2en|Vote-LA2": [
+   -0.575,
+   [
+    -2.176,
+    0.528
+   ],
+   0.8528
+  ],
+  "zh2en|Full-LA2": [
+   0.585,
+   [
+    0.046,
+    1.283
+   ],
+   0.02
+  ],
+  "zh2en|LA2-Hold": [
+   1.224,
+   [
+    0.445,
+    2.158
+   ],
+   0.0
+  ],
+  "zh2en|Vote-Hold": [
+   1.309,
+   [
+    -0.534,
+    2.777
+   ],
+   0.0974
+  ],
+  "zh2en|Full-Hold": [
+   1.809,
+   [
+    0.999,
+    2.861
+   ],
+   0.0
+  ],
+  "zh2en|LA2-Vote": [
+   0.575,
+   [
+    -0.528,
+    2.176
+   ],
+   0.1472
+  ],
+  "zh2en|Hold-Vote": [
+   -1.309,
+   [
+    -2.777,
+    0.534
+   ],
+   0.9026
+  ],
+  "zh2en|Full-Vote": [
+   1.007,
+   [
+    -0.118,
+    2.418
+   ],
+   0.0422
+  ]
+ }
+}

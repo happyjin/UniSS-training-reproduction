@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+ & Measured & \multicolumn{3}{c}{$D_k$ (Eq.~\ref{eq:delay})} & \multicolumn{3}{c}{$D_k(u)$, within block} \\ \cmidrule(lr){3-5}\cmidrule(lr){6-8} & mean & mean & MAE & $r$ & mean & MAE & $r$ \\
+\midrule
+En$\rightarrow$Zh & 0.59 & 1.29 & 0.71 & 0.16 & 0.64 & 0.10 & 0.92 \\
+Zh$\rightarrow$En & 0.65 & 1.27 & 0.65 & 0.11 & 0.60 & 0.12 & 0.91 \\
+\bottomrule
+\end{tabular}}
+\caption{The delay that waiting one more read would have cost each committed unit, measured on the played speech (unit $i$ of a
+block of $n$ written at $t$ and played from $s$ for $d$ starts at $s+d\,i/n$; withheld, it would start at
+$\max(t+\Delta, s+d\,i/n)$), against the model's $D_k$ and the within-block $D_k(u)$; s0 \qabc{} runs at windows up to 3\,s,
+talker seed 0, unit-weighted. MAE in s; $r$: Pearson correlation.}
+\label{tab:v10-delay}
+\end{table}

@@ -1,0 +1,75 @@
+\begin{figure*}[t]
+\centering
+\pgfplotsset{
+  every axis/.style={width=0.355\textwidth, height=0.215\textwidth, grid=major, grid style={black!12},
+    xlabel style={font=\small}, ylabel style={font=\small}, tick label style={font=\scriptsize},
+    title style={font=\small}},
+  la/.style={cLA, mark=o, mark size=1.4pt, thick},
+  ttb/.style={cTTB, mark=square*, mark size=1.3pt, thick},
+  abc/.style={cABC, mark=triangle*, mark size=1.6pt, thick, dashed},
+  sdr/.style={cSDR, mark=*, mark size=1.5pt, very thick},
+  sdrlow/.style={cSDR, only marks, mark=diamond*, mark size=2.2pt},
+  omni/.style={black, mark=star, mark size=2.2pt, thick, densely dotted},
+  li/.style={black, only marks, mark=pentagon*, mark size=2.2pt},
+  hy/.style={violet, mark=diamond, mark size=2.2pt, thick, dashdotted},
+  ss/.style={brown, mark=x, mark size=2.2pt, thick, loosely dashed},
+  xt/.style={teal, mark=pentagon, mark size=2.2pt, thick, densely dashdotted},
+  hyq/.style={violet!55, mark=diamond*, mark size=1.8pt, thick, dotted},
+}
+\begin{tikzpicture}
+\begin{axis}[title={RealSI En$\rightarrow$Zh (S2ST)}, xlabel={segment LAAL (s)}, ylabel={ASR-BLEU},
+  xmin=1.0, xmax=3.2, ymin=18, ymax=32]
+\fill[black!4] (axis cs:3.0,18) rectangle (axis cs:3.2,32);
+\addplot[la] table[x=laal,y=bleu] {data/realsi_en2zh_LA2.dat};
+\addplot[sdr] table[x=laal,y=bleu] {data/realsi_en2zh_AmortRisk.dat};
+\addplot[sdrlow] table[x=laal,y=bleu] {data/realsi_en2zh_AmortRisk-b0.dat};
+\addplot[sdrlow] table[x=laal,y=bleu] {data/realsi_en2zh_AmortRisk-bm1.dat};
+\addplot[omni] table[x=laal,y=bleu] {data/realsi_en2zh_Omni.dat};
+\addplot[ss] table[x=laal,y=bleu] {data/realsi_en2zh_SeamlessStreaming.dat};
+\addplot[xt] table[x=laal,y=bleu] {data/realsi_en2zh_XTranslator.dat};
+\addplot[hyq] table[x=laal,y=bleu] {data/realsi_en2zh_HySimulMTQwen3TTS.dat};
+\node[anchor=north west, font=\tiny, inner sep=1.5pt, align=left] at (axis cs:1.0,32) {SeamlessStreaming (below axis):\\13.2--15.1 at 1.98--2.41\,s};
+\addplot[li] table[x=laal,y=bleu] {data/realsi_en2zh_LiveInterpret.dat};
+\end{axis}
+\end{tikzpicture}
+\hspace{-2mm}\hfill
+\begin{tikzpicture}
+\begin{axis}[title={RealSI Zh$\rightarrow$En (S2ST)}, xlabel={segment LAAL (s)},
+  xmin=1.0, xmax=3.2, ymin=13, ymax=25.5]
+\fill[black!4] (axis cs:3.0,13) rectangle (axis cs:3.2,25.5);
+\addplot[la] table[x=laal,y=bleu] {data/realsi_zh2en_LA2.dat};
+\addplot[sdr] table[x=laal,y=bleu] {data/realsi_zh2en_AmortRisk.dat};
+\addplot[sdrlow] table[x=laal,y=bleu] {data/realsi_zh2en_AmortRisk-b0.dat};
+\IfFileExists{data/realsi_zh2en_AmortRisk-bm1.dat}{\addplot[sdrlow] table[x=laal,y=bleu] {data/realsi_zh2en_AmortRisk-bm1.dat};}{}
+\addplot[omni] table[x=laal,y=bleu] {data/realsi_zh2en_Omni.dat};
+\addplot[ss] table[x=laal,y=bleu] {data/realsi_zh2en_SeamlessStreaming.dat};
+\addplot[xt] table[x=laal,y=bleu] {data/realsi_zh2en_XTranslator.dat};
+\addplot[hyq] table[x=laal,y=bleu] {data/realsi_zh2en_HySimulMTQwen3TTS.dat};
+\node[anchor=north west, font=\tiny, inner sep=1.5pt, align=left] at (axis cs:1.0,25.5) {LiveInterpret~2.0 (off axis):\\22.19 at 3.79\,s};
+\end{axis}
+\end{tikzpicture}
+\hspace{-2mm}\hfill
+\begin{tikzpicture}
+\begin{axis}[title={ACL60/60 En$\rightarrow$Zh (S2TT)}, xlabel={StreamLAAL (s)},
+  xmin=1.0, xmax=3.2, ymin=36, ymax=54.5,
+  legend to name=curvelegend, legend columns=5, legend style={font=\scriptsize, draw=none, /tikz/every even column/.append style={column sep=3pt}}]
+\fill[black!4] (axis cs:3.0,36) rectangle (axis cs:3.2,54.5);
+\addplot[la] table[x=laal,y=bleu] {data/acl_LA2.dat}; \addlegendentry{LA2}
+\addplot[sdr] table[x=laal,y=bleu] {data/acl_AmortRisk.dat}; \addlegendentry{\qabc}
+\addplot[sdrlow] coordinates {(10,0)}; \addlegendentry{\qabc, $b_0{\le}0$}
+\addplot[omni] table[x=laal,y=bleu] {data/acl_omni_Omni_Talker_beam4.dat}; \addlegendentry{SimulS2ST-Omni, beam 4}
+\addplot[black, mark=x, mark size=2pt, densely dashed] table[x=laal,y=bleu] {data/acl_omni_Omni_Talker_greedy.dat}; \addlegendentry{greedy}
+\addplot[li] coordinates {(10,0)}; \addlegendentry{LiveInterpret~2.0}
+\addplot[ss] coordinates {(10,0)}; \addlegendentry{SeamlessStreaming}
+\addplot[xt] coordinates {(10,0)}; \addlegendentry{X-Translator}
+\addplot[hyq] coordinates {(10,0)}; \addlegendentry{Hy-SimulMT + Qwen3-TTS}
+\end{axis}
+\end{tikzpicture}
+
+\vspace{2pt}\ref*{curvelegend}
+\caption{Quality--latency trade-offs up to 3\,s (shaded: beyond). RealSI: ASR-BLEU against segment LAAL, means over three talker
+seeds; ACL60/60: BLEU against StreamLAAL. SimulS2ST-Omni: reported numbers; LiveInterpret~2.0: ASR-BLEU reported by
+\citet{he2026simuls2st}, placed at the LAAL of its own paper. Hy-SimulMT (spoken by Qwen3-TTS),
+SeamlessStreaming and X-Translator are run with our protocol (Appendix~\ref{app:baselines}). Diamonds: \qabc{} with smaller base biases $b_0$.}
+\label{fig:curves}
+\end{figure*}

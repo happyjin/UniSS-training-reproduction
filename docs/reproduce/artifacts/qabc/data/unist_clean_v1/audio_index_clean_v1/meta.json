@@ -1,0 +1,43 @@
+{
+ "rows": 1396332,
+ "unique_rows": 1364103,
+ "scored": 1500000,
+ "dropped_by": {
+  "tgt_err": 40523,
+  "script": 1507,
+  "loop8": 20342,
+  "src_err": 22989,
+  "latin_missed": 1868
+ },
+ "thresholds": {
+  "max_tgt_err": 0.05,
+  "max_src_err": 0.3,
+  "codeswitch_weight": 4,
+  "bounds": {
+   "cmn": {
+    "rate": [
+     1.740506329113924,
+     5.868544600938967
+    ],
+    "dur_ratio": [
+     0.7748091603053435,
+     1.4078549848942599
+    ]
+   },
+   "eng": {
+    "rate": [
+     1.274787535410765,
+     4.335260115606936
+    ],
+    "dur_ratio": [
+     0.7983539094650206,
+     1.4325217059035809
+    ]
+   }
+  }
+ },
+ "codeswitch_rows": 10743,
+ "source": "data/unist_omni_v1/audio_index_full",
+ "scores": "data/unist_clean_v1/scores.parquet",
+ "task": "speech_to_speech_translation"
+}

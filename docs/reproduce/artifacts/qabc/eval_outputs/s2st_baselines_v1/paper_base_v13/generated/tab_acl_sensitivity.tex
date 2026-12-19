@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+ACL60/60, \qabc{} vs.\ LA2 & Windows & E1 [95\% CI] & $p_\mathrm{Holm}$ & E2 (s) & $p_\mathrm{Holm}$ \\
+\midrule
+Old server only (v7) & 9/7 & +2.40 {\scriptsize[+1.30,+5.05]} & ${<}0.001$ & +0.29 {\scriptsize[-0.02,+0.51]} & 0.132 \\
+Old server + registered windows filled in & 15/15 & +2.63 {\scriptsize[+1.54,+5.76]} & ${<}0.001$ & +0.35 {\scriptsize[+0.07,+0.55]} & 0.015 \\
+All windows re-run on the new server & 15/15 & +1.97 {\scriptsize[+0.97,+4.34]} & ${<}0.001$ & +0.30 {\scriptsize[+0.07,+0.56]} & 0.015 \\
+\bottomrule
+\end{tabular}}
+\caption{The registered ACL60/60 endpoints three ways (windows: LA2/\qabc). v7 had run only some of the 15 registered
+windows; v8 runs the rest. Decoding is not bit-identical across servers (re-running the 1\,s window leaves 66--67\% of
+the 633 pieces unchanged, BLEU within 0.4), so we also re-run both whole curves on one server. Holm over the three
+registered test sets, with the RealSI speech endpoints of Table~\ref{tab:prereg}.}
+\label{tab:acl-sens}
+\end{table}

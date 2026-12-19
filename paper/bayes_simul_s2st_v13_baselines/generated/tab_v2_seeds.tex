@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{2}{c}{RealSI En$\rightarrow$Zh} & \multicolumn{2}{c}{RealSI Zh$\rightarrow$En} & \multicolumn{2}{c}{ACL60/60} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+ & Adapter & $\bar{\Delta}$ & $p$ & $\bar{\Delta}$ & $p$ & $\bar{\Delta}$ & $p$ \\
+\midrule
+\qabcc & s0 & +0.42 & 0.240 & -0.12 & 0.595 & \textbf{+1.53} & 0.003 \\
+ & s1 & -0.01 & 0.517 & -0.46 & 0.771 & \textbf{+1.84} & <.001 \\
+ & s2 & -1.35 & 0.999 & +0.23 & 0.342 & \textbf{+1.81} & 0.001 \\
+ & mean & -0.31 &  & -0.11 &  & +1.73 &  \\
+\midrule
+\qabc & s0 & +0.77 & 0.051 & +0.27 & 0.246 & \textbf{+1.63} & 0.004 \\
+ & s1 & +0.20 & 0.304 & -0.24 & 0.642 & \textbf{+1.95} & <.001 \\
+ & s2 & -0.66 & 0.918 & +0.74 & 0.089 & \textbf{+1.91} & <.001 \\
+ & mean & +0.10 &  & +0.26 &  & +1.83 &  \\
+\bottomrule
+\end{tabular}}
+\caption{Adapter-seed replicates: three \qabcc{} adapters trained with the same recipe and different seeds (data order and
+LoRA initialisation; s0 is the adapter of the main results), $b_0{=}1$. Mean gain over LA2 across budgets of 2--3\,s
+(RealSI: one talker seed and windows 0.5/1/2\,s for every adapter; ACL60/60: windows 0.5--6\,s), paired bootstrap,
+one-sided $p$; ``mean'' averages the three adapters.}
+\label{tab:v2-seeds}
+\end{table}

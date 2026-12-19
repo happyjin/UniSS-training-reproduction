@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\qabc{} vs.\ LA2, E1 & Registered (s0) & Mean of 5 seeds [95\% CI] & $p_\mathrm{Holm}$ & Worst & Seeds $>0$ \\
+\midrule
+RealSI En$\rightarrow$Zh & +0.76 & +0.36 {\scriptsize[$-$0.34,+1.20]} & 0.139 & +0.003 & 5/5 \\
+RealSI Zh$\rightarrow$En & +0.78 & \textbf{+1.10} {\scriptsize[+0.38,+2.02]} & 0.004 & +0.65 & 5/5 \\
+ACL60/60 En$\rightarrow$Zh & +2.63 & \textbf{+2.13} {\scriptsize[+1.15,+4.16]} & ${<}.001$ & +1.66 & 5/5 \\
+\bottomrule
+\end{tabular}}
+\caption{The registered test (s0) and its replication over five adapter training seeds (prereg.~v5, C1): mean E1 with a
+two-level bootstrap interval (seeds and sentences/segments resampled), one-sided $p$ Holm-corrected over the three test
+sets, the worst seed and how many seeds are ahead. RealSI: speech, talker seeds 0--1 for every adapter seed (the
+registered column: s0 with three); ACL60/60: text. Per-seed values,
+E2 and talk-level resampling in Table~\ref{tab:v10-seeds}.}
+\label{tab:v10-seeds-main}
+\end{table}

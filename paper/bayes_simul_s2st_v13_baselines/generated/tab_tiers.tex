@@ -1,0 +1,50 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccccccc}
+\toprule
+Tier & Budget (s) & SimulS2ST-Omni$^\dagger$ & LiveInterpret~2.0$^\S$ & SeamlessStreaming$^\P$ & Hy-SimulMT$^\P$ & X-Translator$^\P$ & Hy+Qwen3-TTS$^\P$ & LA2 & Hold-$n$ & Vote & \qabc & $\Delta_\mathrm{LA2}$ ($p_\mathrm{Holm}$) \\
+\midrule
+\multicolumn{13}{l}{\emph{RealSI En$\rightarrow$Zh}} \\
+m1 & 1.18 & 19.80 & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+m2 & 1.98 & 24.21 & -- & 13.21/14.8\,{\scriptsize(1.98)} & 25.79/26.6\,{\scriptsize(1.71)} & -- & 25.75/26.6\,{\scriptsize(1.90)} & 27.40/28.7\,{\scriptsize(1.85)} & 25.71/26.7\,{\scriptsize(1.89)} & -- & \textbf{29.35}/30.8\,{\scriptsize(1.92)} & +1.95 (0.005) \\
+m3 & 2.46 & 25.01 & -- & 15.09/16.8\,{\scriptsize(2.41)} & 27.92/28.9\,{\scriptsize(2.05)} & -- & 27.93/28.9\,{\scriptsize(2.21)} & 29.31/30.8\,{\scriptsize(2.42)} & 26.96/28.0\,{\scriptsize(2.30)} & -- & \textbf{29.59}/30.7\,{\scriptsize(2.33)} & +0.28 (0.909) \\
+m4 & 2.98 & 25.54 & -- & 15.09/16.8\,{\scriptsize(2.41)} & 27.92/28.9\,{\scriptsize(2.05)} & 23.76/25.0\,{\scriptsize(2.53)} & 27.93/28.9\,{\scriptsize(2.21)} & 30.23/31.6\,{\scriptsize(2.76)} & 28.55/29.8\,{\scriptsize(2.78)} & 28.32/30.4\,{\scriptsize(2.73)} & \textbf{30.32}/31.6\,{\scriptsize(2.78)} & +0.10 (0.909) \\
+m5 & 3.48 & 25.92 & 29.09\,{\scriptsize(3.12)} & 15.09/16.8\,{\scriptsize(2.41)} & 27.92/28.9\,{\scriptsize(2.05)} & 25.62/26.6\,{\scriptsize(3.37)} & 27.93/28.9\,{\scriptsize(2.21)} & 30.88/32.2\,{\scriptsize(3.42)} & 29.47/30.5\,{\scriptsize(3.31)} & 29.93/31.7\,{\scriptsize(3.43)} & \textbf{30.94}/32.2\,{\scriptsize(3.20)} & +0.07 (0.909) \\
+m6 & 4.04 & 26.32 & 29.09\,{\scriptsize(3.12)} & 15.09/16.8\,{\scriptsize(2.41)} & 27.92/28.9\,{\scriptsize(2.05)} & 25.62/26.6\,{\scriptsize(3.37)} & 27.93/28.9\,{\scriptsize(2.21)} & 30.88/32.2\,{\scriptsize(3.42)} & 29.76/30.9\,{\scriptsize(3.87)} & 29.93/31.7\,{\scriptsize(3.43)} & \textbf{31.21}/32.5\,{\scriptsize(3.90)} & +0.34 (0.868) \\
+\midrule
+\multicolumn{13}{l}{\emph{RealSI Zh$\rightarrow$En}} \\
+m1 & 1.18 & 14.89 & -- & -- & -- & -- & -- & -- & -- & -- & \textbf{17.12}/16.2\,{\scriptsize(1.08)} & -- \\
+m2 & 1.92 & 19.55 & -- & 13.73/14.1\,{\scriptsize(1.84)} & 21.90/21.5\,{\scriptsize(1.75)} & -- & -- & 20.50/20.4\,{\scriptsize(1.78)} & 16.88/17.2\,{\scriptsize(1.65)} & -- & \textbf{22.39}/21.7\,{\scriptsize(1.78)} & +1.88 (0.005) \\
+m3 & 2.40 & 21.07 & -- & 13.92/14.0\,{\scriptsize(2.24)} & 21.90/21.5\,{\scriptsize(1.75)} & 16.23/16.4\,{\scriptsize(2.27)} & 18.93/21.5\,{\scriptsize(2.04)} & 21.95/21.8\,{\scriptsize(2.23)} & 20.86/20.3\,{\scriptsize(2.05)} & -- & \textbf{23.20}/22.6\,{\scriptsize(2.35)} & +1.25 (0.072) \\
+m4 & 2.98 & 22.47 & -- & 14.09/13.9\,{\scriptsize(2.85)} & 21.90/21.5\,{\scriptsize(1.75)} & 16.36/16.5\,{\scriptsize(2.67)} & 18.93/21.5\,{\scriptsize(2.04)} & \textbf{23.69}/23.1\,{\scriptsize(2.80)} & 21.94/21.2\,{\scriptsize(2.47)} & 22.89/23.4\,{\scriptsize(2.85)} & 23.20/22.6\,{\scriptsize(2.35)} & $-$0.49 (0.779) \\
+m5 & 3.62 & 22.94 & -- & 14.17/13.9\,{\scriptsize(3.07)} & 21.90/21.5\,{\scriptsize(1.75)} & 16.36/16.5\,{\scriptsize(2.67)} & 18.93/21.5\,{\scriptsize(2.04)} & 24.17/23.6\,{\scriptsize(3.03)} & 24.36/23.5\,{\scriptsize(3.61)} & 22.89/23.4\,{\scriptsize(2.85)} & \textbf{24.72}/24.2\,{\scriptsize(3.41)} & +0.55 (0.480) \\
+m6 & 4.24 & 23.47 & 22.19\,{\scriptsize(3.79)} & 14.17/13.9\,{\scriptsize(3.07)} & 21.90/21.5\,{\scriptsize(1.75)} & 16.36/16.5\,{\scriptsize(2.67)} & 18.93/21.5\,{\scriptsize(2.04)} & 25.09/24.3\,{\scriptsize(3.89)} & 24.36/23.5\,{\scriptsize(3.61)} & 24.28/23.7\,{\scriptsize(3.68)} & \textbf{25.36}/24.3\,{\scriptsize(4.20)} & +0.27 (0.608) \\
+\midrule
+\multicolumn{13}{l}{\emph{ACL60/60 En$\rightarrow$Zh}} \\
+m1 & 1.30 & 40.80 & n/a & n/a & n/a & n/a & n/a & \textbf{21.22}\,{\scriptsize(1.05)} & n/a & n/a & -- & -- \\
+m2 & 1.90 & 51.51 & n/a & n/a & n/a & n/a & n/a & 45.06\,{\scriptsize(1.87)} & n/a & n/a & \textbf{47.70}\,{\scriptsize(1.61)} & +2.64 (0.005) \\
+m3 & 2.48 & 51.94 & n/a & n/a & n/a & n/a & n/a & 49.49\,{\scriptsize(2.44)} & n/a & n/a & \textbf{51.41}\,{\scriptsize(2.48)} & +1.92 (0.016) \\
+m4 & 2.89 & 53.24 & n/a & n/a & n/a & n/a & n/a & 50.85\,{\scriptsize(2.58)} & n/a & n/a & \textbf{51.86}\,{\scriptsize(2.68)} & +1.01 (0.051) \\
+m5 & 3.40 & 53.09 & n/a & n/a & n/a & n/a & n/a & 51.27\,{\scriptsize(3.40)} & n/a & n/a & \textbf{51.86}\,{\scriptsize(2.68)} & +0.59 (0.250) \\
+m6 & 3.88 & 51.29 & n/a & n/a & n/a & n/a & n/a & 51.27\,{\scriptsize(3.40)} & n/a & n/a & \textbf{51.86}\,{\scriptsize(2.68)} & +0.59 (0.250) \\
+\bottomrule
+\end{tabular}}
+\caption{Supplementary, not registered. Latency tiers m1--m6 (SimulS2ST-Omni's operating points). Each cell is a policy's best operating point within
+the budget: RealSI ASR-BLEU/text BLEU (segment LAAL, s), default talker seed; ACL60/60 text BLEU (StreamLAAL, s).
+All policies share the Thinker (Qwen3-Omni) and the Talker; $^\P$external systems we ran with our protocol, inference
+only (Appendix~\ref{app:baselines}, Table~\ref{tab:baselines}): X-Translator speaks through its own TTS
+(single run), Hy+Qwen3-TTS is the reference cascade of Hy-SimulMT's blocks spoken by Qwen3-TTS; bold: best ASR-BLEU (ACL: BLEU) in the row among the
+systems we ran; supplementary, not registered: \qabc{} uses the adapter
+seed chosen on dev (s1) after the registered results of s0 were known.
+$\Delta_\mathrm{LA2}$: \qabc{} minus LA2 in ASR-BLEU (ACL: BLEU), paired bootstrap, one-sided, Holm over the six tiers.
+$^\dagger$Reported by \citet{he2026simuls2st} for another model (RealSI: sentence level, Table~3 and Fig.~3; ACL60/60:
+beam 4, Fig.~5). $^\S$LiveInterpret~2.0: RealSI sentence-level ASR-BLEU 29.09/22.19 (En$\rightarrow$Zh/Zh$\rightarrow$En)
+as reported by \citet{he2026simuls2st} (its API output scored with their protocol), placed at the sentence-level
+speech-to-speech LAAL its own paper reports, 3.12/3.79\,s (\citealt{cheng2025liveinterpret}, Table~2), as
+\citet{he2026simuls2st} place it in their Fig.~3; that LAAL is its own (SimulEval-style) computation on its own
+sentence-level test sets (public and in-house), not our segment LAAL on RealSI, so its placement is approximate.}
+\label{tab:tiers}
+\end{table*}

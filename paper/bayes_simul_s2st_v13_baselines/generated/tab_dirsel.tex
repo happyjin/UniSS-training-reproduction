@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcccccccc}
+\toprule
+ & & \multicolumn{3}{c}{Dev score (mean E1, two dev sets)} & \multicolumn{3}{c}{RealSI text, one test} & \multicolumn{2}{c}{A2, $b_0{=}1$ (reported only)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}
+ & Dev choice & choice & default & best A2 & E1 [95\% CI] & $p$ & Holm & E1 & $p$ \\
+\midrule
+En$\rightarrow$Zh & single adapter, $b_0{=}1$ & 1.63 & 1.63 & 1.59 & +0.57 {\scriptsize[$-$0.13,+1.38]} & 0.057 & 0.114 & +0.48 & 0.126 \\
+Zh$\rightarrow$En & adapters averaged, $b_0{=}2$ & 1.67 & 1.23 & 1.34 & +0.48 {\scriptsize[$-$0.22,+1.41]} & 0.085 & 0.114 & +0.49 & 0.064 \\
+\bottomrule
+\end{tabular}
+\caption{Per-direction choice of posterior and prior bias, registered before any new RealSI result and made on the two
+dev sets only (UniST dev and a spontaneous dev; $b_0\in\{0,1,2,3\}$, all with the queue-aware threshold; the default
+single adapter at $b_0{=}1$ is replaced only by a candidate at least 0.3 higher). The choice is then tested once on
+RealSI text against LA2 (15 windows), Holm over the two directions. A2, an adapter trained with spontaneous audio added,
+did not win on dev; its RealSI result is reported, not used.}
+\label{tab:dirsel}
+\end{table*}

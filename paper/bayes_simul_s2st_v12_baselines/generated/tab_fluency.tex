@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccccc}
+\toprule
+ & \multicolumn{6}{c}{En$\rightarrow$Zh} & \multicolumn{6}{c}{Zh$\rightarrow$En} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-13}
+System & LAAL & BLEU$\uparrow$ & UTMOS$\uparrow$ & Abrupt$\downarrow$ & 1-unit$\downarrow$ & Misread$\downarrow$
+       & LAAL & BLEU$\uparrow$ & UTMOS$\uparrow$ & Abrupt$\downarrow$ & 1-unit$\downarrow$ & Misread$\downarrow$ \\
+\midrule
+LA2 & 2.08 & 28.40 & 3.29 & 4.19 & 8.1 & 4.5 & 1.78 & 20.50 & 3.16 & 2.35 & 31.0 & 8.5 \\
+LA2+\flu & 1.92 & 28.76 & 3.31 & 2.12 & 1.8 & 3.7 & 1.95 & 20.51 & 3.23 & 0.19 & 11.1 & 4.5 \\
+\qabc & 1.77 & 28.27 & 3.23 & 4.47 & 6.9 & 4.2 & 1.70 & 21.18 & 3.21 & 4.72 & 15.5 & 8.9 \\
+\midrule
+\qabcc+\flu & 2.00 & 27.94 & 3.35 & 2.40 & 1.2 & 3.3 & 1.66 & 18.89 & 3.22 & 0.71 & 7.0 & 3.8 \\
+\qabc+\flu & 2.01 & 28.83 & 3.35 & 2.38 & 1.5 & 3.0 & 1.68 & 21.43 & 3.23 & 1.32 & 7.8 & 3.8 \\
+\bottomrule
+\end{tabular}}
+\caption{RealSI speech output with and without the fluency rules (\flu, \S\ref{sec:fr}) at each system's default
+operating point (talker seed 1). Abrupt: abrupt pauses per minute of speech; 1-unit: single-unit blocks (\%); Misread:
+the Talker's error rate against the block text (\%). \qabcc+\flu{} Zh$\rightarrow$En includes one sentence whose last
+block loops (730 words).}
+\label{tab:fluency}
+\end{table*}

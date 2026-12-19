@@ -1,0 +1,99 @@
+\section{One clock per talk, error analyses and the target shift (v11)}
+\label{app:v11}
+
+This appendix collects what v11 adds: the continuous-clock protocol of the third registration (``prereg.~v6'', a
+time-stamped commit before any of its test runs, with one amendment before any test run), the choice of its throughput
+control on dev, its per-window results, and analyses of existing runs for early errors and for the target shift of
+Corollary~\ref{cor:target}. Table~\ref{tab:protocol} lists every test of the paper with its registration and
+resampling unit, and Table~\ref{tab:scope} what each theoretical result is about.
+
+\input{sections/tab_protocol}
+
+\input{sections/tab_scope}
+
+\input{generated/tab_v10_seeds_main}
+
+\paragraph{The continuous clock.} Each RealSI recording is one talk (ten a direction) and its sentences are decoded in
+order on the talk's clock. The tracked queue of \S\ref{sec:model} is carried over from one sentence to the next: a
+block committed at talk time $t$ with $n$ units adds $n\,r\,e^{-\gamma s}$ seconds behind $\max(\mathrm{busy},t)$, where
+$r$ is the registered speech rate (0.191\,s a character, 0.339\,s a word) and $s$ the block's speed shift, so every read
+of \qabc{} sees what the earlier sentences left. LocalAgreement's commits do not depend on the queue; its registered
+blocks are re-spoken. The same throughput control applies to every policy: a block written while $q\ge0.5$\,s asks the
+Talker for $\min(S_\mathrm{max},\mathrm{round}(Kq))$ more speed steps than its block pace. The Talker, voice, history ban
+and ASR are as in \S\ref{sec:setup}; a block starts at the later of its commit and the end of the previous block of the
+talk, with its real duration, and continuous LAAL times every unit at that start minus its sentence's offset. Three
+pairs of Zh$\rightarrow$En sentences overlap in the recordings; the later one starts from the queue left after the earlier
+one has committed everything, which only affects the queue estimate.
+
+\paragraph{Choosing the control on dev.} The candidates were none, the rule of \flu{} ($K{=}3$, $S_\mathrm{max}{=}6$) and
+a stronger one ($S_\mathrm{max}{=}12$). Pseudo-talks of about 4.5 minutes were built from the spontaneous dev
+(GigaSpeech/WenetSpeech, back to back with 0.3\,s gaps), and LA2's and \qabc's sentence-level dev blocks at 0.5/1/2\,s
+were spoken under each control (Table~\ref{tab:v11-dev}). A control was admissible if its mean dev ASR-BLEU stayed
+within 0.3 of none's in both directions; the weakest admissible control with a drift of at most 0.1\,s/min in both
+directions was chosen. $\gamma$ is the paired speed gain per step (the same block spoken with and without a shift).
+No admissible control met the drift criterion: none was admissible alone, because the two speed-ups lowered
+Zh$\rightarrow$En dev ASR-BLEU by 0.54 and 0.81 (our rule forbids latency changes that lower ASR-BLEU), so the test runs
+use no control. The tracked queue overstates the real one where the Talker is faster than $r$; we report the gap rather
+than re-estimating $r$ on the test domain. On the test runs it is within 0.6\,s for \qabc{} at $\Delta\le1.5$ and up to 3.6\,s
+off for LocalAgreement, whose decisions do not use it. Under one clock the rules still differ on only 5\% of
+\qabc's reads (Table~\ref{tab:v11-rules}), because most reads now see a full window of queue.
+
+\input{generated/tab_v11_dev}
+
+\input{generated/tab_v11_cont}
+
+\input{generated/tab_v11_contpts}
+
+\paragraph{A second adapter.} With the s1 adapter in place of s0 (secondary, prereg.~v6 \S4), \qabc's continuous LAAL
+starts at 7.5/7.0\,s and on the common range it is $-$0.47/$-$0.75 against LocalAgreement ($p{=}0.82/0.79$): the
+one-clock result does not depend on the adapter seed.
+
+\paragraph{The v10 re-timing.} Table~\ref{tab:v11-posthoc} gives v10's after-the-fact re-timing per read window. Its
+decisions never saw the backlog, so it measures the Talker's throughput, not the queue-aware rule; \qabc{} already
+has the lower LAAL, wait, drift and tail there.
+
+\input{generated/tab_v11_posthoc}
+
+\paragraph{How often the rules differ.} Table~\ref{tab:v11-rules} applies the four rules to the same draft and queue at
+every read \qabc{} made. Under sentence reset 68\% of reads see no queue and 14--15\% a full window, where $\tau(q)$ and
+the binary gate coincide, so the two choose differently on 3.8\% of reads: the registered C2 comparison had little
+room to separate them.
+
+\input{generated/tab_v11_rules}
+
+\paragraph{Early errors.} Tables~\ref{tab:v11-irrev} and~\ref{tab:v11-critical} check whether the earlier delivery
+costs reliability. Both are automatic: the first counts early-committed units beyond the common prefix with the same
+Thinker's whole-utterance translation (an upper bound on irreversible errors), the second compares numbers and negation
+words. At equal LAAL \qabc{} has fewer of both in both directions, including the third of sentences with the most
+crossing word order; we did not annotate errors by hand.
+
+\input{generated/tab_v11_irrev}
+
+\input{generated/tab_v11_critical}
+
+\input{generated/tab_v11_axes}
+
+\paragraph{The target shift.} On the v10 dev reads, the frozen and the adapted Thinker's continuations give a different
+stable length on 21.8\%/16.0\% of reads, by 1.49/0.73 units on average, so the shift term of
+Corollary~\ref{cor:target} is $(2\cdot0.218+1.49)\,C_\mathrm{err}$ and $(2\cdot0.160+0.73)\,C_\mathrm{err}$; the posterior
+is better calibrated against the adapted Thinker's labels (ECE 0.083/0.092) than against the frozen ones it was trained
+on (0.106/0.105; Table~\ref{tab:v10-calib}).
+
+\paragraph{Proof of Corollary~\ref{cor:target}.} Fix a read and a unit $u$. Under a law $p$ of $S$, committing unit
+$u{+}1$ risks $C_\mathrm{err}\,p(S{=}u)$ and waiting risks $C_\mathrm{lat}D_k\,p(S{\ge}u)$ (Eq.~\eqref{eq:risks} times
+$p(A_u)$), with $C_\mathrm{lat}D_k\le C_\mathrm{lat}\Delta=(1-\tau_0)C_\mathrm{err}\le C_\mathrm{err}$. For the plug-in action $a$ and the actions $a^\ast_0,a^\ast_\theta$ optimal under
+$p_{f_0},p_{f_\theta}$, $R_\theta(a)-R_\theta(a^\ast_\theta)\le[R_0(a)-R_0(a^\ast_0)]+|R_\theta(a)-R_0(a)|+
+|R_\theta(a^\ast_\theta)-R_0(a^\ast_\theta)|$, because $R_0(a^\ast_\theta)\ge R_0(a^\ast_0)$. Each difference is at most
+$C_\mathrm{err}(|\Delta P(S{=}u)|+|\Delta P(S{\ge}u)|)$. Summing over $u$, $\sum_u|\Delta P(S{=}u)|\le2\,\mathrm{TV}\le
+2P(S^{(0)}{\ne}S^{(\theta)})$ by the coupling inequality, and $\sum_{u\ge1}|\Delta P(S{\ge}u)|\le\sum_{u\ge1}
+P(\mathbb{1}[S^{(0)}{\ge}u]\ne\mathbb{1}[S^{(\theta)}{\ge}u])=\mathbb{E}|S^{(0)}-S^{(\theta)}|$ (the $u{=}0$ term is 0). The first
+bracket summed over $u$ is the regret of Theorem~\ref{thm:regret} against $p_{f_0}$; taking $\mathbb{E}_P$ gives the
+corollary.
+
+\paragraph{Latency tiers.} Table~\ref{tab:tiers-main} places the policies in SimulS2ST-Omni's tiers, with the adapter
+seed chosen on dev after the registered test and one talker seed. Where both have a point, \qabc{} is above LA2 in 15
+of 16 tiers; it leads at m2 by +1.95/+1.88 ASR-BLEU on RealSI and by +2.64 and +1.92 BLEU at m2--m3 on ACL60/60 (Holm
+$p\le0.016$), and is below LA2 only in Zh$\rightarrow$En at m4 ($-0.49$, n.s.); beyond m2 the gaps shrink. Hold-$n$ and
+Vote are weaker (Table~\ref{tab:tiers}).
+
+\input{generated/tab_tiers_main}

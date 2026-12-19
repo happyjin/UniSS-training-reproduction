@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ccccccc}
+\toprule
+ & \multicolumn{2}{c}{SimulS2ST-Omni$^\dagger$} & \multicolumn{4}{c}{Same Thinker, same segmentation (ours)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+Budget & beam 4 & greedy & LA2 & \ttb & \qabcc & \qabc \\
+\midrule
+1.30 & 40.80 & -- & -- & -- & 39.40\,{\scriptsize(1.15)} & \textbf{43.94}\,{\scriptsize(1.23)} \\
+1.90 & 51.51 & 41.32 & 45.06\,{\scriptsize(1.87)} & 45.42\,{\scriptsize(1.84)} & \textbf{49.39}\,{\scriptsize(1.85)} & 48.76\,{\scriptsize(1.88)} \\
+2.48 & 51.94 & 41.32 & 49.09\,{\scriptsize(2.18)} & 50.04\,{\scriptsize(2.26)} & 50.97\,{\scriptsize(2.35)} & \textbf{50.98}\,{\scriptsize(2.35)} \\
+2.89 & 53.24 & 48.77 & 50.85\,{\scriptsize(2.58)} & \textbf{51.57}\,{\scriptsize(2.82)} & 51.32\,{\scriptsize(2.67)} & 51.49\,{\scriptsize(2.67)} \\
+\bottomrule
+\end{tabular}}
+\caption{ACL60/60-dev long-form En$\rightarrow$Zh S2TT: best BLEU (StreamLAAL, s) within SimulS2ST-Omni's beam-search
+budgets. $^\dagger$Read from Fig.~5 of \citet{he2026simuls2st}.}
+\label{tab:acl}
+\end{table}

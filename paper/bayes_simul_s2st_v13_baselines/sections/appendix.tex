@@ -1,0 +1,656 @@
+\section{Derivations}
+\label{app:proofs}
+
+This appendix proves the results of \S\ref{sec:method}--\S\ref{sec:abc} in the order they appear. Throughout, $o_k$ is the observation at read
+$k$ (Eq.~\eqref{eq:obs}), $S_k\in\{0,\dots,K_k\}$ the stable length (Eq.~\eqref{eq:stable}), and all probabilities are
+over the unknown future audio $\mathbf{x}_{t_k:T}$ given $o_k$, as in Eq.~\eqref{eq:posterior}.
+
+\paragraph{The joint distribution.} Everything below is a probability under one joint distribution: an utterance
+$\mathbf{x}_{1:T}\sim p(\mathbf{x}_{1:T})$, a read index $k$, the committed prefix $\mathbf{c}_k$ produced by the policy
+that ran up to read $k$ (at training time the roll-in policies of \S\ref{sec:abc}), and the deterministic quantities
+computed from them: $o_k$ (Eq.~\eqref{eq:obs}), $\mathbf{d}_k=f(o_k)$, $\mathbf{y}^\star_k=f(\mathbf{x}_{1:T},\mathbf{c}_k)$
+and $S_k$. Densities are with respect to Lebesgue measure on the audio and counting measure on text.
+
+\paragraph{Proof of Proposition~\ref{prop:post}: the utterance posterior, Eq.~\eqref{eq:utt-post}.} The audio is
+continuous, so the event $\{\mathbf{x}_{1:t_k}=\mathbf{x}'_{1:t_k}\}$ has prior probability zero and Bayes' rule cannot be
+written as a ratio of Lebesgue densities with an indicator likelihood; we condition with regular conditional laws
+instead. The path space is standard Borel, so the disintegration theorem gives a kernel
+$P(\mathrm{d}\mathbf{x}_{t_k:T}\mid\mathbf{x}_{1:t_k})$ with $P(\mathrm{d}\mathbf{x}_{1:T})=P(\mathrm{d}\mathbf{x}_{1:t_k})\,
+P(\mathrm{d}\mathbf{x}_{t_k:T}\mid\mathbf{x}_{1:t_k})$, unique up to a $P$-null set of pasts ($T$ and the end-of-utterance
+flag are part of the path, so a read at $t_k=T$ leaves nothing random). The observation is
+$o_k=(\mathbf{x}_{1:t_k},\mathbf{c}_k)$ with the Dirac kernel of Eq.~\eqref{eq:prior} for the audio and
+$P(\mathbf{c}_k\mid\mathbf{x}_{1:T})=P(\mathbf{c}_k\mid\mathbf{x}_{1:t_k})$ for the text (Assumption~\ref{ass:det}). For
+measurable sets $A$ of pasts, $C$ of committed texts and $F$ of futures, the joint law factorises as
+\begin{align*}
+&P(\mathbf{x}_{1:t_k}\in A,\mathbf{c}_k\in C,\mathbf{x}_{t_k:T}\in F)\\
+&\;=\int_A P(C\mid\mathbf{x}_{1:t_k})\,P(F\mid\mathbf{x}_{1:t_k})\,P(\mathrm{d}\mathbf{x}_{1:t_k}),
+\end{align*}
+so a version of the conditional law of the future given $o_k$ is $P(F\mid\mathbf{x}_{1:t_k})$: the factor
+$P(\mathbf{c}_k\mid\mathbf{x}_{1:t_k})$ does not depend on the future and cancels, and the past is pinned to the heard
+$\mathbf{x}'_{1:t_k}$ by the point mass. This is Eq.~\eqref{eq:utt-post}. When the prior has densities the same
+statement reads $p(\mathbf{x}_{t_k:T}\mid o_k)=p(\mathbf{x}_{t_k:T}\mid\mathbf{x}'_{1:t_k})$, Bayes' rule with the
+evidence $p(\mathbf{x}'_{1:t_k})\,P(\mathbf{c}_k\mid\mathbf{x}'_{1:t_k})$ cancelling, which is the form used in the main
+text.
+
+\paragraph{Proposition~\ref{prop:post}: the push-forward, Eq.~\eqref{eq:posterior}.} Given $o_k$, the draft $\mathbf{d}_k=f(o_k)$ is fixed, because
+greedy decoding is deterministic, and so is $\mathbf{c}_k$; the only random quantity in
+$S_k=\mathrm{lcp}(\mathbf{d}_k,f(\mathbf{x}_{1:T},\mathbf{c}_k))=g_k(\mathbf{x}_{1:T})$ is the unheard future. For every
+$s$, $P(S_k=s\mid o_k)=\int\mathbf{1}[g_k(\mathbf{x}_{1:T})=s]\,P(\mathrm{d}\mathbf{x}_{1:T}\mid o_k)$ ($g_k$ is
+measurable: $f$ is a finite composition of measurable maps and $\mathrm{lcp}$ takes finitely many values),
+and substituting Eq.~\eqref{eq:utt-post} gives Eq.~\eqref{eq:posterior}. The values $s\in\{0,\dots,K_k\}$ exhaust the
+outcomes, so the probabilities sum to one.
+
+\paragraph{Proposition~\ref{prop:post}: the chain rule, Eq.~\eqref{eq:chain}.} Write $A_u=\{S_k\ge u\}$ for the event that the first $u$ draft
+units all survive. The events are nested, $A_{u+1}\subseteq A_u$, and $A_0$ is certain. Hence
+\begin{align*}
+P(A_a\mid o_k)&=\prod_{u=0}^{a-1}\frac{P(A_{u+1}\mid o_k)}{P(A_u\mid o_k)}\\
+&=\prod_{u=0}^{a-1}P(A_{u+1}\mid A_u,o_k)\\
+&=\prod_{u=0}^{a-1}\rho_k(u),
+\end{align*}
+which is Eq.~\eqref{eq:chain}; the middle equality uses $P(A_{u+1}\cap A_u)=P(A_{u+1})$. In particular
+$P(S_k=u\mid A_u,o_k)=1-\rho_k(u)$, the first line of Eq.~\eqref{eq:risks}, and the marginal survival
+$P(A_{u+1}\mid o_k)\le\rho_k(u)$ because every factor is at most one.
+
+\paragraph{Proof of Lemma~\ref{lem:invariance}.} By Assumption~\ref{ass:det}, $\mathbf{c}_k=\phi_k(\mathbf{x}_{1:t_k},\xi)$
+with $\xi$ independent of $\mathbf{x}_{1:T}$, so given the heard audio the future audio is independent of $\xi$ and
+therefore of $\mathbf{c}_k$: $p(\mathbf{x}_{t_k:T}\mid\mathbf{x}_{1:t_k},\mathbf{c}_k)=p(\mathbf{x}_{t_k:T}\mid
+\mathbf{x}_{1:t_k})$. Given $o_k$ the draft $\mathbf{d}_k=f(o_k)$ is fixed, and
+$S_k=\mathrm{lcp}\bigl(\mathbf{d}_k,f(\mathbf{x}_{1:t_k}\oplus\mathbf{x}_{t_k:T},\mathbf{c}_k)\bigr)=G(o_k,\mathbf{x}_{t_k:T})$
+for a function $G$ that involves neither $\phi_k$ nor $\xi$. Hence
+$P(S_k=s\mid o_k)=\int\mathbf{1}[G(o_k,\mathbf{x}_{t_k:T})=s]\,p(\mathbf{x}_{t_k:T}\mid\mathbf{x}_{1:t_k})\,
+\mathrm{d}\mathbf{x}_{t_k:T}$, in which the policy does not appear; it changes only the distribution of $o_k$. $\square$
+
+\paragraph{Proof of Proposition~\ref{prop:odds}.} Fix $u<K_k$ and condition throughout on $A_u$. Bayes' rule for $H_u$ and
+for its complement,
+\begin{align*}
+P(H_u\mid o_k,A_u)&=\frac{p(o_k\mid H_u,A_u)\,P(H_u\mid A_u)}{p(o_k\mid A_u)},\\
+P(\neg H_u\mid o_k,A_u)&=\frac{p(o_k\mid \neg H_u,A_u)\,P(\neg H_u\mid A_u)}{p(o_k\mid A_u)},
+\end{align*}
+share the evidence $p(o_k\mid A_u)$. Dividing the first by the second cancels it; $P(H_u\mid o_k,A_u)=\rho_k(u)$ by
+Eq.~\eqref{eq:rho}, $P(\neg H_u\mid o_k,A_u)=1-\rho_k(u)$, and $P(H_u\mid A_u)=\bar\rho(u)$, so taking logarithms,
+$\mathrm{logit}\,\rho_k(u)=\mathrm{logit}\,\bar\rho(u)+\lambda_k(u)$. The identity needs $0<\bar\rho(u)<1$ and both
+likelihoods positive; it holds for any joint distribution, so the prior rate and the likelihood ratio are those of the
+distribution of reads the posterior is learned on (approximation A2 of \S\ref{sec:summary}).
+
+\paragraph{Proof of Theorem~\ref{prop:threshold}.} Consider unit $u{+}1$ with units $1..u$ committed. On the event
+$\neg A_u$ an earlier unit is already wrong and the listener has heard a revision-causing word, so committing unit
+$u{+}1$ changes nothing that the loss counts; on $A_u$, committing it costs $C_\mathrm{err}$ if it is wrong, which
+happens with probability $1-\rho_k(u)$, and costs nothing if it is right. Withholding it costs $C_\mathrm{lat}D_k$ on
+$A_u$, whichever way the unit turns out, because the listener waits for the word in that position. Multiplying both by
+$P(A_u\mid o_k)>0$ does not change their order, so the myopic Bayes action, which compares committing now with deciding
+again at the next read, commits iff
+\begin{align*}
+&C_\mathrm{err}\bigl(1-\rho_k(u)\bigr)<C_\mathrm{lat}D_k\\
+\Longleftrightarrow\;&1-\rho_k(u)<C_\mathrm{lat}D_k/C_\mathrm{err}\\
+\Longleftrightarrow\;&\rho_k(u)>1-C_\mathrm{lat}D_k/C_\mathrm{err}.
+\end{align*}
+With $C_\mathrm{lat}/C_\mathrm{err}=(1-\tau_0)/\Delta$ (the empty-queue case) and Eq.~\eqref{eq:delay}, the right-hand
+side is $\tau(q_k)$ of Eq.~\eqref{eq:threshold}.
+Unit $u{+}1$ can be committed only after units $1..u$, so the policy walks through the draft and stops at the first
+unit that fails, committing $a_k=\max\{a:\rho_k(u)>\tau(q_k)\ \forall u<a\}$ units. The rule is myopic: it ignores that
+waiting also changes later decisions and that a deferred unit can still be wrong at the next read, so a non-myopic
+rule could move the threshold either way. It is also sequential rather than global: summing the per-unit losses over
+a prefix of length $a$ gives $L(a)=C_\mathrm{err}P(S_k<a\mid o_k)+C_\mathrm{lat}D_k\sum_{u=a}^{K_k-1}P(S_k\ge u\mid o_k)$,
+whose increments are $P(S_k\ge a\mid o_k)\,[C_\mathrm{err}(1-\rho_k(a))-C_\mathrm{lat}D_k]$. The first failing unit is
+the global minimiser of $L$ when $\rho_k$ crosses the threshold once; otherwise $L$ can fall again after it, because
+this loss charges a revision once, so further units after a doubtful one cost no further error.
+Table~\ref{tab:crossing} measures how often this happens on held-out reads. $\square$
+
+\input{generated/tab_crossing}
+
+\paragraph{Proof of Corollary~\ref{cor:shift-prior}.} By Theorem~\ref{prop:threshold} unit $u{+}1$ is
+committed iff $\rho_k(u)>\tau(q_k)$. For $\tau(q_k)\in(0,1)$, the logit is strictly increasing on $(0,1)$, so this is
+equivalent to $\mathrm{logit}\,\rho_k(u)>\mathrm{logit}\,\tau(q_k)$; substituting Eq.~\eqref{eq:odds} and moving the
+prior term to the right gives Eq.~\eqref{eq:logodds-rule}. For the bias, the paragraph on Eq.~\eqref{eq:bias} below
+shows that greedy decoding with bias $b$ continues iff $\mathrm{logit}\,\rho_{\theta,k}(u)-b+\log\pi_k(u)>0$, which with $b=b_k=\mathrm{logit}\,\tau(q_k)$
+and $\pi_k{=}1$ is the same comparison on the model's posterior. $\square$
+
+
+\paragraph{Proof of Proposition~\ref{prop:la2}.} With $\rho_k(u)\in\{0,1\}$, any threshold in $(0,1)$ passes exactly the units with
+$\rho_k(u)=1$, so the policy commits up to the first unit with $\rho_k(u)=0$. For LocalAgreement this is the longest
+prefix on which the current and previous drafts agree; for Hold-$n$ it is all but the last $n$ units. $\square$
+
+\paragraph{Details of \ttb.}\label{app:ttb} The first question is how much of this advantage can be had without touching the Thinker, so that the estimate can be
+added to any system. Bayes' rule in log-odds form writes the posterior log-odds that a token's unit survives as the
+prior log-odds given what the draft itself says, plus the log-likelihood ratio of what a second draft says; with a
+learned prior and a symmetric likelihood ratio $e^{\pm\beta}$ for agreement or disagreement gives
+\begin{equation}
+\mathrm{logit}\,\hat{\rho}_k(i) = g_\psi\bigl(\bm{\phi}_{k,i}\bigr) + \beta\, e_{k,i}
+\label{eq:ttb}
+\end{equation}
+(derivation below). Here $i$ indexes the draft's tokens (a unit takes the score of its least confident token);
+$\bm{\phi}_{k,i}\in\mathbb{R}^{17}$ is a feature vector of token $i$ computed from the Thinker's own output, whose 17
+dimensions are confidence statistics (log-probability, top-2 margin, top-5 entropy, running minimum and mean), position
+statistics (token and unit index, absolute and relative) and context (audio heard, draft length, commit rate, direction,
+punctuation), listed in Table~\ref{tab:features}; $g_\psi:\mathbb{R}^{17}\to\mathbb{R}$ is the prior network, a two-layer
+MLP with parameters $\psi$ whose output is the prior log-odds of survival and the only trained part of \ttb{};
+$e_{k,i}\in\{-1,0,+1\}$ is the evidence, $+1$ if the token's unit also appears at the same position in a \emph{virtual}
+draft made at the same read on the audio minus its last $\delta{=}0.5$\,s, $-1$ if it does not, and $0$ at the first read;
+and $\beta\in\mathbb{R}_{>0}$ is the scalar log-likelihood ratio of one agreement. The virtual draft supplies at the current read the agreement evidence LocalAgreement waits a window for. The two
+drafts share most of their input, so $\beta$ acts as the tempering weight of a generalized Bayesian
+update~\citep{bissiri2016general}. Since the prior head predicts whether a unit survives at all, $\hat\rho_k$ estimates
+the marginal survival $P(S_k\ge u{+}1\mid o_k)\le\rho_k(u)$ (Eq.~\eqref{eq:chain}), so thresholding it errs towards
+waiting. We fix $\beta{=}4$ and $\tau{=}0.5$ throughout. A frozen model's estimate is limited, however: the information
+that decides survival lies in audio not yet heard (\S\ref{sec:analysis}).
+
+\paragraph{The test-time posterior, Eq.~\eqref{eq:ttb}.} Let $A$ be the event that the unit containing a draft token
+survives, $\bm{\phi}$ the token's features and $e$ the evidence of the second draft. Bayes' rule
+gives $P(A\mid\bm{\phi},e)=p(e\mid A,\bm{\phi})P(A\mid\bm{\phi})/p(e\mid\bm{\phi})$, and the same for $\neg A$. Dividing the
+two cancels $p(e\mid\bm{\phi})$; taking logarithms gives the log-odds form
+\begin{align*}
+\log\frac{P(A\mid\bm{\phi},e)}{P(\neg A\mid\bm{\phi},e)}&=\log\frac{P(A\mid\bm{\phi})}{P(\neg A\mid\bm{\phi})}\\
+&\quad+\log\frac{p(e\mid A,\bm{\phi})}{p(e\mid\neg A,\bm{\phi})}.
+\end{align*}
+The prior head $g_\psi(\bm{\phi})$ is trained with binary cross-entropy, whose minimiser is the first log-odds. With
+$e\in\{-1,+1\}$ and a symmetric likelihood ratio $p(e{=}{\pm}1\mid A)/p(e{=}{\pm}1\mid\neg A)=e^{\pm\beta}$, the second term
+is $\beta e$; with $e=0$ (no second draft) it is $0$, and the prior stands. A generalized Bayesian update raises the
+likelihood to a power $w\in(0,1]$ when it is known to be misspecified~\citep{bissiri2016general}, which multiplies the
+second term by $w$; we fold $w$ into $\beta$. The 17 features are listed in Table~\ref{tab:features}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{rl}
+\toprule
+Dim. & Feature of draft token $i$ (read $k$) \\
+\midrule
+1 & log-probability of the token \\
+2 & margin between the top-2 log-probabilities \\
+3 & entropy of the renormalised top-5 distribution \\
+4 & whether the token is the top-1 token \\
+5 & token index $i$ in the draft \\
+6 & relative token position $i/|\text{draft}|$ \\
+7 & index $u$ of the token's unit \\
+8 & relative unit position $u/K_k$ \\
+9 & number of draft units $K_k$ \\
+10 & seconds of audio heard $t_k$ \\
+11 & commit rate so far $n_k/t_k$ \\
+12 & running minimum log-probability up to $i$ \\
+13 & running mean log-probability up to $i$ \\
+14 & agreement with the previous/virtual draft \\
+15 & whether the unit is the draft's last \\
+16 & output direction (Chinese output) \\
+17 & whether the token is punctuation \\
+\bottomrule
+\end{tabular}
+\caption{The 17 prior features $\bm{\phi}_{k,i}$ of \ttb. Dimension 14 is evidence rather than prior information; the
+calibrated variant of Table~\ref{tab:calib} sets it to zero so that the evidence is not counted twice.}
+\label{tab:features}
+\end{table}
+
+\paragraph{The hazard parameterisation, Eqs.~\eqref{eq:hazard} and \eqref{eq:rho-hazard}.} Decoding the target of
+Eq.~\eqref{eq:target} is a sequence of binary choices: after $u$ units the model either emits $\wait$, with probability
+$h_\theta(u\mid o_k)$, or continues. Stopping exactly at $s$ requires continuing at $u=0,\dots,s{-}1$ and stopping at
+$s$, which gives Eq.~\eqref{eq:hazard}. Summing over $s\ge u$ telescopes:
+\begin{align*}
+p_\theta(S_k\ge u\mid o_k)&=\sum_{s\ge u}h_\theta(s)\prod_{j<s}\bigl(1-h_\theta(j)\bigr)\\
+&=\prod_{j<u}\bigl(1-h_\theta(j)\bigr),
+\end{align*}
+because the stopping probabilities after $u$ sum to one when the draft ends with a forced stop. The ratio of the values
+at $u{+}1$ and $u$ is $1-h_\theta(u\mid o_k)$, which is Eq.~\eqref{eq:rho-hazard}.
+
+\paragraph{Proof of Proposition~\ref{prop:kl}.} The model's probability of a content token $v$ after $u$ units is
+$P_\theta(v)=(1-h_\theta(u))\,\pi_\theta(v\mid\neg\wait)$ by the definition of conditional probability, and the
+probability of $\wait$ is $h_\theta(u)$. The target $\mathbf{z}_k$ has $S_k$ content tokens followed by $\wait$, so
+\begin{align*}
+&-\log P_\theta(\mathbf{z}_k\mid o_k)\\
+&=-\log h_\theta(S_k)-\textstyle\sum_{u<S_k}\log\bigl(1-h_\theta(u)\bigr)\\
+&\quad-\textstyle\sum_{u<S_k}\log\pi_\theta(d_{k,u+1}\mid\neg\wait),
+\end{align*}
+and the first two terms are $-\log p_\theta(S_k\mid o_k)$ by Eq.~\eqref{eq:hazard}, so
+\begin{multline}
+-\log P_\theta(\mathbf{z}_k\mid o_k)=\underbrace{-\log p_\theta(S_k\mid o_k)}_{\text{when to stop}}\\
+\underbrace{-\textstyle\sum_{u<S_k}\log\pi_\theta(d_{k,u+1}\mid o_k,\neg\wait)}_{\text{what to say}},
+\label{eq:nll-split}
+\end{multline}
+where $\pi_\theta(\cdot\mid\neg\wait)$ is the distribution over content tokens renormalised without $\wait$.
+Training pairs $(o_k,S_k)$ are drawn by running the Thinker over training utterances and computing $S_k$ from the
+realised future, so $S_k\mid o_k\sim p(\cdot\mid o_k)$. Hence
+\begin{align*}
+\mathcal{L}(\theta)&=\mathbb{E}_{o_k}\sum_{s}p(s\mid o_k)\bigl[-\log p_\theta(s\mid o_k)\bigr]\\
+&=\mathbb{E}_{o_k}\Bigl[\underbrace{-\textstyle\sum_s p\log p}_{\mathrm{H}(p(\cdot\mid o_k))}
++\underbrace{\textstyle\sum_s p\log\frac{p}{p_\theta}}_{\mathrm{KL}(p\,\|\,p_\theta)}\Bigr],
+\end{align*}
+adding and subtracting $\sum_s p\log p$. The entropy term does not depend on $\theta$, and the KL term is zero exactly
+when $p_\theta(\cdot\mid o_k)=p(\cdot\mid o_k)$. The content term is minimised by keeping the model's own greedy tokens,
+which are the targets, so it does not compete with the stopping term. $\square$
+
+\paragraph{Per-decision regret.} For a threshold $\tau$, the regret of the binary decision on unit $u{+}1$ is the
+excess posterior risk of thresholding $\rho_{\theta,k}(u)$ instead of $\rho_k(u)$,
+\begin{multline}
+r_k(u)=\bigl|C_\mathrm{err}(1-\rho_k(u))-C_\mathrm{lat}D_k\bigr|\\
+\cdot\mathbf{1}\bigl[\mathrm{sgn}(\rho_{\theta,k}(u)-\tau)\ne\mathrm{sgn}(\rho_k(u)-\tau)\bigr],
+\label{eq:unit-regret}
+\end{multline}
+and $\mathrm{Reg}_k$ weights each decision by the probability $P(S_k\ge u\mid o_k)$ that it matters.
+
+\paragraph{Proof of Theorem~\ref{thm:regret}.} Fix a read $k$ and write $A_u=\{S_k\ge u\}$, $\rho_u=\rho_k(u)$ for the true
+conditional survival and $\hat\rho_u=\rho_{\theta,k}(u)$ for the model's, $u=0,\dots,K_k-1$. \emph{Regret.} Consider the
+decision about unit $u{+}1$ for a threshold $\tau=\tau_k\in\mathbb{R}$, i.e.\ $C_\mathrm{lat}D_k=C_\mathrm{err}(1-\tau)$.
+On $A_u$ the posterior risks are $C_\mathrm{err}(1-\rho_u)$ for committing and $C_\mathrm{err}(1-\tau)$ for waiting
+(Eq.~\eqref{eq:risks}), so the Bayes action commits iff $\rho_u>\tau$ and the plug-in action iff $\hat\rho_u>\tau$. When
+they agree the regret is zero; when they disagree, $\tau$ lies between $\rho_u$ and $\hat\rho_u$ and the regret is the
+risk difference $C_\mathrm{err}|\rho_u-\tau|\le C_\mathrm{err}|\rho_u-\hat\rho_u|$. Hence, for every $\tau$,
+$r_u\le C_\mathrm{err}|\rho_u-\hat\rho_u|$. The decision matters only on $A_u$, so we define
+$\mathrm{Reg}_k=\sum_{u<K_k}P(A_u\mid o_k)\,r_u$ (Eq.~\eqref{eq:unit-regret}). It is the
+regret of each decision, not of the prefix the walk produces: a wrong stop at unit $j$ defers units $j{+}1,\dots$ to
+the next read, a cost the myopic rule does not charge and the bound does not cover. \emph{Pinsker.} $|\rho_u-\hat\rho_u|$ is the total variation distance between
+$\mathrm{Bern}(\rho_u)$ and $\mathrm{Bern}(\hat\rho_u)$, so Pinsker's inequality~\citep{cover2006elements} gives
+$|\rho_u-\hat\rho_u|\le\sqrt{\kappa_u/2}$ with $\kappa_u=\mathrm{KL}(\mathrm{Bern}(\rho_u)\,\|\,\mathrm{Bern}(\hat\rho_u))$.
+\emph{Chain rule.} Both $p$ and $p_\theta$ generate $S_k$ by the same sequence of continue/stop choices, with
+continue-probabilities $\rho_u$ and $\hat\rho_u$ (Eqs.~\eqref{eq:chain}, \eqref{eq:rho-hazard}), and both stop at
+$K_k$. The chain rule of the KL divergence for this sequence gives
+$\mathrm{KL}(p(\cdot\mid o_k)\,\|\,p_\theta(\cdot\mid o_k))=\sum_{u<K_k}P(A_u\mid o_k)\,\kappa_u$. \emph{Combining.} With
+weights $w_u=P(A_u\mid o_k)$ and the Cauchy--Schwarz inequality,
+\begin{align*}
+\mathrm{Reg}_k&\le C_\mathrm{err}\textstyle\sum_u w_u\sqrt{\kappa_u/2}\\
+&\le C_\mathrm{err}\sqrt{\textstyle\sum_u w_u}\,\sqrt{\textstyle\sum_u w_u\kappa_u/2}\\
+&= C_\mathrm{err}\Bigl(\tfrac{1}{2}\,\mathbb{E}[\min(S_k{+}1,K_k)\mid o_k]\Bigr)^{1/2}\\
+&\qquad\cdot\Bigl(\mathrm{KL}\bigl(p(\cdot\mid o_k)\,\|\,p_\theta(\cdot\mid o_k)\bigr)\Bigr)^{1/2},
+\end{align*}
+since $\sum_{u<K_k}w_u=\mathbb{E}[\min(S_k{+}1,K_k)\mid o_k]\le\bar K$. Taking the expectation over $o_k$ and using
+Jensen's inequality for the concave square root, $\mathbb{E}\,\mathrm{Reg}_k\le C_\mathrm{err}\sqrt{(\bar K/2)\,
+\mathbb{E}\,\mathrm{KL}}=C_\mathrm{err}\sqrt{(\bar K/2)(\mathcal{L}(\theta)-H)}$ by Proposition~\ref{prop:kl}. No step
+used the value of $\tau$, so the bound holds for every queue state and every $b_0$. Three caveats: the expectation is
+over the training distribution of $o_k$, whose committed prefixes come from the roll-in policies, not from \qabc{}
+(covariate shift); the implemented threshold is $\sigma(b_k-\log\pi_k(u))$ rather than $\tau$; and the posterior is over
+the frozen model's draft, which the adapter keeps up to the small content change of Table~\ref{tab:offline}. $\square$
+
+At test time the reads follow the policy's own distribution $Q$ rather than the training distribution $P$:
+\begin{corollary}[Regret under the policy's own reads]
+\label{cor:shift}
+If $Q\ll P$ with density ratio $w=\mathrm{d}Q/\mathrm{d}P$, then for every threshold
+\begin{equation}
+\mathbb{E}_{o_k\sim Q}\,\mathrm{Reg}_k\le C_\mathrm{err}\sqrt{\tfrac{\bar K}{2}\,\bigl(1+\chi^2(Q\,\|\,P)\bigr)\,
+\bigl(\mathcal{L}(\theta)-H\bigr)}.
+\label{eq:regret-shift}
+\end{equation}
+\end{corollary}
+
+\paragraph{Proof of Corollary~\ref{cor:shift}.} The proof of Theorem~\ref{thm:regret} bounds the regret of one read
+before taking any expectation: for every $o_k$ in the support of $P$ and every threshold,
+$\mathrm{Reg}_k\le C_\mathrm{err}\sqrt{(\bar K/2)\,\kappa(o_k)}$ with
+$\kappa(o_k)=\mathrm{KL}(p(\cdot\mid o_k)\,\|\,p_\theta(\cdot\mid o_k))$. By Lemma~\ref{lem:invariance} the posterior
+$p(\cdot\mid o_k)$, and with it $\mathrm{Reg}_k$, $\kappa$ and the bound, is the same function of $o_k$ whether the read
+arises under the roll-in policies or under \qabc{}. Since $Q\ll P$, the $Q$-reads lie in the support of $P$ almost
+surely and
+\begin{align*}
+\mathbb{E}_Q[\mathrm{Reg}_k]&=\mathbb{E}_P[w\,\mathrm{Reg}_k]\le C_\mathrm{err}\sqrt{\bar K/2}\;\mathbb{E}_P\bigl[w\sqrt{\kappa}\bigr]\\
+&\le C_\mathrm{err}\sqrt{\bar K/2}\;\sqrt{\mathbb{E}_P[w^2]}\,\sqrt{\mathbb{E}_P[\kappa]}
+\end{align*}
+by Cauchy--Schwarz, with $\mathbb{E}_P[w^2]=1+\chi^2(Q\,\|\,P)$ and $\mathbb{E}_P[\kappa]=\mathcal{L}(\theta)-H$ by
+Proposition~\ref{prop:kl}. $\square$ The bound is finite only if $Q\ll P$ with finite $\chi^2$; roll-in with several
+policies and read windows (\S\ref{sec:abc}) is meant to keep the support of $P$ broad, but we do not measure the
+divergence.
+
+\paragraph{Proof of Proposition~\ref{prop:bias}.} After $u$ units let $z_{\wait}$ be the logit of $\wait$, $z^\star$ the largest
+content-token logit and $Z=\sum_{v\neq\wait}e^{z_v}$, so that $\pi_k=e^{z^\star}/Z$. Then
+$h_\theta=e^{z_{\wait}}/(e^{z_{\wait}}+Z)$ and $1-h_\theta=Z/(e^{z_{\wait}}+Z)$, so
+$\mathrm{logit}(1-h_\theta)=\log Z-z_{\wait}$. By definition $\pi_k=e^{z^\star}/Z$, i.e.\ $\log Z=z^\star-\log\pi_k$, hence
+$\mathrm{logit}(1-h_\theta)=(z^\star-z_{\wait})-\log\pi_k$. Greedy decoding with bias $b$ on $\wait$ continues iff
+$z^\star>z_{\wait}+b$, i.e.\ $z^\star-z_{\wait}>b$, i.e.\ $\mathrm{logit}(1-h_\theta)>b-\log\pi_k$; applying the
+increasing function $\sigma$ and Eq.~\eqref{eq:rho-hazard} gives $\rho_{\theta,k}(u)>\sigma(b-\log\pi_k)$. Since
+$\pi_k\le1$, $-\log\pi_k\ge0$ and the effective threshold is at least $\sigma(b)$; with $b=b_k=\mathrm{logit}\,\tau(q_k)$
+every committed unit has $\rho_{\theta,k}(u)>\tau(q_k)$, with equality of the two rules when $\pi_k(u)=1$. $\square$
+
+\paragraph{The queue-aware risk, Eqs.~\eqref{eq:delay}--\eqref{eq:queue}.} The Talker plays committed blocks in
+order, so a unit committed at $t_k$ starts to be heard after the $q_k$ seconds already queued, at $t_k+q_k$ (synthesis
+time is not counted, as in all latencies here). A withheld unit can be committed at $t_{k+1}=t_k+\Delta$ at the earliest
+and is heard at $\max(t_k+\Delta,t_k+q_k)$. The listener's extra wait is $\max(\Delta,q_k)-q_k=\max(0,\Delta-q_k)$. For
+the threshold, Eq.~\eqref{eq:threshold} with $D_k=\Delta$ defines $\tau_0=1-C_\mathrm{lat}\Delta/C_\mathrm{err}$, so
+$C_\mathrm{lat}/C_\mathrm{err}=(1-\tau_0)/\Delta$; substituting into $\tau_k=1-C_\mathrm{lat}D_k/C_\mathrm{err}$ gives
+$\tau_k=1-(1-\tau_0)D_k/\Delta$. At $q_k=0$ this is $\tau_0$; at $q_k\ge\Delta$ it is $1$, which would never commit, so
+we cap it at $\tau_\mathrm{max}<1$. In bias form, $b_k=\mathrm{logit}(\tau_k)$ and $b_0=\mathrm{logit}(\tau_0)$ by
+Eq.~\eqref{eq:bias}. For the queue, committing $a_k$ units adds about $r\,a_k$ seconds of speech, and the Talker plays
+$\Delta$ seconds before the next read, never fewer than zero remaining, which is Eq.~\eqref{eq:queue}.
+
+\paragraph{Latency metric.} For one sentence with source duration $|X|$ (s), reference length $|Y^\ast|$ and output
+length $|Y|$ in units, and $d_i$ the time (s, on the source clock) at which output unit $i$ is heard,
+\begin{gather*}
+\mathrm{LAAL}=\frac{1}{\tau'}\sum_{i=1}^{\tau'}\Bigl(d_i-(i-1)\,\frac{|X|}{\max(|Y|,|Y^\ast|)}\Bigr),\\
+\tau'=\min\{i:d_i\ge|X|\},
+\end{gather*}
+where the second term is the delay of an ideal translator that speaks at a constant rate, and $\tau'$ counts the units
+emitted up to the end of the source~\citep{papi2022over}. Segment LAAL sets $d_i$ to the start of the speech segment
+carrying unit $i$; the reported number is the mean over sentences. StreamLAAL applies the same formula per reference
+segment after resegmenting the talk-level output (Appendix~\ref{app:repro}).
+
+\section{All operating points}
+\label{app:full}
+
+\input{figures/curves}
+
+Figure~\ref{fig:curves} shows every policy's quality--latency curve up to 3\,s.
+
+\input{generated/tab_acl_main}
+
+Table~\ref{tab:appendix-full} lists every RealSI operating point, including those above three seconds. Above three
+seconds the fixed-setting test of \qabc{} against LocalAgreement gives $+0.07$ ($p{=}0.36$, En$\rightarrow$Zh) and
+$-0.65$ ($p{=}0.93$, Zh$\rightarrow$En) at 3--5\,s, and $-0.06$ ($p{=}0.52$) at 3.0--3.5\,s on ACL60/60
+(generated/results.json). Below two seconds LocalAgreement's grid reaches only 1.60\,s (En$\rightarrow$Zh) and 1.78\,s
+(Zh$\rightarrow$En), and lower with windows below 0.5\,s (Table~\ref{tab:controls}); the fixed base bias $b_0{=}1$ is not the low-latency setting of \qabc, whose points below that range
+cannot be paired with LocalAgreement. Table~\ref{tab:acl} places ACL60/60 next to SimulS2ST-Omni's reported curve: with
+beam search and its own model it is above every policy on our Thinker from 1.9\,s on, while our greedy policies are
+above its greedy decoding.
+
+Table~\ref{tab:range} is the fixed-setting range test of v6 (mean gain over LA2 across budgets, one setting per policy,
+on the windows run before the registered grid was complete); Table~\ref{tab:range-full} repeats it with confidence
+intervals.
+
+\input{generated/tab_range_tests}
+\input{generated/tab_range_tests_full}
+
+Table~\ref{tab:tiers} is the full version of the tier table of \S\ref{sec:res-realsi}, with text BLEU, Hold-$n$ and Vote.
+
+\input{generated/tab_tiers}
+
+Table~\ref{tab:controls} gives the controls of \S\ref{sec:res-bayes}.
+
+\input{generated/tab_controls}
+
+Table~\ref{tab:queue} gives the ablation of the queue-aware threshold of \S\ref{sec:res-bayes} with both latencies and
+Holm-adjusted $p$, Table~\ref{tab:realsi-main} the best point of each policy within SimulS2ST-Omni's latency tiers, and
+Table~\ref{tab:fr} the fluent-realisation comparisons of \S\ref{sec:res-fluency}.
+
+\input{generated/tab_queue}
+\input{generated/tab_realsi_main}
+\input{generated/tab_fr}
+\input{generated/tab_fluency}
+\input{generated/tab_appendix_full}
+
+Table~\ref{tab:appendix-acl} lists the same for ACL60/60-dev.
+
+\input{generated/tab_appendix_acl}
+
+\section{External baselines run with our protocol}
+\label{app:baselines}
+
+We ran external systems with released weights and their own inference code, inference only (no training or
+adaptation); their settings were registered before the runs. \emph{SeamlessStreaming}~\citep{seamless2023}: the official
+S2ST agent (fp32, 320\,ms source steps) speaking in its own preset voice; the grid varies its decision threshold $\tau$,
+its initial wait $W$ (10\,ms frames) and its minimum unit chunk $C$ (20\,ms units). Each output speech segment is laid on
+the timeline as our blocks are, so D1 includes its playback queue. \emph{Hy-SimulMT}~\citep{hy2026simulmt} (30B-A3B,
+speech in, text out) runs its released inference code in its two native modes; each commit becomes a block for our
+Talker at the source time when it was made, spoken with three talker seeds, so only the policy and the translation
+differ from \qabc. Both are scored exactly like our points (Table~\ref{tab:baselines}); latencies are
+computation-unaware, as ours. \emph{Qwen3-Omni} with its own Talker and code2wav (vLLM-Omni; greedy Thinker, the
+official talker sampling, a preset voice) translates CVSS-T test (Table~\ref{tab:cvss}); its SIM-O is on our
+wavlm-base-plus-sv scale. \emph{X-Translator}~\citep{zhao2026xtranslator} runs its released stack (Qwen3-ASR-1.7B,
+LMT-60-8B and its own voice-cloning TTS, X-Voice 0.4B) with its server's own segmentation and commit logic on a simulated
+source clock, one run per point: the release default (main point), the two other request chunk sizes its configuration
+exposes, and the 1.6\,s ASR chunk of its paper. Its speech segments are laid on the timeline as SeamlessStreaming's;
+segments X-Voice cannot synthesise (at most two per point, interjections) stay silent. \emph{Hy-SimulMT + Qwen3-TTS} is
+a reference cascade: the same Hy-SimulMT blocks, spoken by Qwen3-TTS-12Hz-0.6B-Base~\citep{qwen2026qwen3tts} (x-vector
+clone of the source speaker, default sampling, three seeds, no rate control) instead of our Talker. Some very short
+blocks never emit the end token, so generation is capped at $\min(1800,\max(180,18\times\text{characters}))$ codec
+frames per block, the value of Hy-SimulMT's released inference code; 0.4--2.5\% of blocks reach the cap.
+
+\input{generated/tab_baselines}
+
+\paragraph{Talker ablation.} To compare speech generators on the same committed text, \qabc's committed blocks (text
+and commit times) at its four tier points per direction are also spoken by Qwen3-Omni's native Thinker, Talker and
+code2wav, asked to read each block verbatim, and scored with the same protocol (Table~\ref{tab:omnitalker}). Our Talker
+is higher at all eight points (+0.76 to +3.59 ASR-BLEU), with a lower talker error rate at 7 of eight
+and a lower D1 at 7 (equal at 1).
+
+\input{generated/tab_omnitalker}
+
+\section{Quality of test-time posterior estimates}
+\label{app:calib}
+
+To measure the test-time posterior directly we label 61k
+held-out reads from the training domain with their true stable lengths (Table~\ref{tab:calib}). The tempered posterior of
+Eq.~\eqref{eq:ttb} with $\beta{=}4$ ranks units reasonably (AUC 0.77) but is badly over-confident (ECE 0.24): agreement
+with the virtual draft is a much weaker signal than $\beta{=}4$ assumes, and the agreement flag also enters the prior,
+so the same evidence is counted twice. Removing the flag from the prior, training it on the stable-length labels and
+fitting the likelihood ratios jointly over four evidence sources fixes the calibration (ECE 0.02) and raises the AUC to
+0.84, so that a read can commit 2.0 units at a 10\% risk of revision, against 4.3 units for the oracle. Probing the
+Thinker's hidden states adds nothing on top (0.839). The
+information that decides survival is in audio that has not arrived, which no frozen-model statistic can supply.
+Consistently, the calibrated test-time posterior did not outperform LocalAgreement on RealSI speech output in our
+development runs, which is why we amortize the decision instead of refining its test-time estimate.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Posterior & NLL$\downarrow$ & ECE$\downarrow$ & AUC$\uparrow$ & Units@10\% \\
+\midrule
+\ttb, $\beta{=}4$ (Eq.~\ref{eq:ttb}) & 1.475 & 0.242 & 0.772 & -- \\
+Prior only, stable-length labels & 0.493 & 0.007 & 0.838 & 1.93 \\
+$\;$+ joint evidence likelihood & 0.487 & 0.022 & 0.844 & 2.00 \\
+$\;$+ hidden-state probe & -- & -- & 0.839$^\ast$ & -- \\
+Oracle & 0 & 0 & 1 & 4.28 \\
+\bottomrule
+\end{tabular}}
+\caption{Quality of test-time posterior estimates on 61k held-out training-domain reads. Units@10\%: units a read can
+commit while keeping the rate of reads that commit a later-revised unit below 10\% (``--'': never reached).
+$^\ast$Measured on a 32k-read subset where the joint-evidence posterior scores 0.833.}
+\label{tab:calib}
+\end{table}
+
+Table~\ref{tab:oracle} gives the oracle comparison of \S\ref{sec:analysis}.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+ & RealSI En$\rightarrow$Zh & RealSI Zh$\rightarrow$En & ACL60/60 \\
+\midrule
+Whole utterance & 32.66 & 24.48 & 51.27 \\
+Oracle commitment & 31.88\,{\scriptsize(1.63)} & 24.42\,{\scriptsize(1.93)} & 50.08\,{\scriptsize(1.86)} \\
+LA2 & 29.86\,{\scriptsize(1.92)} & 21.76\,{\scriptsize(2.02)} & 45.06\,{\scriptsize(1.87)} \\
+\qabc & 29.68\,{\scriptsize(1.67)} & 20.99\,{\scriptsize(1.61)} & 49.87\,{\scriptsize(1.91)} \\
+\bottomrule
+\end{tabular}}
+\caption{Text BLEU (latency, s) of oracle commitment against LA2 and \qabc{} at comparable latency. ``Whole
+utterance'': LA2 with a 6\,s window (RealSI) or its best point (ACL60/60).}
+\label{tab:oracle}
+\end{table}
+
+\section{Extensions that did not help}
+\label{app:negative}
+
+The following were tried during development, scored on the training-domain dev set or on RealSI with the protocol
+of \S\ref{sec:setup}, and dropped; we report them qualitatively because they were not rerun under the final protocol.
+\begin{itemize}
+\item \textbf{Calibrated test-time posterior on speech output} (Table~\ref{tab:calib}): better calibrated, but not better
+than LocalAgreement at matched latency.
+\item \textbf{Minimum Bayes risk decoding} (the candidate with the highest mean chrF among the greedy draft and eight
+samples at temperature 0.7): lower text BLEU for both LocalAgreement and \ttb, and later commitment for LocalAgreement,
+because sampled drafts agree less often.
+\item \textbf{Per-talk adaptation} of the bias with adaptive conformal inference~\citep{gibbs2021adaptive} or a
+conjugate Beta posterior over the talk's revision rate: the realised revision rate tracked its target, but the
+quality--latency curve did not improve beyond the queue-aware risk; most self-labelled revisions are rewordings.
+\item \textbf{Speech-side selection and look-ahead}: choosing among eight speech candidates by an external recogniser,
+or a Talker that sees the next uncommitted units, changed ASR-BLEU by less than one point either way.
+\end{itemize}
+
+\section{Test-time refinements of the amortized posterior}
+\label{app:refine}
+
+We refined the posterior on held-out training-domain reads (Table~\ref{tab:refine-dev}): a logistic recalibration on
+seven read statistics with the amortized logit as prior mean; a hierarchical per-sentence random effect whose Gaussian
+prior is updated after every read; and the unit's read history. Recalibration cuts the held-out NLL from 0.488 to 0.307,
+so the amortized posterior is not well calibrated, but it adds only 0.024 AUC, and the other terms at most 0.008 more
+(En$\rightarrow$Zh). With a constant threshold only ranking can move the quality--latency curve
+(Proposition~\ref{prop:monotone}); with the queue, recalibration can also change how strongly the queue moves the
+threshold, so we tested it on RealSI. Bayes-risk policies on these posteriors, some taking the exact argmin over prefix
+lengths of a per-unit loss, differ insignificantly from \qabc{}+\flu{} in six of eight comparisons
+(Table~\ref{tab:refine-realsi}). Of the two others, a per-talk online update gains +1.22 ASR-BLEU in Zh$\rightarrow$En
+but triples abrupt pauses, and a hard-\flu{} policy gains +0.64 in En$\rightarrow$Zh at one of three latencies with a
+CI touching zero.
+
+\begin{proposition}[Monotone refinements]
+\label{prop:monotone}
+Let $\psi_k(u)=g\bigl(\rho_{\theta,k}(u)\bigr)$ for a strictly increasing $g:[0,1]\to[0,1]$ that does not depend on the
+read. For every threshold $\tau$ the rule ``commit unit $u{+}1$ iff $\psi_k(u)>\tau$'' commits the same units as the
+rule ``iff $\rho_{\theta,k}(u)>g^{-1}(\tau)$''; with the queue-aware risk, the read-dependent threshold $\tau_k$ maps to
+$g^{-1}(\tau_k)$ in the same way.
+\end{proposition}
+\emph{Proof.} $g$ is strictly increasing, so $\psi_k(u)>\tau\iff\rho_{\theta,k}(u)>g^{-1}(\tau)$ for every unit and read;
+the longest prefix passing the test is therefore the same. $\square$
+
+With a constant threshold, the family of thresholded monotone refinements is therefore the family of biases, and a
+refinement can move the curve only by changing the order of units across reads, which AUC measures. With the
+queue-aware threshold this is no longer exact: $g^{-1}(\tau(q))$ need not belong to the family $\tau(q;b_0)$, so a
+recalibration changes how strongly the queue moves the threshold. The refinements below also use statistics beyond
+$\rho_{\theta,k}$, so we test them empirically. Table~\ref{tab:refine-dev} scores refinements of increasing reach on held-out training-domain reads of
+a Bayes-risk policy whose prior is the amortized posterior, with the admissible set of \S\ref{sec:fr}. The sentence effect is a hierarchical model: a prior
+$\eta_n\sim\mathcal{N}(0,\sigma_\eta^2)$ ($\sigma_\eta\approx0.5$, empirical Bayes), a survival likelihood
+$\sigma(\mathbf{w}^\top\bm{\varphi}_{k,u}+\eta_n)$ for the stable lengths, and a likelihood
+$\sigma(\mathbf{v}^\top\bm{\varphi}_{k,u}+\gamma\eta_n)$ for whether a draft unit is still there one read later, which is
+observable at test time, with $\bm{\varphi}_{k,u}$ the read statistics of unit $u$; the posterior of $\eta_n$ is updated
+after every read on a Gauss--Hermite grid and becomes the prior of the next read. Knowing $\eta_n$ exactly adds under
+0.01 AUC (Table~\ref{tab:refine-dev}).
+
+Table~\ref{tab:refine-realsi} gives the RealSI tests of the Bayes-risk policies built on these posteriors: the
+expected loss counts every wrong unit heard and every stable unit withheld, the delay comes from the Talker's
+playback, and fluency enters either as the hard admissible set of \S\ref{sec:fr} or as a Lagrangian cost
+$\lambda\cdot\mathbf{1}[\text{source speaking}]\cdot\mathbf{1}[\text{mid-clause seam}]\cdot P(G\geq0.5\,\mathrm{s})$ on
+the silence $G$ after the block, with $G$ from a fitted hazard of the next commitment. All settings were chosen on the
+training-domain dev set. Table~\ref{tab:oracle-fr} bounds what any rule that only changes the timing can gain.
+
+\input{generated/tab_refine}
+
+\section{Supplementary experiments}
+\label{app:v2}
+
+This appendix collects the experiments that test the main results against stronger baselines, independently trained
+adapters, the choice of hyper-parameters, computation time and speech quality. Every RealSI speech number uses the
+Talker and ASR protocol of \S\ref{sec:setup}.
+
+\paragraph{Stronger baselines.} Table~\ref{tab:v2-baselines} repeats the range test of Table~\ref{tab:range} against
+Hold-$n$ and Vote. Both are weaker than LocalAgreement, so the margins of the full system grow.
+
+\input{generated/tab_v2_baselines}
+
+\paragraph{Adapter seeds.} Table~\ref{tab:v2-seeds} replicates the \qabc{} adapter with two more seeds (data order and LoRA
+initialisation), each trained for the same 200 steps of the same 800-step schedule.
+
+\input{generated/tab_v2_seeds}
+
+\paragraph{Text side and ablations.} Tables~\ref{tab:v2-text} and \ref{tab:v2-abl-text} score the committed text
+directly, without the Talker and the recogniser; Table~\ref{tab:v2-rate} varies the speech rate $r$ of the queue.
+
+\paragraph{Offline anchor.} Table~\ref{tab:offline} gives the whole-utterance translations of \S\ref{sec:res-offline}.
+
+\input{generated/tab_offline}
+
+\paragraph{The registered speech test: run counting and protocol gap.} Table~\ref{tab:prereg} keeps one complete run per
+read window and talker seed (re-runs after failures count as their seed). Counting runs as our v4 script did, which
+missed LA2's re-runs at one window per direction (0.6\,s: one of three seeds; 1.75\,s: two of three), gives the same conclusion: E1 +0.77
+($p{=}0.025$) and +0.78 ($p{=}0.015$) against +0.76 ($p{=}0.025$) and +0.78 ($p{=}0.015$). The registration named LA2's
+15 windows for all three test sets; on ACL60/60, v7 had run 9 of LA2's and 7 of \qabc's. v8 runs the rest and, since
+decoding differs slightly across servers, also both whole curves on one server (Table~\ref{tab:acl-sens});
+Table~\ref{tab:prereg} uses the filled-in grid.
+
+\input{generated/tab_acl_sensitivity}
+
+\paragraph{Pre-registered text test.} Table~\ref{tab:prereg-text} gives the second primary test of \S\ref{sec:setup}.
+
+\input{generated/tab_prereg_text}
+\input{generated/tab_v2_text}
+\input{generated/tab_v2_ablation_text}
+\input{generated/tab_v2_rate}
+
+\paragraph{Cost and speech quality.} Table~\ref{tab:v2-cost} measures the computation of each rule and
+Table~\ref{tab:v2-quality} the prosody and voice of its speech; Table~\ref{tab:wordlaal} compares segment and
+word-aligned LAAL at the same operating points.
+
+\input{generated/tab_v2_cost}
+\input{generated/tab_v2_quality}
+\input{generated/tab_wordlaal}
+
+\section{The Zh$\rightarrow$En gap: diagnosis, per-direction choice and power}
+\label{app:zh2en}
+
+\paragraph{Diagnosis.} Three measurements, all read-only on existing outputs, locate the weaker Zh$\rightarrow$En
+result in the posterior rather than in the drafts. (i) On the adapted drafts with $\wait$ banned, LocalAgreement is
+on par with LocalAgreement on the frozen Thinker in Zh$\rightarrow$En ($+0.03$; Table~\ref{tab:controls}), so the adapter
+does not change what is said; \qabc{} gains only +0.17 on those drafts, against +2.01 in En$\rightarrow$Zh. (ii) The
+amortized posterior separates surviving from revised units less well in Zh$\rightarrow$En on held-out training-domain
+reads (AUC 0.802 vs.\ 0.826; NLL after recalibration 0.375 vs.\ 0.307, from 63k and 136k reads). (iii) On RealSI, a
+sentence has a \emph{premature} commitment when text committed before the last read leaves the same model's
+whole-utterance translation; at the same share of text committed early, \qabc{} has 5--10 points more premature
+sentences than LocalAgreement on the adapted drafts in Zh$\rightarrow$En and 1--5 in En$\rightarrow$Zh (windows up to
+2.5\,s). The errors are word-order errors: Chinese puts the topic first and the evaluative predicate last.
+For \emph{suoyi zuohao yige naxie shiqing bu zuo de yige zhanlüe shi hen zhongyao de} (``so, doing well a strategy of
+which things not to do is very important'') the whole-utterance translation begins ``so it's important to have a
+strategy'', but \qabc{} had already committed ``so do a good job of what'': an early commitment fixes a literal order
+that English cannot keep. Fillers and questions do not
+explain the gap: the excess is the same in sentences with few and many source fillers, and questions are as frequent
+among sentences with errors as overall. The perfect-information oracle leaves more headroom in Zh$\rightarrow$En (+3.43
+vs.\ +1.64 BLEU over \qabc+\flu{} on dev), of which the best learned policy captures about 15\% against 62\%.
+
+\paragraph{Per-direction choice.} Before any new RealSI result we registered a dev-only choice, per direction, of the
+posterior (single adapter, three adapters averaged, and an adapter trained with spontaneous audio added) and of $b_0$
+(Table~\ref{tab:dirsel}). Zh$\rightarrow$En chose the averaged adapters at the more conservative $b_0{=}2$; En$\rightarrow$Zh
+kept the default. On RealSI text the Zh$\rightarrow$En choice raises E1 from +0.19 to +0.48 ($p{=}0.085$; 0.114 after
+Holm over the two directions), so the conservative threshold recovers part of the gap but not significantly; the
+adapter trained with spontaneous audio gives the same +0.48/+0.49 and leaves whole-utterance BLEU unchanged
+(32.92/24.97 vs.\ 32.97/24.79), and is reported only because it did not win on dev.
+
+\input{generated/tab_dirsel}
+
+\paragraph{Power.} Table~\ref{tab:power} explains why the RealSI text test is not significant: with 346/431 sentences it
+detects about 1 BLEU with 80\% power, so +0.57 in En$\rightarrow$Zh would need about three times the sentences, while
++0.19 in Zh$\rightarrow$En is small rather than under-powered. The speech test of Table~\ref{tab:prereg} has the same
+sentences but three talker seeds and a larger effect.
+
+\input{generated/tab_power}
+
+\section{Reproducibility details}
+\label{app:repro}
+
+\paragraph{Listening quality.} We play each talk on one clock; a pause $\geq$0.5\,s is \emph{abrupt} if it falls inside a clause or block while the speaker is talking. We report abrupt pauses per minute, single-unit blocks, the Talker's misread rate (block ASR against block text) and UTMOS.
+
+\paragraph{Fluent realisation (\S\ref{sec:fr}).}
+Even a correct action may end on a function word (``Choose to'') or hold a single unit, and the Talker then stops
+mid-phrase or reads a fragment poorly. We keep the loss and restrict the action. A block $\mathbf{d}_{k,1:a}$ is
+\emph{admissible} if it does not end on a dangling unit (an English function word, or a Chinese single-character or
+function word, from fixed lists), is not punctuation alone, and, while the queue is empty, either ends a clause or has
+at least $n_\mathrm{min}$ spoken units ($n_\mathrm{min}{=}3$ characters or $4$ words). With $t(a)\le a$ the length left
+after removing dangling units from the end of $\mathbf{d}_{k,1:a}$, the realised action is
+\begin{equation}
+a_k^{\flu} = \begin{cases} t(a_k) & \text{if } \mathbf{d}_{k,1:t(a_k)} \text{ is admissible},\\ 0 & \text{otherwise,}\end{cases}
+\label{eq:fr}
+\end{equation}
+an infinite cost on inadmissible blocks, applied so that it can only delay speech ($a_k^{\flu}\le a_k$). Three further
+steps change only what is heard (filler removal, a Talker speed-up with a backlog, a playback buffer;
+Appendix~\ref{app:repro}). None of this uses the posterior, so we apply \flu{} to LocalAgreement as well.
+
+
+\paragraph{Training.} The \qabc{} adapter is LoRA with rank 32 and $\alpha{=}64$ on the attention projections of text
+layers 32--47 of the Thinker, trained with Megatron-LM on eight H200 GPUs (global batch 256, learning rate $10^{-4}$ with
+cosine decay, full shuffling). Its 235k examples come from 40k utterances of 3--15\,s (20k per direction) with oracle
+labels collected at read windows of 0.5, 1, 2 and 4\,s; checkpoints are saved every 200 steps. The \ttb{} prior head is a
+17--64--64--1 MLP. The Talker is UniSS (Qwen2 architecture, 28 layers, hidden size 1536; BiCodec decoder) conditioned
+on the source speaker's voice and the text already spoken. It starts from a UniSS fine-tune and is trained for
+block-wise streaming on the UniST read/write data with offline replay (Megatron-LM, global batch 256, learning rate
+$10^{-5}$); we use step 1{,}500 (T1c) unchanged for every policy and every table.
+
+\paragraph{Fluent realisation, listening-side steps.} Fillers and immediate repeats are removed from the text sent to
+the Talker (the Thinker keeps them); the Talker's speed token is raised by $\min(6,\mathrm{round}(3q_k))$ steps of about
+1.7\% when $q_k\ge0.5$\,s of speech is queued; and an idle player starts a block once 1.2\,s of speech is ready
+(waiting at most 1.5\,s), plays at up to 1.1$\times$ with a backlog, and shortens silences inside a block to 0.25\,s.
+
+\paragraph{ACL60/60 offsets.} The release provides gold segment audio but not its position in the talks; we recover
+each of the 468 offsets by exact sample matching against the full talk (all 468 match exactly).
+
+\paragraph{StreamLAAL.} For each talk we stamp every output unit with its commitment time on the talk's clock, align the
+unit sequence to the concatenated references by minimum edit distance (characters), assign inserted units to the
+preceding aligned reference unit, and compute, per reference segment, LAAL with delays relative to the segment start,
+the segment duration as source length, and the reference length in characters. StreamLAAL is the mean over segments,
+and BLEU is computed on the resegmented output with sacreBLEU's Chinese tokenizer.
+
+\paragraph{Significance tests.} For a budget $x$, a family's score is the best seed-mean BLEU among its points with
+latency at most $x$; each bootstrap resample redraws sentences (or reference segments) with replacement, recomputes
+BLEU and latency of every run on the resample, and recomputes the scores. The range statistic averages the difference
+over a 0.05\,s grid of budgets.

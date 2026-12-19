@@ -1,0 +1,23 @@
+\begin{table}[!htb]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{RealSI En$\rightarrow$Zh} & \multicolumn{2}{c}{RealSI Zh$\rightarrow$En} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Tier & Ours & Omni & Ours & Omni \\
+\midrule
+m1 & \textbf{25.33}$\pm$0.04 & 24.54$\pm$0.08 & \textbf{17.83}$\pm$0.29 & 14.24$\pm$1.02 \\
+m2 & \textbf{28.26}$\pm$0.07 & 27.01$\pm$0.05 & \textbf{21.42}$\pm$0.26 & 18.36$\pm$1.21 \\
+m3 & \textbf{30.33}$\pm$0.07 & 29.57$\pm$0.26 & \textbf{22.46}$\pm$0.32 & 20.39$\pm$1.18 \\
+m4 & \textbf{30.51}$\pm$0.04 & 29.30$\pm$0.08 & \textbf{22.65}$\pm$0.76 & 21.66$\pm$0.23 \\
+\bottomrule
+\end{tabular}
+\caption{Talker comparison on RealSI: ASR-BLEU (mean $\pm$ s.d.\ over three seeds) when \qabc's committed blocks at its
+four tier points per direction (same text, same commit times) are spoken by our Talker (Ours) or by
+Qwen3-Omni-30B-A3B-Instruct's native Thinker, Talker and code2wav asked to read each block verbatim (Omni; preset
+voice, official talker sampling, run by us, inference only). Omni's Thinker reproduces the block text exactly for
+99.1--99.9\% of blocks (measured on one seed).}
+\label{tab:omnitalker}
+\end{table}

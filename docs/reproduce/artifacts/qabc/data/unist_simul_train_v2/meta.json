@@ -1,0 +1,38 @@
+{
+ "rows": 780997,
+ "scanned": 1074450,
+ "dropped": {
+  "unmatched_words": 0,
+  "not_in_clean_index": 39395,
+  "quality": 254058
+ },
+ "tiers_by_target": {
+  "cmn": {
+   "A2": 190540,
+   "A1": 105343,
+   "B": 94950
+  },
+  "eng": {
+   "A2": 227966,
+   "A1": 89573,
+   "B": 72625
+  }
+ },
+ "read_share_in_A": {
+  "cmn": 0.416,
+  "eng": 0.0
+ },
+ "lag_cap_ms": {
+  "cmn": 8700.0,
+  "eng": 9320.0
+ },
+ "max_nir": 0.3,
+ "rules": [
+  "omni",
+  "argmax",
+  "suff",
+  "hybrid"
+ ],
+ "simul": "data/unist_simul_v1",
+ "clean_index": "data/unist_clean_v1/audio_index_clean_v1"
+}

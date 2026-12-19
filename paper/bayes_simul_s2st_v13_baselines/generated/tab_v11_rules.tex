@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+& Queue at the read & $q{=}0$ / $0{<}q{<}\Delta$ / $q{\ge}\Delta$ (\%) & gate & lin.\ log-odds & seq-B \\
+\midrule
+En$\rightarrow$Zh & sentence reset (v10) & 68 / 18 / 14 & 3.8 & 4.7 & 31.3 \\
+ & one clock (v11) & 29 / 18 / 53 & 5.4 & 5.2 & 19.5 \\
+Zh$\rightarrow$En & sentence reset (v10) & 67 / 17 / 15 & 3.8 & 4.3 & 30.3 \\
+ & one clock (v11) & 25 / 17 / 58 & 4.9 & 5.2 & 17.0 \\
+\bottomrule
+\end{tabular}}
+\caption{How often each rule would commit a different number of units than \qabc's $\tau(q)$ on the same draft and queue (\% of \qabc's reads, windows up to 3\,s). Under sentence reset most reads see an empty or a full window of queue, where $\tau(q)$ and the binary gate coincide.}
+\label{tab:v11-rules}
+\end{table}

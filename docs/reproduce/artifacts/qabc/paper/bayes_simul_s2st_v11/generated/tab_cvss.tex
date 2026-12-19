@@ -1,0 +1,37 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllcccccccc}
+\toprule
+ & & & \multicolumn{2}{c}{ASR-BLEU$\uparrow$} & \multicolumn{2}{c}{Text-BLEU$\uparrow$} & \multicolumn{2}{c}{A.PCP$\uparrow$} & \multicolumn{2}{c}{SIM-O$\uparrow$} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+Category & Model & \# & En$\rightarrow$Zh & Zh$\rightarrow$En & En$\rightarrow$Zh & Zh$\rightarrow$En & En$\rightarrow$Zh & Zh$\rightarrow$En & En$\rightarrow$Zh & Zh$\rightarrow$En \\
+\midrule
+MLLM & GPT-4o$^\dagger$ & -- & 25.42 & 31.64 & -- & -- & 2.66 & 2.58 & -- & -- \\
+ & Qwen-Omni2.5$^\dagger$ & 7B & 8.04 & 22.66 & 34.85 & 24.39 & 1.90 & 1.92 & -- & -- \\
+ & Step-Audio 2 mini & 7B & 32.81 & 25.35 & -- & -- & -- & -- & -- & -- \\
+\midrule
+S2ST & Seamless-m4t-v2-large$^\ddagger$ & 2.3B & 20.86 & 22.25 & 20.75 & 22.60 & 2.43 & 2.67 & 0.26 & 0.11 \\
+ & Seamless-expressive$^\ddagger$ & 1.7B & 23.70 & 15.89 & 25.45 & 16.67 & 2.73 & 2.76 & 0.42 & 0.34 \\
+ & UniSS (P)$^\ddagger$ & 1.5B & 30.09 & 23.77 & 30.77 & 24.63 & 2.73 & 2.75 & 0.40 & 0.43 \\
+ & UniSS (Q)$^\ddagger$ & 1.5B & 32.04 & 24.72 & 32.95 & 25.51 & 2.71 & 2.75 & 0.40 & 0.42 \\
+\midrule
+SimulS2ST-Omni & Dec-only & 3B & 27.12 & 23.41 & 31.59 & 24.90 & \textbf{2.96} & 2.75 & \textbf{0.45} & \textbf{0.59} \\
+ & Thinker--Talker & 3B & 31.12 & 25.18 & 33.73 & 26.41 & 2.70 & 2.64 & 0.35 & 0.45 \\
+\midrule
+Ours & Qwen3-Omni Thinker + Talker & 30B-A3B & 36.60 & 28.17 & 38.45 & 30.79 & 2.79 & 2.97 & (0.88)$^\S$ & (0.82)$^\S$ \\
+ & \quad + \qabc{} adapter & 30B-A3B & \textbf{37.10} & \textbf{29.07} & \textbf{38.91} & \textbf{31.05} & 2.78 & \textbf{2.98} & (0.88)$^\S$ & (0.82)$^\S$ \\
+\bottomrule
+\end{tabular}}
+\caption{Offline S2ST on CVSS-T test (4{,}897 utterances a direction), the anchor for the simultaneous results. All rows
+but ours are copied from Table~1 of \citet{he2026simuls2st}: $^\dagger$quoted there from \citet{uniss2025},
+$^\ddagger$re-evaluated under their unified protocol; ``--'': undisclosed. Ours: the Thinker translates each whole
+utterance (greedy), frozen or with the \qabc{} adapter, and the Talker speaks it in the source voice; scored with our
+protocol (punctuation removed, simplified Chinese, sacreBLEU; Paraformer/Whisper-large-v3; AutoPCP as in the source),
+so differences of a few tenths are within protocol variation. Our Thinker (30B-A3B) is far larger than the other S2ST
+models. $^\S$SIM-O on wavlm-base-plus-sv, not the source's
+verification-tuned WavLM-Large: another scale, not comparable. Bold: best among S2ST systems, SimulS2ST-Omni and ours.}
+\label{tab:cvss}
+\end{table*}

@@ -1,0 +1,45 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\input{generated/tab_cvss}
+
+\paragraph{Benchmarks.} RealSI~\citep{cheng2024realsi} has spontaneous recordings in ten domains with sentence-level
+references (En$\rightarrow$Zh 346 sentences, 42.6\,min; Zh$\rightarrow$En 431, 48.3\,min); we evaluate speech output.
+ACL60/60-dev~\citep{salesky2023evaluating} has five ACL talks (58\,min, 468 segments) for long-form En$\rightarrow$Zh
+S2TT; without gold segmentation, a pause detector cuts each talk into 633 pieces of 3--15\,s placed on the talk's
+clock. The offline anchor also uses CVSS-T test. No test set is used for training or for choosing \qabc's adapter and
+posterior, which were fixed on 805 held-out training-domain utterances.
+
+\paragraph{Models.} The Thinker is Qwen3-Omni-30B-A3B-Instruct~\citep{xu2025qwen3omni} with greedy decoding. The \qabc{}
+adapter is LoRA~\citep{hu2022lora} (rank 32) on the upper third of the text layers, trained with
+Megatron-LM~\citep{shoeybi2019megatron} on 235k reads from 40k training utterances disjoint from all test sets
+(checkpoint: step 200 of 800; Appendix~\ref{app:repro}). The Talker is not Qwen3-Omni's own: it is UniSS~\citep{uniss2025}
+(1.5B), further trained to continue block by block (streaming UniSS, 1{,}500 steps), which speaks each committed block
+as BiCodec tokens~\citep{wang2025spark} in the source speaker's voice; it is frozen and shared by all policies.
+
+\paragraph{Policies.} \qabc{} has one knob, $b_0\in\{-1,0,1,2\}$; read windows are 0.5--6\,s. Heuristics on the frozen
+Thinker: LocalAgreement (LA2, 15 windows, plus 0.2--0.4\,s); Hold-$n$ (withhold the last 2 words or 3 characters); Vote
+(the prefix 8 sampled drafts share with frequency $\ge0.8$~\citep{wang2024simultaneous}). Ablations: \qabcc{} (constant
+delay $D_k{=}\Delta$) and \ttb{}, a test-time posterior on the frozen Thinker (Appendix~\ref{app:ttb}); controls in
+\S\ref{sec:res-bayes}. SimulS2ST-Omni~\citep{he2026simuls2st} and LiveInterpret~2.0~\citep{cheng2025liveinterpret} are
+context only: other models, beam search, possibly other latency computation.
+
+\paragraph{Metrics.} Speech quality is ASR-BLEU: speech segments are transcribed with
+Whisper-large-v3~\citep{radford2023robust} (English) or Paraformer~\citep{gao2022paraformer} (Chinese) and scored with
+sacreBLEU~\citep{post2018call} (on the silence-padded timeline the recognisers hallucinate). Latency is segment
+LAAL~\citep{papi2022over}, every unit timed at the playback start of its block; word-aligned LAAL is 0.7--1.1\,s higher
+and favours \qabc{} about 0.2\,s less (Table~\ref{tab:wordlaal}). On ACL60/60 we
+report text BLEU against StreamLAAL~\citep{papi2024streamatt} after minimum-edit-distance resegmentation, with the
+policies run exactly as for speech, including a simulated queue at the speech rate $r$; there the queue acts as a rate
+limiter, not as playback. Latencies are computation-unaware (computation adds at most 0.14\,s). Listening quality (abrupt pauses per minute,
+single-unit blocks, misreads, UTMOS~\citep{saeki2022utmos}) is defined in Appendix~\ref{app:repro}.
+
+\paragraph{Statistics.} RealSI points are means of three talker seeds unless stated; significance uses a paired
+bootstrap over sentences or reference segments (1{,}000 resamples)~\citep{koehn2004statistical}, one-sided.
+\emph{Registered} (time-stamped commits before the runs): (1) \qabc{} (adapter s0, $b_0{=}1$) against LA2 over LA2's 15
+read windows, endpoints E1 (mean BLEU gain at equal latency up to 3\,s) and E2 (mean latency saved at equal quality),
+Holm over RealSI En$\rightarrow$Zh, Zh$\rightarrow$En (speech) and ACL60/60 (text), with the committed text as a
+companion test; (2) the same endpoints averaged over five adapter seeds (seeds and sentences resampled), and the derived
+threshold against a binary queue gate; decision-rule variants are chosen on dev only (Appendix~\ref{app:v10}).
+\emph{Secondary}: all other comparisons, Holm-corrected within their family. \emph{Supplementary}: the latency tiers,
+with the adapter seed chosen on dev after the registered results were known (s1) and one talker seed.

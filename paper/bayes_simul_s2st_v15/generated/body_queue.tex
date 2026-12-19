@@ -1,0 +1,34 @@
+\begin{table}[!tb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{cccc}
+\toprule
+$\Delta$ (s) & $b_0$ & En$\rightarrow$Zh: \qabc{} $-$ \qabcc{} [95\% CI] & Zh$\rightarrow$En: \qabc{} $-$ \qabcc{} [95\% CI] \\
+\midrule
+0.5 & $-$1 & +2.96 {\scriptsize[+1.64,+4.43]} & +2.33 {\scriptsize[+0.27,+5.00]} \\
+0.5 & 0 & +1.87 {\scriptsize[+0.95,+2.64]} & +1.91 {\scriptsize[+0.15,+4.00]} \\
+0.5 & 1 & +1.15 {\scriptsize[+0.53,+1.72]} & +0.72 {\scriptsize[$-$0.30,+1.69]} \\
+1 & 0 & +0.48 {\scriptsize[$-$0.07,+1.03]} & +0.85 {\scriptsize[+0.26,+1.46]} \\
+1 & 1 & +0.44 {\scriptsize[$-$0.04,+1.02]} & +0.58 {\scriptsize[$-$0.08,+1.24]} \\
+\bottomrule
+\end{tabular}}
+
+\vspace{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+Control (committed text) & En$\rightarrow$Zh E1 / E2 & Zh$\rightarrow$En E1 / E2 \\
+\midrule
+\qabc{} vs.\ LA2, on the adapted Thinker's drafts & +2.01 / +0.30 & +0.17 / $-$0.01 \\
+LA2 with a queue gate vs.\ LA2 & +0.01 / $-$0.05 & +0.07 / $-$0.00 \\
+\bottomrule
+\end{tabular}}
+\caption{The queue-aware threshold. Top: ASR-BLEU of \qabc{} minus its constant-delay variant \qabcc{} on RealSI with the
+same adapter, read window $\Delta$ and base bias $b_0$ (three talker seeds); the two variants' segment LAAL differ by at
+most 0.05\,s. Bottom: controls on the committed text over LocalAgreement's 15 read windows (E1 in BLEU,
+E2 in s): \qabc's rule against LocalAgreement on the same drafts of the adapted Thinker, and LocalAgreement committing
+nothing while a whole read window of speech is queued.}
+\label{tab:queue}
+\end{table}

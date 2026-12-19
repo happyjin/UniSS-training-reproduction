@@ -1,0 +1,31 @@
+\section{Experiments}
+\label{sec:experiments}
+\label{sec:results}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Data and benchmarks.} The \qabc{} adapter is trained on 235k reads from 39k training utterances disjoint from
+all test sets, and its checkpoint and settings are chosen on 805 utterances held out from the same pool
+(Appendices~\ref{app:data} and~\ref{app:train}). We evaluate simultaneous S2ST on RealSI~\citep{cheng2024realsi}, spontaneous
+speech from ten domains (346 En$\rightarrow$Zh and 431 Zh$\rightarrow$En sentences), at the sentence level as
+SimulS2ST-Omni does; long-form En$\rightarrow$Zh simultaneous S2TT on ACL60/60-dev~\citep{salesky2023evaluating} (five talks,
+58\,min), where the policies run exactly as for speech with the queue simulated at the speech rate; and offline S2ST on
+CVSS-T test.
+
+\paragraph{Models.} The Thinker is Qwen3-Omni-30B-A3B-Instruct~\citep{xu2025qwen3omni} with greedy decoding, to which
+\qabc{} adds a LoRA adapter~\citep{hu2022lora}. The Talker is UniSS~\citep{uniss2025} (1.5B), further trained to continue
+block by block in the source speaker's voice~\citep{wang2025spark}; it is frozen and shared by all policies.
+
+\paragraph{Baselines.} On the same Thinker and Talker we compare LocalAgreement
+(LA2)~\citep{liu2020low,polak2022cuni}, Hold-$n$, which withholds the last $n$ units, and Vote, the prefix shared by eight
+sampled drafts~\citep{wang2024simultaneous}. External systems run with our protocol from their released weights are
+SeamlessStreaming~\citep{seamless2023}, X-Translator~\citep{zhao2026xtranslator} and Hy-SimulMT~\citep{hy2026simulmt},
+whose text is spoken by Qwen3-TTS~\citep{qwen2026qwen3tts}; SimulS2ST-Omni~\citep{he2026simuls2st} and
+LiveInterpret~2.0~\citep{cheng2025liveinterpret} are quoted from their papers (Appendix~\ref{app:baselines}).
+
+\paragraph{Metrics.} Speech quality is ASR-BLEU with Whisper-large-v3~\citep{radford2023robust} for English,
+Paraformer~\citep{gao2022paraformer} for Chinese and sacreBLEU~\citep{post2018call}. Latency is segment
+LAAL~\citep{papi2022over}, every unit timed at the playback start of its block, and StreamLAAL~\citep{papi2024streamatt} on
+ACL60/60; computation is excluded, as in SimulEval. E1 is the mean quality gain at equal latency up to 3\,s and E2 the mean
+latency saved at equal quality, both with paired-bootstrap intervals (Appendix~\ref{app:protocol}).

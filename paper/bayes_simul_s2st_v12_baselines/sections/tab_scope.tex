@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.26\columnwidth}>{\raggedright\arraybackslash}p{0.24\columnwidth}>{\raggedright\arraybackslash}p{0.24\columnwidth}>{\raggedright\arraybackslash}p{0.2\columnwidth}}
+\toprule
+Result & Its object & What runs & What is measured \\
+\midrule
+Prop.~\ref{prop:post}, Lemmas~\ref{lem:invariance}--\ref{prop:odds}, Prop.~\ref{prop:kl} (standard identities) & posterior of $S_k$ given the exact past & -- & calibration, NLL \\
+Theorem~\ref{prop:threshold} & myopic per-unit loss with $D_k$ & greedy + bias (Prop.~\ref{prop:bias}), $\tau_\mathrm{max}$, tracked queue & ASR-BLEU / LAAL curves \\
+Theorem~\ref{thm:regret}, Cor.~\ref{cor:shift}, \ref{cor:target} & per-decision regret of one read & adapted-Thinker drafts on $Q$ & ECE on $Q$, label shift \\
+Prop.~\ref{prop:la2} & 0/1 encodings & LA2 & -- \\
+\bottomrule
+\end{tabular}}
+\caption{What each result is about, what is deployed and what is evaluated. No result covers a whole committed
+prefix, BLEU or LAAL; the deployed rule and its gaps to the theory are measured (Remark~\ref{rem:approx}).}
+\label{tab:scope}
+\end{table}

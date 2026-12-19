@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccccc}
+\toprule
+ & & \multicolumn{2}{c}{En$\rightarrow$Zh} & \multicolumn{2}{c}{Zh$\rightarrow$En} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$\Delta$ (s) & $b_0$ & Gain & $p$ & Gain & $p$ \\
+\midrule
+0.5 & $-1$ & \textbf{+2.96} & <.001 & \textbf{+2.33} & 0.010 \\
+0.5 & 0 & \textbf{+1.87} & <.001 & \textbf{+1.91} & 0.012 \\
+0.5 & 1 & \textbf{+1.15} & 0.001 & +0.72 & 0.078 \\
+1 & 0 & \textbf{+0.48} & 0.038 & \textbf{+0.85} & 0.002 \\
+1 & 1 & \textbf{+0.44} & 0.035 & \textbf{+0.58} & 0.043 \\
+\bottomrule
+\end{tabular}
+\caption{Queue-aware risk on RealSI: ASR-BLEU gain of \qabc{} over \qabcc{} at the same $\Delta$ and $b_0$ (three seeds,
+paired bootstrap, one-sided $p$; full numbers in Table~\ref{tab:sdr-full}).}
+\label{tab:sdr}
+\end{table}

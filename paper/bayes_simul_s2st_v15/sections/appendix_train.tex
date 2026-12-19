@@ -1,0 +1,285 @@
+% Appendices: training implementation details and hyperparameters (app:train), inference and decoding (app:infer).
+% Every value is taken from the launch scripts, training arguments and logs of the runs reported in the paper.
+
+\section{Training Implementation Details and Hyperparameters}
+\label{app:train}
+
+This appendix documents how the trained parts of the system are obtained: the simultaneous Talker that speaks the
+blocks of every policy, the oracle stable-length labels and the \qabc{} adapter that amortise the posterior of
+\S\ref{sec:abc}, and the prior network of the \ttb{} baseline. Table~\ref{tab:train-hparams} summarises the stages and
+Algorithm~\ref{alg:qabc} the training and decoding of \qabc{}.
+
+The Talker and the adapter are trained on NVIDIA H200 GPUs with Megatron-LM~\citep{shoeybi2019megatron} around the
+Hugging Face implementations of UniSS~\citep{uniss2025} and of the Qwen3-Omni Thinker~\citep{xu2025qwen3omni}, in bf16
+with activation recomputation; the \ttb{} prior head is a small PyTorch model, and roll-ins and all decoding use vLLM.
+The Thinker (Qwen3-Omni-30B-A3B-Instruct, 48 text layers) is frozen everywhere except through the \qabc{} adapter; its
+audio encoder, embeddings and output head are never trained. The Talker is trained once, then frozen and shared by all
+policies. The adapter checkpoint is chosen on the 805 held-out training-domain utterances only
+(Appendix~\ref{app:train-adapter}); no test set is used for training or selection. The Talker and adapter runs fix
+their random seeds, which set the parameter initialisation and the order of the training data.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Training stages. Batch sizes are global; GPU-hours are on H200 GPUs and exclude model loading; ``--'' marks a
+cell that does not apply or is not reported.}
+\label{tab:train-hparams}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.0cm}%
+>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.5cm}%
+>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{1.1cm}%
+>{\raggedright\arraybackslash}p{1.4cm}@{}}
+\toprule
+Stage & Init & Trainable & Data & Steps (epochs) & Batch & LR schedule & GPU hours & Selection \\
+\midrule
+Simultaneous Talker & block-wise UniSS (1k steps) & all (1.5B) & UniST read/write; 30\% offline replay
+  & 1{,}500 of 2{,}000 & 256 seq. & $10^{-5}{\to}10^{-6}$ cosine, 50 warm-up & 6.8 & fixed step \\
+Oracle labels & frozen Thinker & none & 40k utterances, two roll-ins, $\Delta\in\{0.5,1,2,4\}$\,s & -- & -- & -- & -- & -- \\
+\qabc{} adapter & Thinker, $B{=}0$ & LoRA r32, layers 32--47 (8.9M) & 235{,}265 examples
+  & 200 of 800 (0.22) & 256 ex. & $10^{-4}{\to}10^{-5}$ cosine, 30 warm-up & 1.4--2.5 per seed & dev, 805 utts \\
+\ttb{} prior head & random & MLP 17--64--64--1 & vote drafts, 40k utterances & 6 epochs & 4{,}096 tokens
+  & $2{\times}10^{-3}$ constant & -- & last epoch \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Simultaneous Talker}
+\label{app:train-talker}
+
+Every policy hands its committed blocks to one Talker, which must therefore continue an utterance block by block
+without hearing what follows. It is UniSS~\citep{uniss2025} (Qwen2 architecture, 28 layers, hidden size 1{,}536, 1.5B
+parameters), which predicts BiCodec semantic codes~\citep{wang2025spark} in the source speaker's voice.
+
+\paragraph{Initialisation.} Training starts from an earlier block-wise Talker: UniSS fine-tuned offline on a cleaned
+subset of UniST and then trained for 1{,}000 steps on block-wise continuation with the objective below, but with one
+pace token per utterance and blocks that end only at segment boundaries.
+
+\paragraph{Data.} A step draws a simultaneous sequence with probability 0.7 and an offline replay sequence otherwise.
+Simultaneous sequences come from the read/write version of UniST, in which every target word carries the source time
+that supports it (under one of four word-timing rules). An utterance is cut into blocks at the ends of read windows of
+1--6\,s, a segment being written at the first window end that reaches its support time plus 0.2\,s; in half of the
+draws the translation is instead released word by word (windows of 1--3\,s, blocks of 1--3 words), so that the Talker
+learns to speak exactly a fragment and stop. A block reads the source speech tokens heard by its write time except the
+last 12 (0.96\,s), its slice of the translation, a pace token and its codes, and ends with a wait token (the end token
+for the last block). The pace token of a block encodes the source time since the previous block over the block's own
+speech duration.
+
+\paragraph{Objective.} On simultaneous sequences the loss is the cross-entropy of the codes and of each block's closing
+token (closing positions weighted 3), plus 0.5 times the KL divergence from a frozen offline teacher (the offline
+fine-tune above) that reads the whole source and the whole translation, at every code position. On replay sequences it
+is the cross-entropy of the codes and the end token plus 0.5 times the KL divergence from the released UniSS, with
+Chinese-target sequences weighted 2. Both KL terms range over the 8{,}192 semantic codes and the end token.
+
+\paragraph{Optimisation.} All Talker parameters are trained with AdamW ($\beta{=}(0.9,0.95)$, $\epsilon{=}10^{-8}$,
+weight decay 0.01), gradient clipping at 1.0, learning rate $10^{-5}$ with 50 warm-up steps and cosine decay to
+$10^{-6}$ over a 2{,}000-step schedule, and a global batch of 256 sequences (16 per GPU on four GPUs, four accumulation
+steps) with a distributed optimiser. We use step 1{,}500 (1.7 hours on four GPUs) for every policy and table.
+
+\subsection{Oracle Label Generation}
+\label{app:train-labels}
+
+The amortised posterior is only as good as its labels: each training example pairs an observation $o_k$ that a causal
+policy actually reaches with the stable length $S_k$ (Eq.~\eqref{eq:stable}) of the frozen Thinker's draft there.
+
+\paragraph{Utterances.} We draw 20{,}000 utterances per direction with 3--15\,s of source speech from the read/write
+version of UniST, the Chinese--English S2ST corpus released with UniSS~\citep{uniss2025}, whose source speech comes from
+public Chinese and English speech corpora. One utterance in 50, chosen by a hash of its identifier, is held out: these
+805 utterances (408 En$\rightarrow$Zh, 397 Zh$\rightarrow$En) with their UniST translations form the dev set, and none
+of their examples is trained on.
+
+\paragraph{Roll-in policies.} Observations come from two roll-in policies on the frozen Thinker. Both commit the units
+whose tokens all reach $\hat\rho\ge0.5$ under the \ttb{} posterior of Eq.~\eqref{eq:ttb}, with the prior network of
+Appendix~\ref{app:train-ttb} and evidence weight $\beta{=}4$; they differ in the evidence. The \ttb{} roll-in compares
+the draft with a virtual draft on the audio minus its last 0.5\,s (Appendix~\ref{app:ttb}) and runs on 5{,}000
+utterances per direction at each read window $\Delta\in\{0.5,1,2,4\}$\,s. The \emph{belief-state} roll-in compares it
+with the previous read's draft, the evidence LocalAgreement uses, and runs on all 20{,}000 utterances per direction at
+$\Delta{=}1$\,s; it was run to record each draft unit's trajectory across reads for a recursive belief model, hence its
+name.
+
+\paragraph{Labels.} At every read $k$ before the end of the utterance, the roll-in's greedy draft $\mathbf{d}_k$ is
+compared with the oracle continuation $\mathbf{y}^\star_k$, the frozen Thinker's greedy continuation of the same
+committed text $\mathbf{c}_k$ with the whole utterance heard (Definition~\ref{def:stable}). $S_k$ is the length of their
+longest common prefix in units, and the target is $\mathbf{z}_k$ of Eq.~\eqref{eq:target}: the draft up to its
+$S_k$-th unit, then $\wait$. The read that hears the end targets the rest of the roll-in's translation followed by
+end-of-reply, and every utterance adds one whole-utterance example: the whole audio, no committed text, and the
+Thinker's greedy translation followed by end-of-reply. Every target is the Thinker's own greedy text; references are
+not used.
+
+\paragraph{Mixing and statistics.} The roll-ins yield 528{,}998 labelled reads (80{,}000 of them final reads) and
+40{,}000 whole-utterance examples. We keep all whole-utterance examples, add 200{,}000 reads drawn uniformly at random,
+shuffle, and remove the dev utterances. This leaves 235{,}265 training examples (114{,}718 En$\rightarrow$Zh, 120{,}547
+Zh$\rightarrow$En): 166{,}422 reads ending in $\wait$, 29{,}648 final reads and 39{,}195 whole-utterance examples, one
+in six. $S_k{=}0$ for 31\% of the $\wait$ reads, and the mean $S_k$ is 4.7 characters (En$\rightarrow$Zh) and 3.2
+words (Zh$\rightarrow$En).
+
+\subsection{\qabc{} Adapter}
+\label{app:train-adapter}
+
+The adapter turns the Thinker into the hazard model of Eq.~\eqref{eq:hazard}: a low-rank update learns where to stop,
+while the frozen backbone keeps what to say.
+
+\paragraph{Architecture.} LoRA~\citep{hu2022lora} with rank 32 and $\alpha{=}64$ (scale 2) adapts the query, key,
+value and output projections of text layers 32--47, the upper third of the 48: 64 matrices and 8.9M trainable
+parameters. $A$ is Kaiming-uniform initialised and $B{=}0$, so training starts exactly at the frozen Thinker; the
+adapter is held in fp32 over the bf16 backbone, without dropout. $\wait$ is an existing reserved token of the
+Qwen3-Omni vocabulary (\texttt{<|box\_end|>}) and end-of-reply is the chat template's \texttt{<|im\_end|>}: no token is
+added and no embedding or output row is trained, so only the adapter moves the probability of $\wait$. After training
+the adapter is merged into a copy of the Thinker ($W{+}\tfrac{\alpha}{r}BA$), which vLLM serves like the released model.
+
+\paragraph{Input and loss.} An example is the chat template with the audio heard so far and the translation
+instruction, then the committed text as the start of the reply, then the target and its end token. Only the target and
+the end token are supervised, by token-level cross-entropy averaged over the supervised tokens of a micro-batch, so the
+stopping and content terms of Eq.~\eqref{eq:nll-split} enter with weight one. Sequences are not truncated: a
+micro-batch is padded to its longest prompt plus its longest target.
+
+\paragraph{Optimisation.} Adam ($\beta{=}(0.9,0.95)$, $\epsilon{=}10^{-8}$, no weight decay), gradient clipping at
+1.0, learning rate $10^{-4}$ after 30 linear warm-up steps with cosine decay to $10^{-5}$ over an 800-step schedule,
+global batch 256 (32 per GPU on eight GPUs, no accumulation), bf16 compute with fp32 gradients and optimiser state,
+data parallelism only (each GPU holds the whole Thinker). Every pass draws a fresh permutation of all examples, so a
+batch holds one whole-utterance example in six in expectation. An epoch is 919 steps; the schedule covers 0.87 epochs
+and step 200 covers 0.22. Adapter-only checkpoints are saved every 200 steps.
+
+\paragraph{Checkpoint selection on dev.} The checkpoints at steps 200, 400, 600 and 800 are decoded on the dev set at
+$\Delta\in\{0.5,1\}$\,s with base biases $b_0\in\{-2,-1,0,1,2\}$, without the queue term. A checkpoint is admissible if
+its whole-utterance BLEU (one read of the whole audio) is at most 0.5 below the frozen Thinker's in each direction; the
+admissible checkpoint with the highest dev text BLEU at the text-LAAL budgets every candidate reaches (1.5 and 2\,s,
+interpolated along its curve, averaged over budgets and directions) is kept. All four were admissible (whole-utterance
+BLEU 56.7--57.1 En$\rightarrow$Zh and 37.2--37.6 Zh$\rightarrow$En against 56.3 and 37.0 for the frozen Thinker), and
+step 200 scored highest (44.1 against 43.5--43.7).
+
+\paragraph{Adapter seeds.} The five adapters (adapter seeds 0--4) share data, recipe and step and differ only in the
+random seed, which sets the initialisation of $A$ and the order of the examples. Adapter seed 0 ran the whole 800-step
+schedule, from which step 200 was selected; seeds 1--4 follow the same schedule and stop at step 200, so their learning
+rate takes the same path. Adapter seed 4 used micro-batches of 16 with two accumulation steps (same global batch).
+Steps 1--200 take 11--19 minutes on eight GPUs (1.4--2.5 GPU-hours per adapter, excluding model loading and the merge);
+the whole 800-step run of adapter seed 0 took 42 minutes.
+
+\subsection{\ttb{} Prior Head}
+\label{app:train-ttb}
+
+The prior network $g_\psi$ of \ttb{} (Eq.~\eqref{eq:ttb}) also drives both roll-ins, so it is trained before the labels
+are generated. It is a 17--64--64--1 MLP with GELU activations on the 17 standardised features listed in
+Appendix~\ref{app:ttb}. Its data are greedy drafts from vote roll-ins on the frozen Thinker over the same 40k
+utterances (eight samples at temperature 0.7 per read, $\Delta\in\{0.5,1\}$\,s): a draft token is labelled 1 if its unit
+lies inside the prefix on which the samples agree. It is fitted by binary cross-entropy with AdamW (learning rate
+$2{\times}10^{-3}$, weight decay $10^{-4}$, batches of 4{,}096 tokens) for six epochs, holding out 10\% of the
+utterances, on which the last epoch reaches an AUC of 0.945.
+
+
+\begin{algorithm}[tb]
+\caption{\qabc{}: training (label generation and adapter fitting) and per-read decoding.}
+\label{alg:qabc}
+\textbf{Training}
+\begin{algorithmic}[1]
+\REQUIRE frozen Thinker $f_0$; training utterances $\mathcal{U}$; roll-in policies with read windows $(\pi,\Delta)$
+\STATE $\mathcal{D}\leftarrow\emptyset$
+\FORALL{$\mathbf{x}_{1:T}\in\mathcal{U}$ and roll-ins $(\pi,\Delta)$}
+  \STATE $\mathbf{c}_1\leftarrow()$, $k\leftarrow1$
+  \WHILE{$t_k=\min(k\Delta,T)<T$}
+    \STATE $\mathbf{d}_k\leftarrow f_0(\mathbf{x}_{1:t_k},\mathbf{c}_k)$ \COMMENT{greedy draft}
+    \STATE $\mathbf{y}^\star_k\leftarrow f_0(\mathbf{x}_{1:T},\mathbf{c}_k)$ \COMMENT{greedy oracle continuation}
+    \STATE $S_k\leftarrow\mathrm{lcp}(\mathbf{d}_k,\mathbf{y}^\star_k)$; add $\bigl(o_k,(d_{k,1:S_k},\wait)\bigr)$ to $\mathcal{D}$
+    \STATE $a_k\leftarrow\pi(o_k)$; $\mathbf{c}_{k+1}\leftarrow\mathbf{c}_k\oplus\mathbf{d}_{k,1:a_k}$; $k\leftarrow k{+}1$
+  \ENDWHILE
+  \STATE add the final read (rest of the translation, end-of-reply) and the whole utterance to $\mathcal{D}$
+\ENDFOR
+\STATE fit the LoRA adapter $\theta$ by cross-entropy on the targets of $\mathcal{D}$; select the step on dev
+\end{algorithmic}
+\textbf{Decoding (one utterance)}
+\begin{algorithmic}[1]
+\REQUIRE adapted Thinker $f_\theta$; window $\Delta$; base bias $b_0$; rate $r$; cap $\tau_\mathrm{max}$
+\STATE $\tau_0\leftarrow\sigma(b_0)$, $q_1\leftarrow0$, $\mathbf{c}_1\leftarrow()$
+\FOR{$k=1,2,\dots$ until the source has ended}
+  \STATE $t_k\leftarrow\min(k\Delta,T)$
+  \IF{$t_k<T$}
+    \STATE $\tau_k\leftarrow\min\bigl\{\tau_\mathrm{max},\,1-(1-\tau_0)\max(0,\Delta-q_k)/\Delta\bigr\}$
+    \STATE $b_k\leftarrow\mathrm{logit}\,\tau_k$ \COMMENT{Eq.~\eqref{eq:bias}}
+    \STATE decode $f_\theta(\mathbf{x}_{1:t_k},\mathbf{c}_k)$ greedily with bias $b_k$ on $\wait$ until $\wait$ or end-of-reply; $a_k\leftarrow$ units decoded
+  \ELSE
+    \STATE decode greedily with $\wait$ barred; $a_k\leftarrow$ all remaining units
+  \ENDIF
+  \STATE commit $\mathbf{d}_{k,1:a_k}$ as one block; $\mathbf{c}_{k+1}\leftarrow\mathbf{c}_k\oplus\mathbf{d}_{k,1:a_k}$
+  \STATE $q_{k+1}\leftarrow\max(0,\,q_k+r\,a_k-\Delta)$
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\section{Inference and Decoding}
+\label{app:infer}
+
+This appendix gives the settings with which every reported run decodes: the Thinker's per-read decoding with the
+queue-aware bias of \S\ref{sec:decode}, and the Talker that speaks the committed blocks. Table~\ref{tab:infer-hparams}
+lists the values.
+
+\subsection{Thinker Decoding and the Queue}
+\label{app:infer-thinker}
+
+For \qabc{} the merged Thinker is served with vLLM with tensor parallelism 2 and a context of 8{,}192 tokens. Every
+read is an independent request: the chat template with the source
+audio heard so far, $\mathbf{x}_{1:t_k}$, and the instruction ``Listen to the English speech and translate it into
+Chinese. Reply with the Chinese translation only.'' (or its Zh$\rightarrow$En counterpart), followed by the committed
+text $\mathbf{c}_k$ as the beginning of the reply. Nothing else is carried from read to read, and the prompt, audio
+included, is encoded again at every read. \qabc{} decodes greedily, at most 160 new tokens, with logit bias $b_k$ on
+$\wait$, and stops at $\wait$ or end-of-reply; the $a_k$ units before the stop are committed as one block, so no
+draft beyond the commitment is generated. At the read that hears the end of the utterance $\wait$ is barred and the
+rest of the translation is committed.
+
+The bias is $b_k=\mathrm{logit}\,\tau_k$ with $\tau_k=\min\{\tau_\mathrm{max},\,1-(1-\tau_0)\max(0,\Delta-q_k)/\Delta\}$,
+$\tau_0=\sigma(b_0)$ and $\tau_\mathrm{max}{=}0.9975$ (Eqs.~\eqref{eq:threshold} and~\eqref{eq:bias}): an empty queue
+gives $b_k{=}b_0$, and a queue of at least $\Delta$ gives $b_k{=}\mathrm{logit}\,\tau_\mathrm{max}\approx6.0$. The queue
+is tracked, not measured: committing $a_k$ units adds $r\,a_k$ seconds of speech and $\Delta$ seconds are played between
+reads (Eq.~\eqref{eq:queue}), with $r{=}0.191$\,s per Chinese character and $0.339$\,s per English word; synthesis time
+is not counted. On RealSI the queue starts empty at every sentence.
+
+\subsection{Talker and Playback}
+\label{app:infer-talker}
+
+All policies are spoken by the same Talker (step 1{,}500, Appendix~\ref{app:train-talker}), served with vLLM. For each
+block it continues one sequence per sentence: the source speaker's voice as 32 BiCodec global tokens from the audio
+heard by the first write; then, for every block so far, the source speech tokens heard by its write time except the
+last 12 (all of them once the source has ended), its text, its pace token and, for earlier blocks, the codes already
+spoken. The pace token is set per block as in training: the source time since the previous block over the block's
+natural duration, taken as 12 codes (0.24\,s) per Chinese character or English syllable. Codes are sampled at
+temperature 0.7 with top-$p$ 0.8, at most 1{,}500 per block, until the wait token (the end token for the last block).
+Three guards act on the logits: a repetition penalty of 1.3 on the block's own codes; a ban on completing any 8-code
+run already spoken by an earlier block of the sentence (history ban 8) and on repeating an 8-gram within the block;
+and length rules that bar closing before 30\% of the block's expected length (50 codes per second at 0.26\,s per
+Chinese character or 0.22\,s per English syllable) and force it at $\max(2.2n,\,n{+}100)$ codes for an expected
+length of $n$ codes.
+
+The codes of a sentence are decoded by BiCodec as one sequence, and each block is placed on the sentence's timeline at
+the later of its write time and the end of the previous block, without computation time; latency is measured at block
+playback starts (Appendix~\ref{app:protocol}). Talker sampling is the only random step of a run, since the Thinker
+decodes greedily. RealSI speech results average three Talker seeds unless stated otherwise: the same committed blocks
+are spoken with three base seeds (20261021, 1 and 2), from which every request is seeded by its sentence and block.
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Decoding settings of the runs reported in the main text.}
+\label{tab:infer-hparams}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.61\columnwidth}@{}}
+\toprule
+Setting & Value \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Commitment (\qabc)}} \\
+Read window $\Delta$, test & 0.5, 0.6, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 6\,s \\
+Read window $\Delta$, dev & 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3\,s \\
+Base bias $b_0$ & 1 (primary comparison); $\{-1,0,1,2\}$ (latency tiers) \\
+Threshold cap $\tau_\mathrm{max}$ & 0.9975 ($b_k\le5.99$) \\
+Speech rate $r$ & 0.191\,s per character (En$\rightarrow$Zh); 0.339\,s per word (Zh$\rightarrow$En) \\
+\multicolumn{2}{@{}l}{\emph{Thinker}} \\
+Decoding & greedy; $\le$160 new tokens per read; stop at $\wait$ or end-of-reply; $\wait$ barred at the last read \\
+Prompt & audio heard so far and instruction; committed text as the start of the reply; re-encoded at every read \\
+Serving & vLLM, tensor parallelism 2, context 8{,}192 tokens \\
+\multicolumn{2}{@{}l}{\emph{Talker}} \\
+Checkpoint & simultaneous UniSS, step 1{,}500 \\
+Pace token & per block, as trained (source time since the previous block over the block's natural duration) \\
+Source holdback & 12 speech tokens (0.96\,s) \\
+Sampling & temperature 0.7, top-$p$ 0.8, $\le$1{,}500 codes per block \\
+Repetition control & penalty 1.3 on the block's codes; history ban 8; in-block 8-gram ban \\
+Talker seeds & 3 (base seeds 20261021, 1, 2) \\
+\bottomrule
+\end{tabular}
+\end{table}

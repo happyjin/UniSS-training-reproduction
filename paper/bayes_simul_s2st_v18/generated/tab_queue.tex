@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+ & $\Delta$ & $b_0$ & LAAL$_{\qabcc}$ & LAAL$_{\qabc}$ & Gain [95\% CI] & $p$ & Holm \\
+\midrule
+En$\rightarrow$Zh & 0.5 & 0 & 1.30 & 1.29 & \textbf{+1.87} {\scriptsize[+0.95,+2.64]} & <.001 & <.001 \\
+En$\rightarrow$Zh & 0.5 & 1 & 1.77 & 1.77 & \textbf{+1.15} {\scriptsize[+0.53,+1.72]} & 0.001 & 0.008 \\
+En$\rightarrow$Zh & 0.5 & $-$1 & 1.17 & 1.13 & \textbf{+2.96} {\scriptsize[+1.64,+4.43]} & <.001 & <.001 \\
+En$\rightarrow$Zh & 1 & 0 & 1.68 & 1.70 & +0.48 {\scriptsize[$-$0.07,+1.03]} & 0.038 & 0.140 \\
+En$\rightarrow$Zh & 1 & 1 & 2.24 & 2.25 & +0.44 {\scriptsize[$-$0.04,+1.02]} & 0.035 & 0.140 \\
+Zh$\rightarrow$En & 0.5 & 0 & 1.31 & 1.32 & +1.91 {\scriptsize[+0.15,+4.00]} & 0.012 & 0.060 \\
+Zh$\rightarrow$En & 0.5 & 1 & 1.71 & 1.72 & +0.72 {\scriptsize[$-$0.30,+1.69]} & 0.078 & 0.140 \\
+Zh$\rightarrow$En & 0.5 & $-$1 & 1.12 & 1.14 & +2.33 {\scriptsize[+0.27,+5.00]} & 0.010 & 0.060 \\
+Zh$\rightarrow$En & 1 & 0 & 1.67 & 1.70 & \textbf{+0.85} {\scriptsize[+0.26,+1.46]} & 0.002 & 0.014 \\
+Zh$\rightarrow$En & 1 & 1 & 2.13 & 2.18 & +0.58 {\scriptsize[$-$0.08,+1.24]} & 0.043 & 0.140 \\
+\bottomrule
+\end{tabular}}
+\caption{The queue-aware risk at matched settings on RealSI: ASR-BLEU of \qabc{} minus \qabcc{} (constant risk), same
+adapter, $\Delta$ and $b_0$, three talker seeds each; segment LAAL (s) of both; paired bootstrap, one-sided $p$ and Holm
+over the ten pairs (bold: Holm $<0.05$).}
+\label{tab:queue}
+\end{table}

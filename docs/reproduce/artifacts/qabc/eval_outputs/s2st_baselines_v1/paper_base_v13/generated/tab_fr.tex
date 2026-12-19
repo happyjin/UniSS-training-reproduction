@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+ & Comparison (A vs.\ B) & LAAL A / B & $\Delta$ASR-BLEU [95\% CI] & $p$ & Holm \\
+\midrule
+En$\rightarrow$Zh & \qabc+\flu{} vs.\ \qabc & 2.01 / 1.77 & +0.56 {\scriptsize[$-$0.17,+1.28]} & 0.087 & 0.261 \\
+Zh$\rightarrow$En & \qabc+\flu{} vs.\ \qabc & 1.68 / 1.70 & +0.26 {\scriptsize[$-$0.78,+1.42]} & 0.295 & 0.590 \\
+En$\rightarrow$Zh & \qabc+\flu{} vs.\ LA2+\flu & 2.01 / 1.92 & +0.07 {\scriptsize[$-$1.25,+1.14]} & 0.480 & 0.590 \\
+Zh$\rightarrow$En & \qabc+\flu{} ($b_0{=}{-}0.5$) vs.\ LA2+\flu & 1.88 / 1.95 & +1.33 {\scriptsize[$-$0.03,+2.91]} & 0.029 & 0.145 \\
+Zh$\rightarrow$En & \qabc+\flu{} ($b_0{=}0$) vs.\ LA2+\flu & 2.10 / 1.95 & +1.60 {\scriptsize[+0.17,+3.10]} & 0.013 & 0.078 \\
+En$\rightarrow$Zh & \qabc+\flu{} vs.\ \qabcc+\flu & 2.01 / 2.00 & \textbf{+0.90} {\scriptsize[+0.36,+1.42]} & <.001 & <.001 \\
+Zh$\rightarrow$En & \qabc+\flu{} vs.\ \qabcc+\flu$^\dagger$ & 1.68 / 1.66 & +2.54 {\scriptsize[$-$0.09,+6.00]} & 0.038 & 0.152 \\
+\bottomrule
+\end{tabular}}
+\caption{Fluent realisation on RealSI (talker seed 1): paired bootstrap of A minus B, one-sided $p$ and Holm over the
+seven comparisons (bold: Holm $<0.05$); A and B are at different latencies, given in s. Against \qabc's own curve
+($b_0{=}1$, three talker seeds) interpolated to the same LAAL, \qabc+\flu{} scores En$\rightarrow$Zh: 28.83 vs.\ 29.30 at 2.01\,s; Zh$\rightarrow$En: 21.43 vs.\ 21.18 at 1.68\,s (extrapolated).
+$^\dagger$Includes one sentence whose last block loops (730 words).}
+\label{tab:fr}
+\end{table}
