@@ -12,19 +12,19 @@ fixed_line="eval_iters = torch.tensor(eval_iters, dtype=torch.long, device='cuda
 [[ -f "${TARGET_FILE}" ]] || { echo "Missing Megatron training file: ${TARGET_FILE}" >&2; exit 1; }
 [[ -f "${PATCH_FILE}" ]] || { echo "Missing Megatron patch: ${PATCH_FILE}" >&2; exit 1; }
 
-if rg -F -- "${fixed_line}" "${TARGET_FILE}" >/dev/null; then
+if grep -F -- "${fixed_line}" "${TARGET_FILE}" >/dev/null; then
   echo "Megatron full-validation scalar eval_iters fix already applied."
   exit 0
 fi
 
-if ! rg -F -- "${buggy_line}" "${TARGET_FILE}" >/dev/null; then
+if ! grep -F -- "${buggy_line}" "${TARGET_FILE}" >/dev/null; then
   echo "Megatron full-validation code does not match the pinned supported version" >&2
   exit 1
 fi
 
 git -C "${MEGATRON_ROOT}" apply --check "${PATCH_FILE}"
 git -C "${MEGATRON_ROOT}" apply "${PATCH_FILE}"
-rg -F -- "${fixed_line}" "${TARGET_FILE}" >/dev/null || {
+grep -F -- "${fixed_line}" "${TARGET_FILE}" >/dev/null || {
   echo "Megatron full-validation patch verification failed" >&2
   exit 1
 }
