@@ -1,0 +1,202 @@
+[
+ {
+  "name": "shared/stage_a_source_subset",
+  "sources": [
+   {
+    "list": "scripts/hf/lists/stage_a_source_subset.txt"
+   }
+  ]
+ },
+ {
+  "name": "qabc/unist_talker_index",
+  "sources": [
+   {
+    "paths": [
+     "data/unist_clean_v1/audio_index_clean_v1",
+     "data/unist_simul_v1",
+     "data/unist_simul_train_v1",
+     "data/unist_simul_train_v2"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "qabc/adapter_rows",
+  "sources": [
+   {
+    "paths": [
+     "data/si_thinker_oracle_prefix_v1",
+     "data/si_thinker_selfdistill_v2",
+     "data/unist_simul_thinker_v1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mist/ami_window_audio",
+  "sources": [
+   {
+    "tars": [
+     "data/ami_multispk_si_v1/e2e_v0/shard-*.tar",
+     "data/ami_multispk_si_v1/e2e_gstar_v1/shard-*.tar",
+     "data/ami_multispk_si_v1/e2e_gstar_zh2en_v1/shard-*.tar"
+    ],
+    "include": [
+     "data/ami_multispk_si_v1/*/audio/*"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mist/windows",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/mist_w3po_v1/data/windows_alieval_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_alieval_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_en2zh_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_en2zh_c2g06_chunk_v1_dev5",
+     "eval_outputs/mist_w3po_v1/data/windows_en2zh_c2g06_train16_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_en2zh_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_en2zh_c2g06_v1_dev5",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_clean_en2zh_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_clean_en2zh_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_clean_zh2en_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_clean_zh2en_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_id2_en2zh_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_id2_en2zh_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_id2_zh2en_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_id2_zh2en_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_ood1_en2zh_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_ood1_en2zh_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_ood1_zh2en_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsi_ood1_zh2en_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsidev_clean_en2zh_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsidev_clean_en2zh_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsidev_clean_zh2en_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsidev_clean_zh2en_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsidev_id2_en2zh_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsidev_id2_en2zh_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsidev_id2_zh2en_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_obsidev_id2_zh2en_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_test_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_test_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_test_en2zh_c2g06_chunk_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_test_en2zh_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_zh2en_c2g05_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_zh2en_c2g06_train16_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_zh2en_c2g06_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_zh2en_c2g06_v1_dev10",
+     "eval_outputs/mist_w3po_v1/data/windows_zh2en_c2g06_v1_dev5",
+     "eval_outputs/mist_w3po_v1/data/windows_zh2en_c2g06fl4_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_zh2en_orcl032_v1",
+     "eval_outputs/mist_w3po_v1/data/windows_zh2en_v1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mist/talker_crf_rows",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/mist_w3po_v1/talker_crf/rows/plem.pt",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows/plem.pt.json",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows/bon.pt",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows/bon.pt.json",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_en2zh/plem_train16_en2zh_v2p_20261112T204539Z_s02000.pt",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_en2zh/plem_train16_en2zh_v2p_20261112T204539Z_s02000.pt.json",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_en2zh/bon_train16_en2zh_v2p_20261112T204539Z_s02000.pt",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_en2zh/bon_train16_en2zh_v2p_20261112T204539Z_s02000.pt.json",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_zh2en_d01.pt",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_zh2en_d01.pt.json",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_zh2en_d02.pt",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_zh2en_d02.pt.json",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_zh2en_d04.pt",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_zh2en_d04.pt.json",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_en2zh_d01.pt",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_en2zh_d01.pt.json",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_en2zh_d02.pt",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_en2zh_d02.pt.json",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_en2zh_d04.pt",
+     "eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_en2zh_d04.pt.json"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mist/a_prime_sched",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/mist_w3po_v1/crf/sched_v1",
+     "eval_outputs/mist_w3po_v1/crf/sched_en2zh_v1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sst_hsmm/wave14_data",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/mist_w3po_v1/wave14/data"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sst_hsmm/verifier_data",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/sst_hsmm_v1/data",
+     "eval_outputs/sst_hsmm_v1/h1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sst_hsmm/verifier_p4_premixed",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/sst_hsmm_v1/p4"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sst_hsmm/voice_filter_data",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/voice_onset_v1/p0",
+     "eval_outputs/voice_onset_v1/p1/emb"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sst_hsmm/test_dev_bench",
+  "sources": [
+   {
+    "tars": [
+     "data/open_voicecond_v1/bench.tar",
+     "data/open_voicecond_v1/bench_dev.tar",
+     "data/open_voicecond_v1/ood_single_v1.tar",
+     "data/open_voicecond_v1/realsi_noisy_v1.tar"
+    ],
+    "exclude": [
+     "*/meta/stats.json",
+     "data/open_voicecond_v1/bench/bgsrc.v0_strict_speech_filter/*"
+    ]
+   },
+   {
+    "paths": [
+     "data/open_voicecond_v1/raw_ood"
+    ]
+   }
+  ]
+ }
+]

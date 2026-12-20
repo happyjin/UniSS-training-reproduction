@@ -1,0 +1,162 @@
+"""Pack the training (and non-rebuildable test) data of the three papers into tar shards for a Hugging Face dataset.
+
+    python scripts/hf/pack_bundles.py --spec scripts/hf/train_data_bundles.json --stage <dir> [--only <bundle> ...]
+
+Every member is stored under its path relative to the code repository root, so a reader runs
+`tar -xf <shard>.tar` in the repository root. Shards roll over at --max-gb (default 10). Each bundle writes
+<name>-NNNNN.tar plus <name>.index.tsv (path, shard, size) and <name>.done; a bundle with .done is skipped, so the
+script can be re-run after an interruption (an unfinished bundle restarts and overwrites only its own shards).
+
+Spec entries (JSON list), each {"name": "...", "sources": [...]} with sources of three kinds:
+  {"paths": ["rel/dir", "rel/file", ...], "exclude": ["glob", ...]}   files under the repo (followed through
+        symlinks) or, when missing locally, under the read-only backup mirror
+  {"list": "rel/file.txt"}                                            one repo-relative file path per line
+  {"tars": ["rel/to/data_tar/x/shard-*.tar"], "include": ["glob"], "exclude": ["glob"]}
+        members streamed out of existing backup tars (no extraction to disk)
+"""
+import argparse
+import fnmatch
+import glob
+import json
+import os
+import sys
+import tarfile
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+J = os.path.dirname(os.path.dirname(REPO))
+BACKUP = os.path.join(J, "s3_ro", "jasonleeeli_backup", "projects", "UniSS")
+DATA_TAR = os.path.join(BACKUP, "data_tar")
+
+
+def resolve(rel):
+    for root in (REPO, BACKUP):
+        p = os.path.join(root, rel)
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def match(path, pats):
+    return any(fnmatch.fnmatch(path, p) for p in pats)
+
+
+def iter_files(src):
+    """Yield (rel_path, kind, payload) with kind 'file' (payload = abs path) or 'tar' (payload = (tar path, member))."""
+    excl = src.get("exclude", [])
+    if "paths" in src:
+        for rel in src["paths"]:
+            p = resolve(rel)
+            if p is None:
+                sys.exit(f"missing source: {rel}")
+            if os.path.isfile(p):
+                if not match(rel, excl):
+                    yield rel, "file", p
+                continue
+            for root, dirs, files in os.walk(p, followlinks=True):
+                dirs.sort()
+                dirs[:] = [d for d in dirs if d != "__pycache__"]
+                for f in sorted(files):
+                    full = os.path.join(root, f)
+                    r = os.path.normpath(os.path.join(rel, os.path.relpath(full, p)))
+                    if not match(r, excl) and not f.endswith(".pyc"):
+                        yield r, "file", full
+    elif "list" in src:
+        for line in open(os.path.join(REPO, src["list"])):
+            rel = line.strip()
+            if not rel:
+                continue
+            p = resolve(rel)
+            if p is None:
+                sys.exit(f"missing listed file: {rel}")
+            yield rel, "file", p
+    elif "tars" in src:
+        incl = src.get("include", ["*"])
+        for pat in src["tars"]:
+            shards = sorted(glob.glob(os.path.join(DATA_TAR, pat)))
+            if not shards:
+                sys.exit(f"no tar matches {pat}")
+            for sh in shards:
+                with tarfile.open(sh, "r|") as tf:   # streaming: one sequential read per shard
+                    for m in tf:
+                        if not m.isfile() or not match(m.name, incl) or match(m.name, excl):
+                            continue
+                        yield m.name, "tarstream", (tf, m)
+
+
+class ShardWriter:
+    def __init__(self, stage, name, max_bytes):
+        self.stage, self.name, self.max = stage, name, max_bytes
+        self.k, self.cur, self.size, self.index = -1, None, 0, []
+        self._next()
+
+    def _next(self):
+        if self.cur:
+            self.cur.close()
+        self.k += 1
+        self.path = os.path.join(self.stage, f"{self.name}-{self.k:05d}.tar")
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        self.cur = tarfile.open(self.path, "w", format=tarfile.PAX_FORMAT)
+        self.size = 0
+
+    def add(self, rel, size, fileobj, mtime=0):
+        if self.size and self.size + size > self.max:
+            self._next()
+        ti = tarfile.TarInfo(rel)
+        ti.size, ti.mtime, ti.mode = size, int(mtime), 0o644
+        self.cur.addfile(ti, fileobj)
+        self.size += size + 1024
+        self.index.append((rel, os.path.basename(self.path), size))
+
+    def close(self):
+        self.cur.close()
+        with open(os.path.join(self.stage, f"{self.name}.index.tsv"), "w") as f:
+            f.write("path\tshard\tsize\n")
+            for r in self.index:
+                f.write("\t".join(map(str, r)) + "\n")
+
+
+def pack(bundle, stage, max_bytes):
+    done = os.path.join(stage, bundle["name"] + ".done")
+    if os.path.exists(done):
+        print("skip (done)", bundle["name"], flush=True)
+        return
+    w, seen, n, total = ShardWriter(stage, bundle["name"], max_bytes), set(), 0, 0
+    for src in bundle["sources"]:
+        for rel, kind, payload in iter_files(src):
+            if rel in seen:
+                continue
+            seen.add(rel)
+            if kind == "file":
+                st = os.stat(payload)
+                with open(payload, "rb") as fh:
+                    w.add(rel, st.st_size, fh, st.st_mtime)
+                size = st.st_size
+            else:
+                tf, m = payload
+                w.add(rel, m.size, tf.extractfile(m), m.mtime)
+                size = m.size
+            n += 1
+            total += size
+            if n % 20000 == 0:
+                print(f"  {bundle['name']}: {n} files {total / 1e9:.1f} GB", flush=True)
+    w.close()
+    open(done, "w").write(f"{n}\t{total}\t{w.k + 1}\n")
+    print(f"packed {bundle['name']}: {n} files, {total / 1e9:.2f} GB, {w.k + 1} shard(s)", flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--spec", required=True)
+    ap.add_argument("--stage", required=True)
+    ap.add_argument("--max-gb", type=float, default=10)
+    ap.add_argument("--only", nargs="*")
+    a = ap.parse_args()
+    for b in json.load(open(a.spec)):
+        if a.only and b["name"] not in a.only:
+            continue
+        pack(b, a.stage, int(a.max_gb * 1e9))
+    print("PACK_DONE", flush=True)
+
+
+if __name__ == "__main__":
+    main()

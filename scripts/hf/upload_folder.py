@@ -16,7 +16,7 @@ import sys
 
 from huggingface_hub import HfApi
 
-IGNORE = [".cache/**", ".tarx_tmp/**", "**/.complete", "upload_verify.json", "**/__pycache__/**", "**/*.pyc"]
+IGNORE = [".cache/**", ".tarx_tmp/**", "**/.complete", "**/*.done", "*.done", "upload_verify.json", "**/__pycache__/**", "**/*.pyc"]
 
 
 def sha256(path, bufsize=1 << 24):
@@ -36,7 +36,7 @@ def staged_files(stage):
         if rel_root.split(os.sep)[0] in (".cache", ".tarx_tmp") or "__pycache__" in rel_root.split(os.sep):
             continue
         for f in files:
-            if f in (".complete", "upload_verify.json") or f.endswith(".pyc"):
+            if f in (".complete", "upload_verify.json") or f.endswith((".pyc", ".done")):
                 continue
             p = os.path.join(root, f)
             out[os.path.normpath(os.path.join(rel_root, f))] = p
