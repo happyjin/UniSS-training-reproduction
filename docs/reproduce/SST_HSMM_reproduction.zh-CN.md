@@ -4,14 +4,211 @@
 
 写作依据是仓库里的脚本、作者机器上保留的运行日志和输出目录。每条命令后面都注明它出自哪个文件。凡是标了“重建”的命令，原始命令行没有留在任何脚本或日志里，是根据输出文件里的配置、脚本的用法说明或同类脚本推出来的；这些步骤在第 12 节“复现缺口”里再列一遍。
 
-**先说结论：** 目前只靠 clone 不能端到端复现。主要障碍有四个：
+**先说结论（2026-12-20 更新）：** 只靠 clone 仍不能端到端复现，但加上作者的两个 Hugging Face 仓库（模型仓库 `happyjason/simul-s2st-checkpoints`、数据集仓库 `happyjason/simul-s2st-train-data`，目前 private，计划公开）和随仓库提供的小文件（12.4 节），现状是：
 
-1. 作者自训的 Talker、音色编码器、音色滤波器没有公开发布，其中 Talker 的训练命令没有留存；测试集、开发集和训练加噪都要读的一个统计文件不在 git 里，它的输入是非公开数据（第 12.1 节）。
-2. 除 SeamlessStreaming 基线外，没有任何环境的安装脚本或版本锁定文件；有三个环境只存在于作者的备份里（第 3 节）。
-3. 全部编排脚本写死了作者机器的绝对路径（第 4 节）。
-4. 若干小的输入文件（条目清单、选点文件）是手工生成的，没有生成脚本（第 12 节）。
+- **从发布的权重复现全部测试数字（路线 A）：可行。** 所有自训模型（Talker T1c、音色编码器、音色滤波器、编码器 adapter、LM adapter、verifier LoRA）都在模型仓库里；建好的测试集（OBSI 三个条件、RealSI 干净与加噪切片、OOD 单说话人切片）在数据集的 `sst_hsmm/test_dev_bench` 包里；滤波器参数、选点文件、手工生成的条目清单在 12.4 节的小文件里。读者不再需要非公开的 `bench/meta/stats.json`，也不需要自己下载 RealSI 或 CoVoST 2。
+- **从训练数据重训（路线 B）：部分可行。** verifier、rollout、全部滤波器与估计器、反事实标签、音色滤波器可以只用数据集包重训；编码器 adapter、LM adapter、音色编码器、Talker T1c 仍不能重训，只能用发布的权重（前三者的训练加噪要读非公开的 `stats.json`，T1c 的训练命令没有留存）。开发集选点要用的 cvdev 音频目前不在任何包里（12.1 节），所以选点这一步暂时不能重做，只能用随仓库提供的选点结果。
+- 仍然存在的障碍：没有环境安装脚本或锁定文件（第 3 节）；编排脚本写死了作者机器的绝对路径（第 4 节，最省事的办法是在同一路径下 clone）；若干条目清单是手工生成的（已随仓库提供，12.2 节）。
 
 论文的表、图和 PDF 可以只用 clone 里的文件重新生成（第 9、10 节）。
+
+---
+
+## 复现路线（推荐）
+
+两条路线都假设：一台 8 张 80 GB 以上显存的 GPU 机器（作者用 8×H200；`test_abs_orch.sh` 和 `voice_onset_v1/p3_orch.sh` 只接受 4–7 号卡，所以至少要有 8 张卡的编号）；仓库 clone 在脚本写死的路径 `$J/projects/UniSS`（`$J` 是字面值 `/opt/dlami/nvme/jasonleeeli`，可以用符号链接指向自己的磁盘，第 4 节）；第 3 节的 Python 环境建在相同路径下。在这种布局下所有脚本都不用改，数据包里的绝对路径也直接有效，**不需要**下面提到的 `sed` 改写。
+
+记号 `$J`、`$R`、`$D0`、`$T`、`<d>` 见 0.1 节。本节的命令分三类：注明“出处”的取自脚本或日志；注明“重建”的是按脚本的用法说明、配置文件或 README 推出来的；注明“本文给出”的是为把各步串起来新写的胶水命令（文件放置、目录准备），不是作者运行过的命令。所有编排脚本都会把任务用 `setsid nohup` 放到后台并立即返回，每一步要等上一步的 `DONE` 文件出现后再进行。
+
+### 路线 A：用发布的权重复现全部测试结果
+
+**A0. 布局与环境**（本文给出）
+
+```bash
+J=/opt/dlami/nvme/jasonleeeli
+mkdir -p $J/projects && cd $J/projects
+git clone <本仓库的 GitHub 地址> UniSS && cd UniSS
+mkdir -p logs/sst_hsmm_v1 logs/mist_w3po_v1/test_robust logs/mist_w3po_v1/test_abs logs/voice_onset_v1
+# 环境（第 3 节）：$J/conda_envs/{uniss-eval,qwen3omni}、$J/venvs/{vllm_omni_030,nemo_diar,xtranslator,comet}；
+# 外部基线另需 $J/venvs/{s2st_baselines,hysimulmt,tts_schemes}
+pip install -U "huggingface_hub>=0.36"
+```
+
+**A1. 作者的权重，放回脚本期望的路径**（`hf download` 出处：2.5 节；放置路径出处：`scripts/hf/README_checkpoints.md` 和 `scripts/hf/stage_checkpoints.sh`；`ln`/`cp` 是本文给出的）
+
+```bash
+hf download happyjason/simul-s2st-checkpoints --local-dir $J/hf_ckpt --include "shared/*" "sst_hsmm/*"
+C=$J/hf_ckpt; EM=eval_outputs/mist_w3po_v1
+mkdir -p eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext $EM/voicecond_idea1/m2/ctrl \
+         eval_outputs/voice_onset_v1/p1/train $EM/wave17 $EM/wave14 eval_outputs/sst_hsmm_v1/v/lora
+ln -s $C/shared/talker_t1c eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500   # 脚本读 export_1500/uniss
+cp $C/sst_hsmm/voice_encoder/encoder.pt $EM/voicecond_idea1/m2/ctrl/
+cp $C/sst_hsmm/voice_filter/model.pt eval_outputs/voice_onset_v1/p1/train/
+cp -r $C/sst_hsmm/enc_adapter/run_enc $C/sst_hsmm/enc_adapter/run_enc_wise05 $EM/wave17/
+# 模型仓库的 run_enc_wise05/ 里只有 α=16 的 json；合并脚本按 <adapters>.pt 旁边的同名 .json 取 α，
+# 所以要把同一份权重放进去（wave17_chain.sh 当时用的就是硬链接：ln run_enc/adapters_final.pt run_enc_wise05/）
+ln $EM/wave17/run_enc/adapters_final.pt $EM/wave17/run_enc_wise05/adapters_final.pt
+cp -r $C/sst_hsmm/lm_adapter/run_unist $EM/wave14/                       # 只有附录 B 的 LM adapter 行要用
+cp -r $C/sst_hsmm/verifier_lora/a1.0000 eval_outputs/sst_hsmm_v1/v/lora/
+```
+
+**A2. 公开模型**（位置见 2.3 节；Qwen3-Omni 的 id 是按模型名填写的，TitaNet / ECAPA2 的 `--cache-dir` 写法是按第 4 节写死的快照路径重建的）
+
+```bash
+hf download Qwen/Qwen3-Omni-30B-A3B-Instruct --local-dir pretrained_models/Qwen3-Omni-30B-A3B-Instruct   # 重建
+hf download cmots/UniSS --local-dir pretrained_models/UniSS                                               # 重建
+hf download nvidia/speakerverification_en_titanet_large --revision 0dc382f40121a5fbd34db10a2bb04d826c2be6a8 \
+    --cache-dir $J/cache/hf_v6                                                                            # 重建
+hf download Jenthe/ECAPA2 --revision 207cb6d137c671a12ba820ebec3b719549b06c0f --cache-dir $J/cache/huggingface/hub   # 重建
+# DeepFilterNet3 模型目录（config.ini + checkpoints/）放到 pretrained_models/DeepFilterNet3；
+# SQUIM 权重放到 $J/cache/torch/hub/checkpoints/squim_objective_dns2020.pth；
+# Whisper-large-v3、Paraformer-zh、wmt22-comet-da 在首次使用时下载到 HF_HOME=$J/cache/huggingface / ModelScope 缓存
+```
+
+**A3. 半强度合并编码器 adapter**（出处：`wave17_chain.sh` 调用的 `wave17_merge.py`，6.1 节；输出目录必须和 `pretrained_models/` 在同一文件系统上）
+
+```bash
+env PYTHONPATH=. $J/conda_envs/qwen3omni/bin/python experiments/mist_w3po_v1/voicecond/wave17_merge.py \
+    --adapters eval_outputs/mist_w3po_v1/wave17/run_enc_wise05/adapters_final.pt \
+    --out eval_outputs/mist_w3po_v1/wave17/merged_enc_wise05
+```
+
+**A4. 随仓库的小文件**（本文给出。12.4 节原来写的 `cp -rn` 会把 `p3v2cf/summary.json`、`p3hk/summary.json`、`v2rt/`、`v2stats/`、`test_robust/UE/config.env` 也放回去，而 `p3v2cf_report.sh`、`p3hk_report.sh`、`v2_rt.sh`、`test_orch.sh ARM=UE` 发现输出目录已存在就拒绝运行，所以这五项要排除，核对时直接读 `docs/reproduce/artifacts/` 里的副本）
+
+```bash
+(cd docs/reproduce/artifacts/sst_hsmm && tar -cf - --exclude=eval_outputs/sst_hsmm_v1/p3v2cf --exclude=eval_outputs/sst_hsmm_v1/p3hk \
+     --exclude=eval_outputs/sst_hsmm_v1/v2rt --exclude=eval_outputs/sst_hsmm_v1/v2stats \
+     --exclude=eval_outputs/mist_w3po_v1/test_robust/UE eval_outputs data) | tar --skip-old-files -xf -
+```
+
+这一步放回：滤波器与估计器参数（`h9`、`h14`、`v2fit/m_*`）、全部 `<TAG>/dev/choice.json`、`h19_choice.json`、e1 / edev / cvdev / Seamless 的条目清单、附录 B 开发集的条目清单。
+
+**A5. 测试集**（出处：`scripts/hf/README_train_data.md` 的“Use”一节）
+
+```bash
+hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir $J/hf_data --include "sst_hsmm/test_dev_bench*"
+for t in $J/hf_data/sst_hsmm/test_dev_bench-*.tar; do tar -xf "$t"; done      # 在仓库根目录执行
+```
+
+解出 `data/open_voicecond_v1/{bench,bench_dev,ood_single_v1,realsi_noisy_v1,raw_ood}`：OBSI 的三个条件、开发孪生、RealSI 的干净与加噪切片（RealSI 原音频按 CC BY 4.0 再分发，干净切片与原始采样逐位相同）、OOD 单说话人切片（含 OOD-3）。不含 `bench/meta/stats.json`；有了这些建好的文件，5.8 节第 1–3 步（以及第 5.3 节表里其他读 `stats.json` 的构建步骤）都跳过。git 里被跟踪的 `bench/HELDOUT_*.txt`、`ood_single_v1/*.json`、`realsi_noisy_v1/*.json` 会被同内容的文件覆盖。
+
+**A6. 测试条目文件与符号链接目录**
+
+```bash
+# test_data_build.py 拒绝已存在的输出目录，而 git 跟踪了其中的 build.json；先把这个目录挪开（本文给出），建好后与之比对
+mv eval_outputs/mist_w3po_v1/test_robust/data eval_outputs/mist_w3po_v1/test_robust/data.git
+$J/conda_envs/qwen3omni/bin/python experiments/mist_w3po_v1/voicecond/test_data_build.py       # 出处：5.8 节第 4 步
+diff eval_outputs/mist_w3po_v1/test_robust/data/build.json eval_outputs/mist_w3po_v1/test_robust/data.git/build.json
+# AbS 搜索要的 einx / frozendict 垫片（重建，依据第 4 节的描述）
+SP=$($J/venvs/vllm_omni_030/bin/python -c "import einx,os;print(os.path.dirname(os.path.dirname(einx.__file__)))")
+mkdir -p .tmp/b_abs_pyshim && ln -s $SP/einx $SP/frozendict .tmp/b_abs_pyshim/
+```
+
+`build.json` 应当与 git 里的一致（en2zh 2,632 条、zh2en 4,143 条，含 OOD-3）。
+
+**A7. 基线 B 与流水线硬性依赖的三个运行**（命令与出处见 7.1 节；按顺序，每一步等对应的 `DONE`）
+
+```bash
+ARM=B TK=stream RUNS=b CARDS="0 1" setsid nohup bash experiments/mist_w3po_v1/voicecond/test_orch.sh \
+    > logs/mist_w3po_v1/test_robust/B_orch.log 2>&1 < /dev/null 8>&- 9>&- &                       # -> $T/B/DONE
+ARM=UE BASE=eval_outputs/mist_w3po_v1/wave17/merged_enc_wise05 TK=combo SV=enh RUNS="b v1" CARDS="6 7" \
+    setsid nohup bash experiments/mist_w3po_v1/voicecond/test_orch.sh \
+    > logs/mist_w3po_v1/test_robust/UE_orch.log 2>&1 < /dev/null 8>&- 9>&- &                      # 重建；-> $T/UE/DONE，同时生成 $T/views
+setsid nohup bash experiments/mist_w3po_v1/voicecond/test_abs_orch.sh \
+    > logs/mist_w3po_v1/test_abs/orch.log 2>&1 < /dev/null 8>&- 9>&- &                            # -> $T/UE_abs/DONE（五条件条目、B 的 ECAPA2）
+ARMS=mbr setsid nohup bash experiments/voice_onset_v1/p3_orch.sh \
+    > logs/voice_onset_v1/p3_orch.log 2>&1 < /dev/null 8>&- 9>&- &                               # -> eval_outputs/voice_onset_v1/p3/DONE（系统 N）
+```
+
+**A8. 全部被测系统的测试流水线**
+
+```bash
+# 主系统的测试脚本不在 git 里，用 v2_cf.sh 第 43 行同样的命令生成（出处：v2_cf.sh），再与随仓库的副本比对
+(cd experiments/sst_hsmm_v1 && bash make_pf_report.sh v2cf experiments.sst_hsmm_v1.hsc31_si_thinker \
+    eval_outputs/sst_hsmm_v1/v2fit/m_cf/params.json "" eval_outputs/mist_w3po_v1/wave17/merged_enc_wise05)
+cmp experiments/sst_hsmm_v1/p3v2cf_report.sh docs/reproduce/artifacts/sst_hsmm/experiments/sst_hsmm_v1/p3v2cf_report.sh
+# 30 个测试脚本放进作者的队列执行器（队列格式出处：v2_queue.sh 文件头；每行的命令形式出处：作者的 queue.tsv；这几行是本文给出的）
+mkdir -p logs/sst_hsmm_v1/v2q
+for t in v2cf v2cf85 v2cf95 hk hk2 v2bla2 v2la2 v2base v2una v2la3 v2lacv v2hk1 v2hk2 v2hk3 v2gs v2gj v2taf \
+         v2lr v2mlp v2gru v2disc v2nv v2ncv v2nt v2nc v2nr v2t85 v2lat v2orc v2off; do
+  printf 'p3%s\tbash experiments/sst_hsmm_v1/p3%s_report.sh > logs/sst_hsmm_v1/p3%s_report.log 2>&1\n' $t $t $t
+done > logs/sst_hsmm_v1/v2q/queue.tsv
+touch logs/sst_hsmm_v1/v2q/CLOSED          # 全部完成后队列执行器自行退出
+K=3 setsid nohup bash experiments/sst_hsmm_v1/v2_queue.sh > logs/sst_hsmm_v1/v2_queue.log 2>&1 &
+```
+
+路线 A 不跑开发集选点：每个测试脚本直接读 A4 放回的 `$D0/<TAG>/dev/choice.json`（选点结果见 7.2 节的表）。每个系统的输出在 `$D0/p3<TAG>/`，`summary.json` 可以与 `docs/reproduce/artifacts/sst_hsmm/eval_outputs/sst_hsmm_v1/{p3v2cf,p3hk}/summary.json` 比对。
+
+**A9. 外部系统**：按 7.6 节的顺序（`ext_seam.sh` → `ext_seam_post.sh`；`ext_xt.sh` 会等 `ext/seam/DONE`；`ext_hy.sh` → `ext_hytts.sh` → `ext_hytts_post.sh`；`ext_omni2.sh` → `ext_omni_post.sh` → `ext_omni_post2.sh`）。
+
+**A10. 统计**（命令见 8.4、8.5、8.7 节；输出写到新的 `*_repro` 目录，避免和随仓库的副本冲突）
+
+1. 8.4 节的 8 个第三版 bootstrap（`boot_main_v3`、6 个 `ladder_ref_*`、`boot_rq3`）和 8.5 节的 4 个 `boot_final_*`。
+2. 第二版附录表的 `boot_main`、`boot_abl` 和 COMET：**不要直接运行 `collect_v2.sh`**，它的输出目录 `paper/sst_hsmm_iclr_v2/data/` 在 git 里已有同名文件，脚本第一步就会退出；按 8.5 节把其中的 `v2_boot`、`v2_comet_dump`、`pf_comet_score` 三条命令单独执行。
+3. 计算表：`v2_rt.sh`（等 `p3v2la2/DONE`、`p3v2lacv/DONE`）→ `ca_latency.py`（8.7 节）。
+4. `heldout.json` 由 A4 放回的 `v2fit/*/heldout.json` 合并（`collect_v2.sh` 里的内联 Python，8.6 节），与 git 里的相同；`onpol.json` 和 `zero.json` 在路线 A 里不能重算（前者要 pfb0 的开发运行，后者要更早的测试目录，8.6 节），沿用 git 里的文件。
+
+**A11. 表、图、PDF**：把 A10 的结果复制进 `paper/sst_hsmm_iclr_v3/data/`（第三版 bootstrap 进 `data/v3/`），然后按第 10 节运行 `tables_v2.py`、`tables_v3.py` 和 `tectonic main.tex`，用 `git diff` 与仓库里的表比对。容差见第 11 节开头。
+
+### 路线 B：从数据集包重训，再走路线 A
+
+先做 A0、A2，以及 A1 里除 `verifier_lora` 和 `voice_filter` 以外的部分（这两个要重训，而训练脚本拒绝已存在的输出目录）；然后：
+
+**B1. 下载并解开训练数据包**（出处：`scripts/hf/README_train_data.md`）
+
+```bash
+hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir $J/hf_data \
+    --include "sst_hsmm/*" "shared/stage_a_source_subset*"
+for t in $J/hf_data/sst_hsmm/*.tar $J/hf_data/shared/stage_a_source_subset-*.tar; do tar -xf "$t"; done
+```
+
+| 包 | 解出的路径 | 大小（约） | 用于 |
+|---|---|---|---|
+| `sst_hsmm/wave14_data` | `eval_outputs/mist_w3po_v1/wave14/data/{rows_<d>.jsonl,clips/,stats.json}` | 37 GB | 编码器 / LM adapter 的训练行（5.4 节）；两者能否重训见 B3 |
+| `sst_hsmm/verifier_data` | `eval_outputs/sst_hsmm_v1/data/`（verifier 训练行、留出集与 `heldout_wav/`，即 edev 的音频）、`eval_outputs/sst_hsmm_v1/h1/`（作者的 rollout 及其分片条目） | 0.8 GB | 5.5、6.3 节 |
+| `sst_hsmm/verifier_p4_premixed` | `eval_outputs/sst_hsmm_v1/p4/`（16,000 个混好的样本、`samples.jsonl`、rollout 分片条目） | 64 GB | verifier 训练；有了它就跳过 `risk_prep`（它间接依赖 `stats.json`） |
+| `sst_hsmm/voice_filter_data` | `eval_outputs/voice_onset_v1/p0/`、`eval_outputs/voice_onset_v1/p1/emb/` | 0.4 GB | 音色滤波器训练（6.6 节） |
+| `sst_hsmm/test_dev_bench` | 见 A5 | 13 GB 以上 | 测试集、开发孪生 |
+| `shared/stage_a_source_subset` | `data/processed/simul_uniss_subsecond_v1/pilot_15shard/stage_a_source/parts/*/source_audio/*.flac`（79,704 个） | 未量 | 只在重跑 `data.py` / `risk_prep.py` 时需要（训练行里的 `audio` 指向这里） |
+
+如果仓库不在 `$J/projects/UniSS`，条目和行文件里的绝对路径要改写（README 的 `sed` 命令；用 `grep` 选文件是本文加的；但这种布局下所有编排脚本也要按第 4 节修改）：
+
+```bash
+OLD=/opt/dlami/nvme/jasonleeeli/projects/UniSS
+grep -rlZ -F "$OLD" --include='*.jsonl' --include='*.json' data/open_voicecond_v1 eval_outputs | xargs -0 -r sed -i "s#$OLD#$PWD#g"
+```
+
+**B2. 只放回输入类的小文件**（本文给出）。重训会重新生成滤波器参数、开发选点和 verifier 的 LoRA，而对应脚本都拒绝已有输出，所以这些不能放回：
+
+```bash
+(cd docs/reproduce/artifacts/sst_hsmm && tar -cf - \
+   --exclude=eval_outputs/sst_hsmm_v1/p3v2cf --exclude=eval_outputs/sst_hsmm_v1/p3hk --exclude=eval_outputs/sst_hsmm_v1/v2rt \
+   --exclude=eval_outputs/sst_hsmm_v1/v2stats --exclude=eval_outputs/sst_hsmm_v1/v2fit --exclude=eval_outputs/sst_hsmm_v1/h9 \
+   --exclude=eval_outputs/sst_hsmm_v1/h14 --exclude=eval_outputs/sst_hsmm_v1/pfb0 --exclude=eval_outputs/sst_hsmm_v1/v \
+   --exclude=eval_outputs/sst_hsmm_v1/v2cf --exclude=eval_outputs/sst_hsmm_v1/v2lr --exclude=eval_outputs/sst_hsmm_v1/v2mlp \
+   --exclude=eval_outputs/sst_hsmm_v1/v2gru --exclude=eval_outputs/sst_hsmm_v1/v2disc --exclude=eval_outputs/sst_hsmm_v1/v2nv \
+   --exclude=eval_outputs/sst_hsmm_v1/v2ncv --exclude=eval_outputs/sst_hsmm_v1/v2nt --exclude=eval_outputs/sst_hsmm_v1/v2nc \
+   --exclude=eval_outputs/sst_hsmm_v1/v2nr --exclude=eval_outputs/sst_hsmm_v1/v2ch \
+   --exclude=eval_outputs/mist_w3po_v1/test_robust/UE eval_outputs data) | tar --skip-old-files -xf -
+```
+
+保留下来的是：e1 / edev / cvdev / Seamless 的条目清单、附录 B 的条目清单、`h19_choice.json`（测试脚本只读它的三个字段），以及固定设定系统的 `choice.json`（这些系统不经过开发选点）。
+
+**B3. 按依赖顺序训练**
+
+| 顺序 | 组件 | 做法 | 节 |
+|---|---|---|---|
+| 1 | 编码器 adapter（wave17）、LM adapter（wave14） | **不能重训**：训练采样器在每一步按 `bench/meta/stats.json` 的 444 个 BVR 值加噪（`wave1_data.bvr_values()`），该文件不发布。用 A1、A3 的发布权重与合并 | 6.1 |
+| 2 | 支持度 verifier | `t_orch.sh`（读 `$D0/data/train_<d>.jsonl` 和 `$D0/p4/`），然后 `wave16_make_lora.py` 导出到 `$D0/v/lora/a1.0000` | 6.2 |
+| 3 | 增强视角 | `wave15_enh_views.py`：e1（`S1_DATA=$D0/e1/data`）、edev（`S1_DATA=$D0/edev/data`）、cvdev（默认 `S1_DATA`，即 `wave2_S1/data`，输出 `eval_outputs/mist_w3po_v1/wave15/views`） | 5.6、5.7 |
+| 4 | LA-2+CV rollout | `h1_orch.sh`；也可以直接用 `verifier_data` 包里作者的 `h1/`（解开后 `h1_orch.sh` 会因 `h1/run` 已存在而拒绝运行；要重跑就别解出 `eval_outputs/sst_hsmm_v1/h1`） | 6.3 |
+| 5 | 最大似然滤波器 h9，再锚定滤波器 h14 | `hsmm_joint fit`，然后 `hsmm_anchor fit`（它的预检默认拿 `h9/params.json` 作参照，所以 h9 必须在前） | 6.3 |
+| 6 | 其他估计器 | `mkdir -p logs/sst_hsmm_v1/v2fit logs/sst_hsmm_v1/v2q`；`v2fit build`；`v2_fits.sh` | 6.4 |
+| 7 | 音色滤波器 | `p1_train`（读 `voice_filter_data` 包里的 `p1/emb`） | 6.6 |
+| 8 | 音色编码器 V1、Talker T1c | **不能重训**，用发布权重（6.6 节） | 6.6 |
+| 9 | 测试数据、B 和三个依赖运行 | 路线 A 的 A5–A7 | 7.1 |
+| 10 | 开发参照 pfb0、反事实标签 `m_cf` 与主系统 | 按论文流程是 `pf_pipe2.sh TAG=pfb0 ...`（7.2 节），然后 `v2_cf.sh`（6.5 节，它做反事实解码、拟合 `m_cf`、开发选点和测试）。**目前做不到**：两步都要在 cvdev 上解码，而 cvdev 的音频（`eval_outputs/mist_w3po_v1/wave1_K2K3K5/data/audio/`）不在任何包里（12.1 节）。在作者补上之前，只能手工分开做：用 6.5 节第 1 步的 `cf_decode` 命令只对 h1 的 8 个分片解码，再照 6.5 节第 2 步执行 `v2fit build --cf` / `audit` / `fit --labels cf`，选点则沿用随仓库的 `choice.json`（从 `docs/reproduce/artifacts/sst_hsmm/eval_outputs/sst_hsmm_v1/<TAG>/dev/` 复制），这偏离了论文的流程 | 7.2、6.5 |
+| 11 | 全部测试、外部系统、统计、表图 | 路线 A 的 A8–A11。按论文流程，开发选点的 10 个系统（v2cf 与 `v2_fits.sh` 写进队列的 v2lr … v2nr）由各自的 `pf_pipe2.sh … TEST=1` 在选点后自动跑测试（7.5 节），A8 的队列里要去掉它们；沿用随仓库的选点时则全部按 A8 直接运行测试脚本 | 7.3–10 |
 
 ---
 
@@ -151,7 +348,7 @@
 
 `paper/sst_hsmm_iclr_v3/` 被跟踪的 67 个文件是：`main.tex`、`main.pdf`、`math_commands.tex`、`references.bib`、4 个模板文件、`sections/` 9 个、`generated/` 12 个、`figures/` 10 个、`scripts/` 7 个、`data/` 21 个。其中 `data/comet.json.rows.jsonl` 有 24.2 MB，其余都小于 0.5 MB。`main.blg` 未跟踪，`main.log` 被 `*.log` 忽略，二者都是编译产物，不需要。
 
-`eval_outputs/` 下只有 99 个文件被强制跟踪，与本论文有关的只有 `eval_outputs/mist_w3po_v1/speech_laal_v1/analysis_20261112/laal_defs.py`（播放模拟器要导入它）和 `eval_outputs/sst_hsmm_v1/edev/data/README.txt`。
+`eval_outputs/` 下只有 99 个文件被强制跟踪，与本论文有关的是 `eval_outputs/mist_w3po_v1/speech_laal_v1/analysis_20261112/laal_defs.py`（播放模拟器要导入它）、`eval_outputs/sst_hsmm_v1/edev/data/README.txt`，以及 `eval_outputs/mist_w3po_v1/test_robust/data/build.json`（测试条目的构建记录；它的存在会让 `test_data_build.py` 拒绝运行，见 A6）。`data/` 下被跟踪的 `data/open_voicecond_v1/{bench/HELDOUT_*.txt,bench/summary.json,ood_single_v1/*.json,realsi_noisy_v1/*.json}` 是测试集构建的记录，会被测试集数据包里的同名文件覆盖。
 
 ### 2.3 clone 里没有的：公开可得的部分
 
@@ -197,8 +394,8 @@
 | 数据集 | 用途 | 公开来源 | 脚本期望的位置 |
 |---|---|---|---|
 | UniST（15 个 parquet 分片 `train-00000..00014`） | 全部训练数据、开发集 edev | Hugging Face 数据集 `cmots/UniST`（CC-BY-NC-4.0） | `$R/data/raw/UniST/` |
-| CoVoST 2（validation 与 test，zh-CN↔en） | 开发集 cvdev、附录 B 的开发集、OBSI 测试语音 | CoVoST 2（`github.com/facebookresearch/covost`）。脚本读的是 parquet 布局 `s2tt/covost/hf/{en_zh-CN,zh-CN_en}/{validation,test}-*.parquet`；作者是从一份内部镜像包解出来的，仓库里没有公开下载脚本，Common Voice 版本号也没有记录 | 测试：`$R/data/open_voicecond_v1/bench/covost_hf/`；验证：`$R/data/open_voicecond_v1/idea2/covost_train/` |
-| RealSI | 测试集（只测试） | 论文引用 `cheng2024realsi`（arXiv:2407.21646）；仓库里没有下载脚本或地址 | `$R/data/raw/realsi/RealSI_data/data/<d>/{json,wav}` |
+| CoVoST 2（validation 与 test，zh-CN↔en） | 开发集 cvdev、附录 B 的开发集、OBSI 测试语音 | CoVoST 2（`github.com/facebookresearch/covost`）。脚本读的是 parquet 布局 `s2tt/covost/hf/{en_zh-CN,zh-CN_en}/{validation,test}-*.parquet`；作者是从一份内部镜像包解出来的，仓库里没有公开下载脚本，Common Voice 版本号也没有记录。**路线 A、B 都不需要它**：OBSI 测试语音已切好放在 `test_dev_bench` 包的 `bench/src/` 里；cvdev 与附录 B (a) 的音频目前没有发布（12.1 节） | 测试：`$R/data/open_voicecond_v1/bench/covost_hf/`；验证：`$R/data/open_voicecond_v1/idea2/covost_train/` |
+| RealSI | 测试集（只测试） | 论文引用 `cheng2024realsi`（arXiv:2407.21646）；CC BY 4.0，用它自己仓库 `github.com/byteresearchcla/RealSI` 里的下载脚本获取音频（本仓库里没有下载脚本）。**路线 A、B 都不需要单独下载**：切好的干净与加噪句子在 `test_dev_bench` 包的 `realsi_noisy_v1/` 里；只有想重跑 `realsi_noisy_build.py` 时才需要原始数据 | `$R/data/raw/realsi/RealSI_data/data/<d>/{json,wav}` |
 | MUSAN | 训练噪声、id 噪声 | `https://www.openslr.org/resources/17/musan.tar.gz` | `$R/data/open_voicecond_v1/raw/musan` |
 | FSD50K（eval 音频、标注、元数据） | 训练噪声、id 噪声 | `https://zenodo.org/records/4060432` | `$R/data/open_voicecond_v1/raw/fsd50k` |
 | FMA-small（及 `fma_metadata.zip`） | ood 噪声 | `https://os.unil.cloud.switch.ch/fma/fma_small.zip` | `$R/data/open_voicecond_v1/raw_ood/fma` |
@@ -208,41 +405,53 @@
 
 下载脚本（都被跟踪）：`experiments/mist_w3po_v1/scripts/voicecond_download.sh`（MUSAN、FSD50K、LibriSpeech、AISHELL-3）、`experiments/mist_w3po_v1/scripts/idea1_fetch_fsd50k_z01.sh`（FSD50K 的第二个分卷并合并）、`experiments/mist_w3po_v1/scripts/idea1_fetch_aishell1.sh`、`scripts/voicecond_bench_download_ood.sh`（FMA、DEMAND、ESC-50）。
 
-### 2.4 clone 里没有的：作者自训或自建、目前无法从公开渠道取得的部分
+这些噪声语料只有在从头构建测试集、开发集或训练加噪时才需要。测试与开发集里实际用到的背景片段已经切好放在 `test_dev_bench` 包的 `bench/bgsrc/`、`bench_dev/bgsrc/` 里；verifier 的训练加噪已经预先混好（`verifier_p4_premixed` 包）。
 
-| 产物 | 位置 | 大小 | 怎么来的 | 能否由读者重建 |
-|---|---|---|---|---|
-| Talker T1c | `$R/eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500/uniss` | 3.5 GB | 在 UniSS 上多阶段微调（6.6 节） | 训练代码在 git 里，但这次运行的环境变量和导出命令没有留存，它的初始化模型又是更早一轮自训的产物 |
-| 音色编码器（内部名 V1） | `$R/eval_outputs/mist_w3po_v1/voicecond_idea1/m2/ctrl/encoder.pt` | 39.6 MB | 微调 BiCodec 的说话人编码器（6.6 节） | 训练数据的混音强度取自非公开统计量 |
-| 音色滤波器（Kalman） | `$R/eval_outputs/voice_onset_v1/p1/train/model.pt` | 0.2 MB | `experiments/voice_onset_v1/p1_train.py`（6.6 节） | 同上 |
-| 抗噪编码器 adapter 及合并后的 Thinker | `$R/eval_outputs/mist_w3po_v1/wave17/{run_enc/adapters_final.pt, merged_enc_wise05/}` | adapter 21 MB；合并后只有 1 个分片与原版不同（5.0 GB） | 6.1 节 | 训练的混音强度取自同一个非公开统计量文件 |
-| 支持度 verifier 的 LoRA | `$D0/v/lora/a1.0000/` | 53.5 MB | 6.2 节 | 可以，前提是先有 wave17 和 5.2 节的上游数据 |
-| 滤波器和其他估计器的参数 | `$D0/h9/params.json`、`$D0/h14/params.json`、`$D0/v2fit/m_*/params.json` | 每个 12–123 KB | 6.3、6.4 节 | 可以，CPU 上几分钟 |
-| 测试集构建参数 | `$R/data/open_voicecond_v1/bench/meta/stats.json` | 619 KB | `bench_build.py stats` 从非公开的电竞语音测量值和 AMI 训练集统计生成 | 不能：输入数据非公开 |
-| 全部测试音频、条目和基线 B 的输出 | `$T` | 未量 | 5.8 节、7.1 节 | 可以，前提是有上面的 `stats.json` |
+### 2.4 clone 里没有的：作者自训或自建的部分
 
-这些产物目前只在作者的备份存储里。要让外部读者能复现，作者需要另行发布它们（模型权重适合放到模型托管站，小的 JSON 可以直接进 git）；第 12 节给出了建议进 git 的小文件清单。
+下表最后一列是 2026-12-20 时的获取方式。“模型仓库”指 `happyjason/simul-s2st-checkpoints`，“数据包 X”指数据集仓库 `happyjason/simul-s2st-train-data` 里的包 X（2.5 节），“小文件”指随仓库提供的 `docs/reproduce/artifacts/sst_hsmm/`（12.4 节）。
 
----
+| 产物 | 位置 | 大小 | 怎么来的 | 能否由读者重建 | 现在从哪里取得 |
+|---|---|---|---|---|---|
+| Talker T1c | `$R/eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500/uniss` | 3.5 GB | 在 UniSS 上多阶段微调（6.6 节） | 不能：这次运行的环境变量和导出命令没有留存，初始化模型又是更早一轮自训的产物 | 模型仓库 `shared/talker_t1c/`（含 `uniss/` 和 `added.pt`） |
+| 音色编码器（内部名 V1） | `$R/eval_outputs/mist_w3po_v1/voicecond_idea1/m2/ctrl/encoder.pt` | 39.6 MB | 微调 BiCodec 的说话人编码器（6.6 节） | 不能：训练数据的混音强度取自非公开统计量 | 模型仓库 `sst_hsmm/voice_encoder/` |
+| 音色滤波器（Kalman） | `$R/eval_outputs/voice_onset_v1/p1/train/model.pt` | 0.2 MB | `experiments/voice_onset_v1/p1_train.py`（6.6 节） | 可以只跑 `p1_train`：它的输入（TitaNet 嵌入）已经发布；更上游的训练音频用了非公开统计量 | 模型仓库 `sst_hsmm/voice_filter/`；输入在数据包 `sst_hsmm/voice_filter_data` |
+| 抗噪编码器 adapter 及合并后的 Thinker | `$R/eval_outputs/mist_w3po_v1/wave17/{run_enc/adapters_final.pt, merged_enc_wise05/}` | adapter 21 MB；合并后只有 1 个分片与原版不同（5.0 GB） | 6.1 节 | adapter 不能重训（训练采样器读 `stats.json`）；合并可以 | 模型仓库 `sst_hsmm/enc_adapter/`，再用 6.1 节的合并命令 |
+| LM adapter（附录 B 对照） | `$R/eval_outputs/mist_w3po_v1/wave14/run_unist/` | 53.6 MB | 6.1 节 | 同上 | 模型仓库 `sst_hsmm/lm_adapter/` |
+| 支持度 verifier 的 LoRA | `$D0/v/lora/a1.0000/` | 53.5 MB | 6.2 节 | 可以（数据包 `sst_hsmm/verifier_data` + `sst_hsmm/verifier_p4_premixed`，加上合并后的 Thinker） | 模型仓库 `sst_hsmm/verifier_lora/` |
+| 滤波器和其他估计器的参数 | `$D0/h9/params.json`、`$D0/h14/params.json`、`$D0/v2fit/m_*/params.json` | 每个 12–123 KB | 6.3、6.4 节 | 可以，CPU 上几分钟（输入是 rollout，数据包 `sst_hsmm/verifier_data` 里有作者的那一份） | 小文件 |
+| 测试集构建参数 | `$R/data/open_voicecond_v1/bench/meta/stats.json` | 619 KB | `bench_build.py stats` 从非公开的电竞语音测量值和 AMI 训练集统计生成 | 不能：输入数据非公开 | **不发布**。读它的构建步骤的产物已经发布（5.3 节的表） |
+| 建好的测试集与开发孪生 | `$R/data/open_voicecond_v1/{bench,bench_dev,ood_single_v1,realsi_noisy_v1}` | 约 13 GB | 5.8 节 | 不能（要 `stats.json`） | 数据包 `sst_hsmm/test_dev_bench` |
+| 测试条目、增强视角、基线 B 和依赖运行的输出 | `$T` | 108 GB（含 wav） | 5.8 节第 4–6 步、7.1 节 | 可以：条目由 `test_data_build.py` 从上一行重建；其余要跑 7.1 节的四个运行 | 不在任何包里，按路线 A 的 A6、A7 重建 |
+| cvdev 与附录 B 开发集 (a) 的音频 | `$R/eval_outputs/mist_w3po_v1/wave1_K2K3K5/data/audio/*.{clean,noisy}.wav` | 1,200 个文件，约 200 MB | `wave1_data.py select/mix`（5.7 节） | 不能：加噪版本按 `stats.json` 的 BVR 混音 | **未发布**（12.1 节） |
+| 附录 B 开发集 (b) 的切片音频 | `$R/eval_outputs/mist_w3po_v1/wave2_S1/data/audio/` | 约 336 MB（含条目） | `wave2_s1_prep.py`（5.7 节） | (b) 部分是从 `bench_dev`（已发布）按参考时间切出来的，但脚本同时读 (a) 的 `wave1_K2K3K5/data/manifest.jsonl` 和音频，没有 (a) 就不能直接运行 | **未发布**；条目清单在小文件里 |
 
+### 2.5 权重与数据的下载（Hugging Face）
 
-### 权重与数据的下载（Hugging Face）
-
-作者自训的模型都在 Hugging Face 模型仓库 `happyjason/simul-s2st-checkpoints`；MIST 用到的 AMI 中文数据在数据集仓库 `happyjason/simul-s2st-ami-zh`。两个仓库目前是 private，公开后用下面的命令下载（公开前需要作者授权的账号）。仓库首页的 README 列出了每个目录对应的模型和它在本仓库里应放的路径。
+作者自训的模型在模型仓库 `happyjason/simul-s2st-checkpoints`；三篇论文的训练数据（以及不能从公开来源重建的测试集）在数据集仓库 `happyjason/simul-s2st-train-data`；MIST 用到的 AMI 中文数据在 `happyjason/simul-s2st-ami-zh`（本论文不用）。这些仓库目前是 private，公开后用下面的命令下载（公开前需要作者授权的账号）。两个仓库首页的 README（源文件是本仓库的 `scripts/hf/README_checkpoints.md`、`scripts/hf/README_train_data.md`）列出了每个目录或包对应的内容和它在本仓库里应放的路径。
 
 ```bash
 pip install -U "huggingface_hub>=0.36"
-hf download happyjason/simul-s2st-checkpoints --local-dir hf_ckpt --include "shared/*" "sst_hsmm/*"
+hf download happyjason/simul-s2st-checkpoints --local-dir $J/hf_ckpt --include "shared/*" "sst_hsmm/*"
+hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir $J/hf_data --include "sst_hsmm/*" "shared/stage_a_source_subset*"
 ```
 
-下载后按 README 的对照表把目录放回原路径（或建符号链接），例如 T1c：
+**模型仓库里与本论文有关的目录**（放置命令见“复现路线”的 A1）：
 
-```bash
-mkdir -p eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext
-ln -s "$PWD/hf_ckpt/shared/talker_t1c" eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500
-```
+| 模型仓库里的目录 | 放回本仓库的路径 |
+|---|---|
+| `shared/talker_t1c/`（`uniss/`、`added.pt`） | `eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500/` |
+| `sst_hsmm/voice_encoder/encoder.pt` | `eval_outputs/mist_w3po_v1/voicecond_idea1/m2/ctrl/encoder.pt` |
+| `sst_hsmm/voice_filter/model.pt` | `eval_outputs/voice_onset_v1/p1/train/model.pt` |
+| `sst_hsmm/enc_adapter/run_enc/{adapters_final.pt,.json}`、`sst_hsmm/enc_adapter/run_enc_wise05/adapters_final.json` | `eval_outputs/mist_w3po_v1/wave17/run_enc/`、`.../wave17/run_enc_wise05/`（后者还要放一份 `run_enc/adapters_final.pt` 的硬链接或副本，A1） |
+| `sst_hsmm/lm_adapter/run_unist/` | `eval_outputs/mist_w3po_v1/wave14/run_unist/` |
+| `sst_hsmm/verifier_lora/a1.0000/` | `eval_outputs/sst_hsmm_v1/v/lora/a1.0000/`（`adapter_config.json` 里的 `base_model_name_or_path` 是作者机器上的绝对路径，只是记录） |
 
-有了这些权重就可以跳过训练，从“解码与推理”一节开始复现；本文“复现缺口”一节里“模型不公开”的条目以此为准。合并后的 66 GB Thinker 没有上传，按训练一节的合并命令用 LoRA 和公开的 Qwen3-Omni 重建。
+合并后的 66 GB Thinker 没有上传，按 6.1 节（或 A3）的合并命令用 adapter 和公开的 Qwen3-Omni 重建。
+
+**数据集仓库**：每个包是若干个不超过 10 GB 的 tar 分片 `<包名>-NNNNN.tar`，另有 `<包名>.index.tsv` 列出每个成员、所在分片和大小。成员按本仓库根目录的相对路径存放，在仓库根目录 `tar -xf` 即可放回原位。行文件和条目文件里写的是作者机器上的绝对路径（`/opt/dlami/nvme/jasonleeeli/projects/UniSS/...`），仓库 clone 在同一路径时直接可用，否则要按“复现路线”B1 的 `sed` 改写。与本论文有关的包和用途见“复现路线”B1 的表。
+
+---
 
 ## 3. 环境与硬件
 
@@ -418,6 +627,19 @@ python -m experiments.mist_w3po_v1.voicecond.idea2_index_sources backgrounds
 
 也就是说，论文所有加噪（训练、开发、测试）的强度分布都源自这 444 个值。论文正文把它表述为取自“an open development benchmark”，这一点见第 12 节的说明。
 
+**`stats.json` 不发布时，各步骤怎么办。** 作者决定不发布这个文件。下表列出直接或间接读它的每一步，以及发布物能否让读者跳过：
+
+| 步骤 | 读法 | 产物 | 能否跳过 |
+|---|---|---|---|
+| `bench_build.py plan`、`mix`（OBSI 测试集，5.8 节第 1 步） | 直接 | `data/open_voicecond_v1/bench/` | 能：数据包 `sst_hsmm/test_dev_bench` |
+| `realsi_noisy_build.py`（5.8 节第 2 步） | 直接 | `data/open_voicecond_v1/realsi_noisy_v1/` | 能：同上 |
+| `ood_single_build.py`（5.8 节第 3 步） | 间接（切的是上面的混音） | `data/open_voicecond_v1/ood_single_v1/` | 能：同上（含 OOD-3，所以也不需要 AliMeeting / AMI） |
+| `bench_dev_build.py`（开发孪生，5.7 节 (b)） | 直接 | `data/open_voicecond_v1/bench_dev/` | 能：同上 |
+| `risk_prep.py` → `mix.py`（verifier 训练混音，5.5 节） | 间接（读开发孪生里的 60 个 BVR） | `$D0/p4/` | 能：数据包 `sst_hsmm/verifier_p4_premixed`。`bench_dev` 也已发布，所以 `risk_prep` 本身也能重跑，但还需要 `backgrounds.jsonl` 指向的 `data/open_voicecond_v1/idea2/src/` 背景文件布局（没有发布，要从 MUSAN / FSD50K 自己整理） |
+| `wave17_enc_train.py`、`wave14_train.py`（两个 adapter 的训练，6.1 节） | 直接（`wave1_data.bvr_values()`，每一步在线混音） | adapter 权重 | 不能重训；用模型仓库里的权重 |
+| `wave1_data.py mix`（cvdev 与附录 B (a) 的加噪版本，5.7 节） | 直接 | `eval_outputs/mist_w3po_v1/wave1_K2K3K5/data/audio/` | **不能**：产物没有发布（12.1 节）。路线 A 不需要它；路线 B 的开发选点需要 |
+| `idea1_build_train.py` 等（音色编码器与音色滤波器的训练音频，6.6 节） | 用电竞数据的五分位数分档 | `data/open_voicecond_v1/idea1/` | 音色编码器不能重训（用发布权重）；音色滤波器可以从已发布的嵌入（`p1/emb`）开始重训 |
+
 ### 5.4 编码器 adapter 的训练行
 
 ```bash
@@ -428,6 +650,8 @@ python -m experiments.mist_w3po_v1.voicecond.idea2_index_sources backgrounds
 输入：`data/unist_simul_v1`、`data/unist_simul_train_v2`、5.2 节 stage A 的音频。输出：`eval_outputs/mist_w3po_v1/wave14/data/{rows_<d>.jsonl, clips/, stats.json}`，en2zh 103,236 行，zh2en 105,253 行。
 
 脚本排除两类行：`crc32(id) % 50 == 0` 的（留给开发集）；源文本与任何评测或测试来源重合的。为了做第二项排除，脚本启动时会断言每一类评测来源的目录都存在，其中包括非公开的电竞数据和 AMI 派生数据。没有这些目录的读者需要改 `wave14_data.py` 里 `harvest` 的来源清单才能运行，得到的行集合会和作者的略有不同。
+
+**发布物：** 作者的输出整个目录在数据包 `sst_hsmm/wave14_data` 里（约 37 GB；行里的 `audio` 是相对路径，指向同一目录的 `clips/`），所以这一步不必重跑。
 
 ### 5.5 verifier 的训练数据
 
@@ -447,6 +671,8 @@ OMP_NUM_THREADS=1 PYTHONPATH=. <qwen3omni python> -m experiments.sst_hsmm_v1.ris
 ```
 
 这一步为训练的 1,000 步 × 每步 16 个槽位预先抽好样本并混好音：第 `s` 步第 `j` 槽的方向是 `("en2zh","zh2en")[j % 2]`，行号由 `sha1("20261123|risk|row|s|j")` 决定，混音由 `sha1("20261123|risk|mix|s|j")` 决定。输出 `$D0/p4/samples.jsonl`（16,000 行）、`$D0/p4/audio/<d>/s<s>_j<j>.wav`、`$D0/p4/items_<d>_<k>.jsonl`。
+
+**发布物：** `$D0/data/`（含 `heldout_wav/`）在数据包 `sst_hsmm/verifier_data` 里，`$D0/p4/` 在数据包 `sst_hsmm/verifier_p4_premixed` 里（`samples.jsonl` 的 `wav` 是相对路径；`items_<d>_<k>.jsonl` 是绝对路径），两步都不必重跑。要重跑 `data.py`，需要数据包 `qabc/unist_talker_index`（含 `data/unist_simul_v1`、`data/unist_simul_train_v2`）和 `shared/stage_a_source_subset`，以及上面说的排除清单问题；要重跑 `risk_prep.py`，见 5.3 节表里的说明。
 
 混音规则在 `experiments/sst_hsmm_v1/mix.py`：一半概率保持干净；否则在音乐、人群声、音效三种环境里等概率选一种，背景取自 5.3 节的训练池，BVR 取 `data/open_voicecond_v1/bench_dev/*/*/meetings.json` 里 60 个 `bvr_db` 值的一个分位数，分位点服从 U(0.05, 0.95)。因此这一步之前要先建好 5.7 节的开发集 (b)。
 
@@ -468,6 +694,8 @@ done
 
 环境变量 `S1_DATA` 指定条目文件所在目录；`wave15_enh_views.py` 里的 `REPO` 和 `MODEL_DIR=pretrained_models/DeepFilterNet3` 是写死的。
 
+**发布物：** `$D0/e1/data/items_<d>.jsonl` 在随仓库的小文件里（12.4 节）；增强视角没有发布（每套几 GB，可以在 CPU 上重算），要按上面的命令重建。数据包 `sst_hsmm/verifier_data` 里的 `h1/run/data/items_<d>_<k>.jsonl` 就是这两个文件切成的 4 个分片。
+
 ### 5.7 开发集
 
 论文用到三套开发数据，全部来自训练侧或验证侧的语音，不含任何测试语音。
@@ -480,11 +708,15 @@ done
 | cvdev | (a) 的全部 600 条/方向 | 600 / 600 | 从 `wave2_S1/data/{items,meta}_<d>.jsonl` 里取出 id 以 `a_` 开头的行，写到 `$D0/cvdev/data/`。**手工完成，没有脚本** | 阈值选点 |
 | edev | 5.5 节留出集里的自发语音子集：en2zh 只取 id 以 `EN_B` 或 `emilia` 开头的行，zh2en 取全部；每句干净、加噪各一份 | 646×2 / 1,000×2 | 从 `$D0/data/items_<d>.jsonl` 筛出，写到 `$D0/edev/data/`。**手工完成，没有脚本**；规则记在被跟踪的 `eval_outputs/sst_hsmm_v1/edev/data/README.txt` 和预登记 change 37-1 | 阈值选点 |
 
+**发布情况：** edev 的条目在小文件里，音频（`$D0/data/heldout_wav/`）在数据包 `sst_hsmm/verifier_data` 里；cvdev 和附录 B 的条目在小文件里，但音频（`eval_outputs/mist_w3po_v1/wave1_K2K3K5/data/audio/` 与 `wave2_S1/data/audio/`）**没有发布**，所以 cvdev 上的开发运行和附录 B 的表目前不能重做（12.1 节）。开发孪生 `bench_dev/` 在数据包 `sst_hsmm/test_dev_bench` 里。
+
 两套选点开发集的增强视角：cvdev 用 `eval_outputs/mist_w3po_v1/wave15/views`（对 `wave2_S1/data` 运行 `wave15_enh_views.py` 的结果），edev 用 `$D0/edev/views`（对 `$D0/edev/data` 运行同一脚本，日志 `$L/edev_views_<d>.log`）。两次运行的原始命令行都没有留存，形式与 5.6 节相同，只是换 `S1_DATA` 和 `--out`。
 
 ### 5.8 测试集
 
 测试集根目录是 `$T/data`。构建顺序如下，全部在 CPU 上完成。
+
+**有了数据包 `sst_hsmm/test_dev_bench`，第 1–3 步都跳过**，从第 4 步开始（路线 A 的 A5、A6）。第 1–3 步要读不发布的 `stats.json`，下面保留它们只是为了说明测试集是怎么来的。
 
 **第 1 步：OpenBroadcast-SI（OBSI）的三个条件。**
 
@@ -533,7 +765,7 @@ python experiments/mist_w3po_v1/voicecond/ood_single_build.py verify
 python experiments/mist_w3po_v1/voicecond/test_data_build.py
 ```
 
-输出 `$T/data/{items,meta}_<d>.jsonl` 和 `build.json`。作者的文件里 en2zh 有 2,632 条、zh2en 有 4,143 条，其中包含 OOD-3。RealSI 条目的 id 带前缀 `rsc__`（干净）或 `rsn__`（加噪）。
+输出 `$T/data/{items,meta}_<d>.jsonl` 和 `build.json`。作者的文件里 en2zh 有 2,632 条、zh2en 有 4,143 条，其中包含 OOD-3。RealSI 条目的 id 带前缀 `rsc__`（干净）或 `rsn__`（加噪）。在 fresh clone 里，git 跟踪了 `$T/data/build.json`，而脚本拒绝已存在的输出目录，所以要先把 `$T/data` 挪开（路线 A 的 A6）。脚本会断言每条音频文件存在，所以必须先解开测试集数据包，且路径与条目里写的绝对路径一致。
 
 **第 5 步：增强视角。**
 
@@ -545,7 +777,7 @@ env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 PYTHONUNBUFFERED=1 S1_DATA="$S1_DATA
 # 其中 S1_DATA=$T/data，M=$T，PYX=$J/venvs/xtranslator/bin/python
 ```
 
-**第 6 步：论文实际使用的五个条件的条目文件。** `$T/UE_abs/data/items_<d>.jsonl`（en2zh 2,447 条，zh2en 2,896 条）只保留五个条件（内部名 `rsc`、`rsn`、`obclean`、`obid2`、`obood1`），由 `experiments/mist_w3po_v1/voicecond/test_abs_orch.sh` 里的一段内联 Python 写出。这个编排脚本同时还跑一个不在论文里的系统，并且要求另一个不在论文里的运行（`$T/UE`）已经完成；只想要条目文件的读者可以把那段内联 Python 单独拿出来执行。
+**第 6 步：论文实际使用的五个条件的条目文件。** `$T/UE_abs/data/items_<d>.jsonl`（en2zh 2,447 条，zh2en 2,896 条）只保留五个条件（内部名 `rsc`、`rsn`、`obclean`、`obid2`、`obood1`），由 `experiments/mist_w3po_v1/voicecond/test_abs_orch.sh` 里的一段内联 Python 写出。这个编排脚本同时还跑一个不在论文里的系统，并且要求另一个不在论文里的运行（`$T/UE`）已经完成；只想要条目文件的读者可以把那段内联 Python 单独拿出来执行：它从 `$T/data/items_<d>.jsonl` 里保留 id 前缀（`__` 之前的部分）属于 `{rsc, rsn, obclean, obid2, obood1}` 的行，原样写出。不过测试流水线还要读 B 的 ECAPA2 相似度文件 `$T/UE_abs/metrics/ecapa2_B_b_<d>_spksim.jsonl`，它也是这个编排脚本写的，所以一般还是完整运行它（7.1 节）。
 
 ### 5.9 测试数据只用于测试
 
@@ -577,6 +809,8 @@ RealSI、OBSI 测试部分，以及仓库里出现的 ACL 60/60 和 AliMeeting�
 | 4 | 锚定滤波器（记录标签）及其他估计器 | 表 2、图 3、校准表 | `$D0/h14/params.json`、`$D0/v2fit/m_*/` |
 | 5 | 反事实标签与主系统的滤波器 | 方法“Survival labels”、表 1 | `$D0/v2fit/m_cf/params.json` |
 | — | Talker、音色编码器、音色滤波器 | 所有系统共用的管线部件，不作为贡献 | 见 6.6 |
+
+用发布物时：顺序 1、1' 和 Talker、音色编码器**只能**用模型仓库里的权重（训练要读不发布的 `stats.json`，或训练命令没有留存）；顺序 2–5 和音色滤波器可以从数据包重训，也可以直接用模型仓库里的 verifier LoRA、音色滤波器和随仓库小文件里的滤波器参数跳过（“复现路线”B3）。
 
 ### 6.1 抗噪编码器 adapter（内部名 wave17）
 
@@ -614,6 +848,8 @@ env PYTHONPATH=. $J/conda_envs/qwen3omni/bin/python experiments/mist_w3po_v1/voi
     --out eval_outputs/mist_w3po_v1/wave17/merged_enc_wise05
 ```
 
+用模型仓库的权重时，`run_enc_wise05/` 里只有 α=16 的 json，没有权重；合并脚本按 `--adapters` 同名的 `.json` 取 α，所以先 `ln eval_outputs/mist_w3po_v1/wave17/run_enc/adapters_final.pt eval_outputs/mist_w3po_v1/wave17/run_enc_wise05/adapters_final.pt`（与 `wave17_chain.sh` 的做法相同），再执行上面的合并命令。
+
 合并只改写 15 个权重分片里的第 1 个（`model-00001-of-00015.safetensors`，音频编码器所在的分片），其余 14 个从原版模型目录硬链接过来，所以输出目录必须和 `pretrained_models/` 在同一个文件系统上。
 
 **对照：语言模型层 adapter（内部名 wave14 的 `unist` 臂）。** 同样的数据和目标，LoRA 加在 Thinker 文本层上。
@@ -649,7 +885,7 @@ PYTHONPATH=. $PYQ experiments/sst_hsmm_v1/merge.py \
     --adapters eval_outputs/sst_hsmm_v1/t/train/adapters_final.pt --out eval_outputs/sst_hsmm_v1/t/merged
 ```
 
-输入：5.5 节的 `$D0/data/train_<d>.jsonl` 和 `$D0/p4/samples.jsonl`。输出：`$D0/t/train/adapters_final.pt`。作者的训练用 8 张 H200，约 57 分钟。
+输入：5.5 节的 `$D0/data/train_<d>.jsonl` 和 `$D0/p4/samples.jsonl`。输出：`$D0/t/train/adapters_final.pt`。作者的训练用 8 张 H200，约 57 分钟。两项输入都在数据包里（5.5 节的“发布物”），所以 verifier 可以完整重训；`t_orch.sh` 拒绝已存在的 `$D0/t`。
 
 **导出成 vLLM 能加载的 LoRA。** 在线 Thinker 用 `--verifier $D0/v/lora/a1.0000` 加载 verifier。这个目录由下面的命令生成：
 
@@ -661,7 +897,7 @@ $J/conda_envs/qwen3omni/bin/python experiments/mist_w3po_v1/voicecond/wave16_mak
     --out eval_outputs/sst_hsmm_v1/v/lora
 ```
 
-输出 `$D0/v/lora/a1.0000/{adapter_config.json, adapter_model.safetensors}`（53,531,992 字节）。
+输出 `$D0/v/lora/a1.0000/{adapter_config.json, adapter_model.safetensors}`（53,531,992 字节）。`wave16_make_lora.py` 拒绝已存在的 `$D0/v/lora`，所以重训时不要先放模型仓库里的 verifier，也不要恢复小文件里的 `v/lora/a1.0000/adapter_config.json`。
 
 ### 6.3 rollout、最大似然滤波器、记录标签的锚定滤波器
 
@@ -677,7 +913,7 @@ setsid nohup bash experiments/sst_hsmm_v1/h1_orch.sh > logs/sst_hsmm_v1/h1_orch.
     --items-file $D0/h1/run/data/items_${d}_$k.jsonl --out $D0/h1/roll_${d}_$k
 ```
 
-输出 `$D0/h1/roll_<d>_<k>/blocks_<d>_w1.jsonl` 等。作者的运行约 12 分钟；得到的位置序列数是 en2zh 82,343、zh2en 55,491。脚本最后还会拟合一个 `h1/params.json`，论文不用它。
+输出 `$D0/h1/roll_<d>_<k>/blocks_<d>_w1.jsonl` 等。作者的运行约 12 分钟；得到的位置序列数是 en2zh 82,343、zh2en 55,491。脚本最后还会拟合一个 `h1/params.json`，论文不用它。作者的 `h1/`（rollout 和分片条目）整个在数据包 `sst_hsmm/verifier_data` 里，后面的拟合可以直接用它；`h1_orch.sh` 发现 `h1/run` 已存在就拒绝运行，要自己重跑 rollout 就不要解出这个目录。
 
 **最大似然滤波器（h9）。** 论文表 2 里“certificates + latent-state model (max. likelihood)”一行的在线系统用它。
 
@@ -700,7 +936,7 @@ OMP_NUM_THREADS=32 PYTHONPATH=. $PYQ -m experiments.sst_hsmm_v1.hsmm_anchor fit 
     --pre-out eval_outputs/sst_hsmm_v1/h14/precheck.json --out eval_outputs/sst_hsmm_v1/h14/params.json
 ```
 
-它先在 80/20 划分上做一次预检，通过后在全部数据上拟合；预检不通过时以退出码 3 结束。优化设置与 h9 相同。
+它先在 80/20 划分上做一次预检，通过后在全部数据上拟合；预检不通过时以退出码 3 结束。预检的参照默认是 `eval_outputs/sst_hsmm_v1/h9/params.json`（`hsmm_anchor.py` 的 `--ref`），所以必须先拟合 h9。优化设置与 h9 相同。三个拟合脚本都拒绝覆盖已有输出。
 
 ### 6.4 其他估计器、消融和数据效率（`v2fit.py`）
 
@@ -734,7 +970,7 @@ bash experiments/sst_hsmm_v1/v2_fits.sh
 | `nr` | `--kind hsmm --const-rel` | 去掉可靠度输入 |
 | `eff_<kind>_<frac>` | `--kind <kind> --frac <frac> --no-final`，kind 取 hsmm、gru、mlp，frac 取 0.05、0.1、0.25、0.5 | 数据效率（附录正文的 NLL 数字） |
 
-`v2_fits.sh` 末尾还会把每个模型的“开发选点 + 测试”流水线作为一行追加到 `logs/sst_hsmm_v1/v2q/queue.tsv`（这个目录要先存在），供 7.5 节的队列执行。
+`v2_fits.sh` 把每个拟合的日志写到 `logs/sst_hsmm_v1/v2fit/`，末尾还会把每个模型的“开发选点 + 测试”流水线作为一行追加到 `logs/sst_hsmm_v1/v2q/queue.tsv`，供 7.5 节的队列执行；这两个目录都要先 `mkdir -p`，脚本自己不建。它还会对每个要测试的模型调 `make_pf_report.sh`，因为这些测试脚本已在 git 里，这一步会报“exists”，但脚本没有开 `set -e`，会继续往下执行。
 
 注意两个“最大似然”不是同一组参数：校准表用的是 `m_ml`（`v2fit` 的 `--beta 0`），在线系统 `p3v2una` 用的是 6.3 节的 h9。同样，校准表的 anchored 行是 `m_h14r`，在线系统 `p3hk` 用的是 h14。
 
@@ -770,7 +1006,7 @@ PYTHONPATH=. $PYQ -m experiments.sst_hsmm_v1.v2fit fit --cache $D0/v2fit/seqs_cf
 
 ### 6.6 Talker、音色编码器、音色滤波器
 
-这三个模型是论文所有系统（包括基线 B）共用的管线部件，论文不把它们算作贡献，但没有它们任何一个语音指标都算不出来。它们都是作者自训的，目前没有公开发布。
+这三个模型是论文所有系统（包括基线 B）共用的管线部件，论文不把它们算作贡献，但没有它们任何一个语音指标都算不出来。它们都是作者自训的，权重已放在模型仓库（`shared/talker_t1c/`、`sst_hsmm/voice_encoder/`、`sst_hsmm/voice_filter/`，2.5 节）。
 
 **Talker T1c。** 在公开的 UniSS 上做流式微调，训练数据是 UniST。启动脚本是 `experiments/uniss_qwen3_omni_v1/scripts/run_si.sh`（它在 Megatron-LM 下运行 `experiments/uniss_qwen3_omni_v1/training/pretrain_si.py`）；测试流水线用的是 `checkpoints/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/iter_0001500` 导出的模型。无法复现的原因有三个：训练初始化用的是更早一轮自训的导出模型；这次运行的环境变量没有留存，而作者另一篇论文附录对它的描述（共 2,000 步、用第 1,500 步）与启动脚本的默认值（3,000 步、热身 100 步）不一致，说明当时用环境变量覆盖过；从检查点导出成推理目录的命令没有留存。`third_party/Megatron-LM` 也不在 git 里。
 
@@ -785,7 +1021,7 @@ python -m experiments.voice_onset_v1.p1_train --emb eval_outputs/voice_onset_v1/
     --out eval_outputs/voice_onset_v1/p1/train
 ```
 
-Adam 1e-3，批大小 256，5 轮，种子 20261121。训练数据是 `data/open_voicecond_v1/idea1/{train_en,train_zh}`（LibriSpeech train-clean-100 和 AISHELL-1 的 6 秒片段加背景，共 40,000 条），由 `experiments/mist_w3po_v1/voicecond/idea1_build_train.py` 等脚本生成；该脚本的文件头写明这批数据的 BVR 分档用的是电竞数据的五分位数，也就是同一类非公开统计量。
+Adam 1e-3，批大小 256，5 轮，种子 20261121。`p1_embed` 的输出 `eval_outputs/voice_onset_v1/p1/emb/` 在数据包 `sst_hsmm/voice_filter_data` 里，所以重训只需要第二条命令（`p1_train` 拒绝已存在的 `p1/train`，重训时不要先放模型仓库里的 `model.pt`）。训练数据是 `data/open_voicecond_v1/idea1/{train_en,train_zh}`（LibriSpeech train-clean-100 和 AISHELL-1 的 6 秒片段加背景，共 40,000 条），由 `experiments/mist_w3po_v1/voicecond/idea1_build_train.py` 等脚本生成；该脚本的文件头写明这批数据的 BVR 分档用的是电竞数据的五分位数，也就是同一类非公开统计量。
 
 ---
 
@@ -824,9 +1060,11 @@ Talker 的默认种子是 20261021，温度 0.7，top-p 0.8。输出 `$T/B/b/tal
 | 1 | 臂 B | 见上 | `test_orch.sh` 文件头 |
 | 2 | 臂 UE（wave17 + LA-2+CV，源语音与 V1 两种音色） | 重建：`ARM=UE BASE=eval_outputs/mist_w3po_v1/wave17/merged_enc_wise05 TK=combo SV=enh RUNS="b v1" CARDS="6 7" setsid nohup bash experiments/mist_w3po_v1/voicecond/test_orch.sh > logs/mist_w3po_v1/test_robust/UE_orch.log 2>&1 < /dev/null 8>&- 9>&- &` | 参数取自 `$T/UE/config.env`；这一步同时生成 5.8 节第 5 步的增强视角 |
 | 3 | UE_abs（加 AbS 音色搜索）、五条件条目文件、B 的 ECAPA2 | `setsid nohup bash experiments/mist_w3po_v1/voicecond/test_abs_orch.sh > logs/mist_w3po_v1/test_abs/orch.log 2>&1 < /dev/null 8>&- 9>&- &` | `test_abs_orch.sh` 文件头；脚本只允许用 4–7 号卡 |
-| 4 | UE_mbr（系统 N） | `setsid nohup bash experiments/voice_onset_v1/p3_orch.sh > logs/voice_onset_v1/p3_orch.log 2>&1 < /dev/null 8>&- 9>&- &` | `p3_orch.sh` 文件头。按预登记记录，作者这次运行带了 `ARMS=mbr`；本文没有从启动日志确认这一点 |
+| 4 | UE_mbr（系统 N） | `ARMS=mbr setsid nohup bash experiments/voice_onset_v1/p3_orch.sh > logs/voice_onset_v1/p3_orch.log 2>&1 < /dev/null 8>&- 9>&- &` | `p3_orch.sh` 文件头；`ARMS=mbr` 取自脚本第 14 行的注释（“all onsets j = 0 -> UE_hmo == UE_mbr, run ARMS=mbr”），作者备份里的 `$T` 也只有 `UE_mbr/mbr`、没有 `UE_hmo/hmo` 的 Talker 输出，与此一致 |
 
 第 3、4 步各约 45–48 分钟（4 张卡）。
+
+打分时真正读到的 B 与 N 的文件是：`$T/B/b/talker_<d>/{results.jsonl,asr_speech.jsonl,wav/,src/}`、`$T/B/metrics/b_<d>_squim.jsonl`、`$T/B/thinker_<d>/blocks_<d>_w1.jsonl`、`$T/UE_abs/metrics/ecapa2_B_b_<d>_spksim.jsonl`；`$T/UE_mbr/mbr/talker_<d>/` 的同名文件、`$T/UE_mbr/metrics/`、`$T/UE/thinker_<d>/blocks_<d>_w1.jsonl`（播放模拟器读 `results.jsonl` 里 `speech_path` 和 `source_audio_path` 指向的音频）。这些都不在数据包里，只能按上表重跑；12.4 节末尾建议作者把它们打成一个包。
 
 ### 7.2 开发集上的阈值选点
 
@@ -1160,31 +1398,48 @@ PYTHONPATH=. $PYQ -m experiments.sst_hsmm_v1.v2_boot --ref <参照系统> --sys 
 |---|---|---|
 | `boot_main.json` | `p3v2cf` | `B_b p3v2la2 p3v2la3 p3v2hk1 p3v2hk2 p3v2hk3 p3v2lacv p3v2gs p3v2gj p3v2taf p3v2una p3v2lr p3v2mlp p3v2gru p3v2disc p3hk p3v2t85 p3hk2 p3v2lat p3v2orc p3v2off p3v2cf85 p3v2cf95` 加 5 个外部系统 |
 | `boot_abl.json` | `p3hk` | `p3v2nv p3v2ncv p3v2nt p3v2nc p3v2nr` |
-| `boot_base.json` | `p3v2bla2` | 见脚本 |
-| `boot_main_rec.json` | 同 `boot_main`，`--unit rec` | 同上 |
+| `boot_base.json` | `p3v2bla2` | `p3v2base B_b`（第三版不用） |
+| `boot_main_rec.json` | `p3v2cf`，`--unit rec` | `p3v2cf p3hk`（第三版不用） |
 
 5 个外部系统的写法：`"ext:ext/seam/run_{d}" "ext:ext/xt" "ext:ext/hytts/hy-std-w4" "ext:ext/hytts/hy-sc-w4" "ext:ext/omni/run_{d}"`。
+
+**在 fresh clone 里不能直接运行 `collect_v2.sh`**：`paper/sst_hsmm_iclr_v2/data/` 被 git 跟踪，已经有 `boot_main.json` 等文件，脚本开头的检查会让它立即退出。第三版需要的两个文件按脚本里的原命令单独执行（出处：`collect_v2.sh`；只把输出目录换成新目录，`boot` 函数和 `EXT` 见下面的代码块）：
+
+```bash
+P2=eval_outputs/sst_hsmm_v1/v2stats_repro; mkdir -p $P2
+SYS=(B_b p3v2la2 p3v2la3 p3v2hk1 p3v2hk2 p3v2hk3 p3v2lacv p3v2gs p3v2gj p3v2taf p3v2una p3v2lr p3v2mlp p3v2gru p3v2disc p3hk \
+     p3v2t85 p3hk2 p3v2lat p3v2orc p3v2off p3v2cf85 p3v2cf95 "${EXT[@]}")
+boot --ref p3v2cf --sys "${SYS[@]}" --out $P2/boot_main.json
+boot --ref p3hk --sys p3v2nv p3v2ncv p3v2nt p3v2nc p3v2nr --out $P2/boot_abl.json
+```
 
 **第三版正文用的 bootstrap 文件**在 `$D0/v2stats/v3main/`，由 `paper/sst_hsmm_iclr_v3/scripts/collect_v3.sh` 复制到 `data/v3/`。生成它们的 `v2_boot` 命令**没有写在任何脚本里**（当时的日志在 `$L/v3ladder/`）。下面是根据各 JSON 文件里记录的 `ref` 和系统清单，以及 `collect_v3.sh` 文件头的说明重建的：
 
 ```bash
-# 重建。EXT 即上面 5 个外部系统。
-V=eval_outputs/sst_hsmm_v1/v2stats/v3main
-BOOT="PYTHONPATH=. $PYQ -m experiments.sst_hsmm_v1.v2_boot --unit pair --n 1000"
+# 重建。系统清单读自各 JSON 的 ref 与 sys 字段（顺序与文件里一致），--unit / --n 读自 unit / n_boot 字段。
+# 路线 A 里输出写到新目录，避免与随仓库的副本冲突（v2_boot 拒绝覆盖）。
+V=eval_outputs/sst_hsmm_v1/v2stats/v3main_repro; mkdir -p $V
+PYQ=/opt/dlami/nvme/jasonleeeli/conda_envs/qwen3omni/bin/python
+EXT=("ext:ext/seam/run_{d}" "ext:ext/xt" "ext:ext/hytts/hy-std-w4" "ext:ext/hytts/hy-sc-w4" "ext:ext/omni/run_{d}")
+boot() { PYTHONPATH=. OMP_NUM_THREADS=8 $PYQ -m experiments.sst_hsmm_v1.v2_boot --unit pair --n 1000 "$@"; }
 
 # boot_main_v3.json：主表、图 1。参照 = ASC
-$BOOT --ref p3v2cf --sys B_b p3v2bla2 p3v2base p3v2la2 p3v2la3 p3v2hk1 p3v2hk2 p3v2hk3 p3v2lacv p3v2gs p3v2gj \
+boot --ref p3v2cf --sys B_b p3v2bla2 p3v2base p3v2la2 p3v2la3 p3v2hk1 p3v2hk2 p3v2hk3 p3v2lacv p3v2gs p3v2gj \
     p3v2taf p3v2una p3v2lr p3v2mlp p3v2gru p3v2disc p3hk p3v2t85 p3hk2 p3v2lat p3v2orc p3v2off p3v2cf85 p3v2cf95 \
     "${EXT[@]}" --out $V/boot_main_v3.json
 
-# ladder_ref_<R>.json：阶梯表每一步的差值。R 依次取 B_b p3v2bla2 p3v2la2 p3v2una p3hk p3v2base，
-# --sys 是 {B_b p3v2bla2 p3v2base p3v2la2 p3v2lacv p3v2una p3v2lr p3hk p3v2cf} 里除 R 以外的系统，加 5 个外部系统
-$BOOT --ref B_b --sys p3v2bla2 p3v2base p3v2la2 p3v2lacv p3v2una p3v2lr p3hk p3v2cf "${EXT[@]}" --out $V/ladder_ref_B_b.json
+# ladder_ref_<R>.json：阶梯表每一步的差值。--sys = {B_b p3v2bla2 p3v2base p3v2la2 p3v2lacv p3v2una p3v2lr p3hk p3v2cf} 去掉 R，再加 5 个外部系统
+L9=(B_b p3v2bla2 p3v2base p3v2la2 p3v2lacv p3v2una p3v2lr p3hk p3v2cf)
+for R in B_b p3v2bla2 p3v2la2 p3v2una p3hk p3v2base; do
+  S=(); for x in "${L9[@]}"; do [ $x = $R ] || S+=($x); done
+  boot --ref $R --sys "${S[@]}" "${EXT[@]}" --out $V/ladder_ref_$R.json
+done
 
 # boot_rq3.json：图 3。参照 = 记录标签的 ASC，不含外部系统
-$BOOT --ref p3hk --sys p3v2nv p3v2ncv p3v2nt p3v2nc p3v2nr p3v2una p3v2lr p3v2mlp p3v2gru p3v2disc p3v2cf \
-    --out $V/boot_rq3.json
+boot --ref p3hk --sys p3v2nv p3v2ncv p3v2nt p3v2nc p3v2nr p3v2una p3v2lr p3v2mlp p3v2gru p3v2disc p3v2cf --out $V/boot_rq3.json
 ```
+
+`v2_boot` 读 B 和 N 时用的是命令里第一个 `p3*` 测试目录下的 `play/B_b_<d>.jsonl`、`play/N_<d>.jsonl`（每个测试流水线都会对 B 和 N 各跑一次播放模拟器），以及 7.1 节末尾列出的 B、N 文件；读外部系统时用 `$D0/<路径>/per_item.jsonl`。
 
 因为主表和阶梯表的命令都带上了外部系统，它们的条目集是“所有系统共有的条目”：en2zh 五个条件各 345 / 345 / 573 / 566 / 567 条，zh2en 各 430 / 429 / 678 / 673 / 672 条，比 1.3 节的名义条数少，主要是因为 X-Translator 缺了一些条目。`boot_rq3.json` 不含外部系统，条目更多。
 
@@ -1193,7 +1448,8 @@ $BOOT --ref p3hk --sys p3v2nv p3v2ncv p3v2nt p3v2nc p3v2nr p3v2una p3v2lr p3v2ml
 **COMET。**
 
 ```bash
-# 出处：paper/sst_hsmm_iclr_v3/scripts/collect_v2.sh
+# 出处：paper/sst_hsmm_iclr_v3/scripts/collect_v2.sh（S=$D0/v2stats，P=paper/sst_hsmm_iclr_v2/data，SYS 同上，g = 空闲最多的卡）。
+# 路线 A 里把 S、P 换成上面的 $P2
 PYTHONPATH=. $PYQ -m experiments.sst_hsmm_v1.v2_comet_dump --out $S/comet_dump.jsonl p3v2cf "${SYS[@]}"
 CUDA_VISIBLE_DEVICES=$g HF_HOME=$J/cache/huggingface $J/venvs/comet/bin/python \
     experiments/sst_hsmm_v1/pf_comet_score.py --dump $S/comet_dump.jsonl --out $P/comet.json
@@ -1211,6 +1467,15 @@ CUDA_VISIBLE_DEVICES=$g HF_HOME=$J/cache/huggingface $J/venvs/comet/bin/python \
 | `boot_final_la3.json` | `p3v2la3` | `p3v2cf95` | 附录里 LA-3 与 ASC θ = 0.95 的比较 |
 
 重复运行与原运行的在线脚本版本不同（`hsc16`/`hsc15` 对 `hsc31`），提交逻辑相同；论文把两者的差当作运行间噪声的估计。
+
+```bash
+# 重建：ref 与 sys 读自四个文件本身（unit pair，n_boot 1000）；boot 函数见 8.4 节
+S2=eval_outputs/sst_hsmm_v1/v2stats_repro; mkdir -p $S2
+boot --ref p3hk2 --sys p3v2lat --out $S2/boot_final_rep.json
+boot --ref p3hk --sys p3v2lat --out $S2/boot_final_rep2.json
+boot --ref p3v2lacv --sys p3v2cf85 p3v2cf95 p3v2la3 p3v2taf --out $S2/boot_final_lacv.json
+boot --ref p3v2la3 --sys p3v2cf95 --out $S2/boot_final_la3.json
+```
 
 ### 8.6 校准、数据效率、标签审计
 
@@ -1325,15 +1590,25 @@ tectonic main.tex               # 作者用的是 Tectonic 0.15.0；输出 main.
 
 编译只需要 `main.tex`、`sections/`、`generated/`、`figures/`、`references.bib`、`math_commands.tex` 和四个模板文件；`data/` 和 `scripts/` 不参与编译。在一份只含被跟踪文件的干净副本上编译通过：21 页，没有未定义的引用，BibTeX 有一条警告。
 
-如果是从头复现了全部实验，则在第 1 步之前要先把新结果放进 `data/`：
+如果是从头复现了全部实验，则在第 1 步之前要先把新结果放进 `data/`。作者当时用的是两个收集脚本：
 
 ```bash
-# 先按 8.4–8.7 生成 $D0/v2stats/ 和 $D0/v2stats/v3main/ 下的文件，然后：
-bash paper/sst_hsmm_iclr_v3/scripts/collect_v2.sh    # 注意：它写的是 paper/sst_hsmm_iclr_v2/data/，并且会自己跑四个 v2_boot 和 COMET
-bash paper/sst_hsmm_iclr_v3/scripts/collect_v3.sh    # 把 v3main 的 8 个 JSON 复制到 paper/sst_hsmm_iclr_v3/data/v3/
+bash paper/sst_hsmm_iclr_v3/scripts/collect_v2.sh    # 写 paper/sst_hsmm_iclr_v2/data/，并且会自己跑四个 v2_boot 和 COMET
+bash paper/sst_hsmm_iclr_v3/scripts/collect_v3.sh    # 把 $D0/v2stats/v3main 的 8 个 JSON 复制到 paper/sst_hsmm_iclr_v3/data/v3/
 ```
 
-两个脚本都拒绝覆盖已有文件，并且写死了仓库路径。`collect_v2.sh` 的输出目录是第二版的论文目录，需要自己把结果复制到第三版的 `data/`（作者当时就是这样做的），或者改脚本里的 `P=`。
+两个脚本都拒绝覆盖已有文件，而它们的目标文件在 git 里都已存在，所以**在 clone 里两者都会立即退出**。按 8.4、8.5 节把结果写到 `*_repro` 目录后，直接复制（本文给出）：
+
+```bash
+P=paper/sst_hsmm_iclr_v3/data
+cp eval_outputs/sst_hsmm_v1/v2stats/v3main_repro/*.json $P/v3/
+cp eval_outputs/sst_hsmm_v1/v2stats_repro/{boot_main,boot_abl,comet}.json $P/
+cp eval_outputs/sst_hsmm_v1/v2stats_repro/comet.json.rows.jsonl $P/        # pf_comet_score 在 comet.json 旁边写的逐条分数
+cp eval_outputs/sst_hsmm_v1/v2stats/ca_latency.json $P/                     # 8.7 节
+git diff --stat paper/sst_hsmm_iclr_v3/data
+```
+
+`heldout.json`、`cf_audit.json` 来自滤波器拟合（6.4、6.5 节），重训后用 `collect_v2.sh` 里那段内联 Python（把 `$D0/v2fit/{m_*,eff_*}/heldout.json` 合并，去掉 `config` 键）和 `cp` 生成；`onpol.json`、`zero.json` 的来源见 8.6 节。`collect_v2.sh` 还会复制 `$D0/v2stats/boot_lacvref_t85.json`，第三版不用它，生成命令也没有留存。
 
 ---
 
@@ -1405,23 +1680,34 @@ bash paper/sst_hsmm_iclr_v3/scripts/collect_v3.sh    # 把 v3main 的 8 个 JSON
 
 ## 12. 复现缺口
 
-本节如实列出只靠 clone 做不到的事。按“严重程度”分组：12.1 是硬障碍，12.2–12.5 可以由作者补文件或由读者多花功夫解决，12.6–12.8 是需要知道的偏差。
+本节如实列出做不到或要多花功夫的事。2026-12-20 起，作者的模型仓库、数据集仓库（2.5 节）和随仓库的小文件（12.4 节）补上了原来的大部分缺口；下面的表按这个状态更新。12.1 是仍然存在的硬障碍，12.2–12.5 可以由作者补文件或由读者多花功夫解决，12.6–12.8 是需要知道的偏差。
 
-### 12.1 依赖非公开数据或未发布模型
+### 12.1 依赖非公开数据或未发布产物
+
+**已由发布物解决的（保留在这里供对照）：**
+
+| 原来的缺口 | 现在 |
+|---|---|
+| Talker T1c、音色编码器 V1、音色滤波器、编码器 adapter、LM adapter、verifier LoRA 没有发布 | 都在模型仓库（2.5 节）。T1c、V1 和两个 adapter 仍然不能重训，见下表 |
+| `stats.json` 不在 git 里，测试集、开发孪生、verifier 混音都要读它 | 文件本身仍不发布；读它的构建步骤的产物（测试集、开发孪生、verifier 的 16,000 个混音）已在数据包里，这些步骤可以跳过（5.3 节的表） |
+| `ood_single_build.py build` 要 AliMeeting、AMI 和自建数据 | 建好的 `ood_single_v1/`（含 OOD-3）在数据包 `sst_hsmm/test_dev_bench` 里 |
+| `wave14_data.py`、`data.py` 的排除清单要非公开的评测数据目录 | 两者的输出在数据包 `sst_hsmm/wave14_data`、`sst_hsmm/verifier_data` 里，不必重跑 |
+| RealSI、CoVoST 2 没有下载方式 | 测试用到的 RealSI 切片和 CoVoST 2 测试语音已在数据包里；RealSI 本身可从 `github.com/byteresearchcla/RealSI` 获取（CC BY 4.0） |
+
+**仍然存在的：**
 
 | 缺口 | 影响范围 | 说明 |
 |---|---|---|
-| `data/open_voicecond_v1/bench/meta/stats.json`（619,274 字节） | 测试集的全部加噪条件、开发集 (b)、编码器 adapter 训练、verifier 训练的混音 | 其中 444 个 BVR 值来自非公开的电竞语音测量，话轮统计来自 AMI 训练集。文件本身只含统计数值，不含音频；作者把它加进 git 就能消除这个障碍 |
-| Talker T1c（3.5 GB） | 所有语音指标 | 自训模型，训练命令的环境变量和导出命令没有留存，初始化模型也是自训的（6.6 节）。需要作者发布权重 |
-| 音色编码器 V1（39,586,333 字节） | 所有 ASC 系统的音色提示 | 自训；训练数据的 BVR 分档取自电竞数据。需要作者发布权重 |
-| 音色滤波器（203,744 字节） | 同上 | 同上 |
-| `wave14_data.py`、`data.py` 的排除清单 | 编码器 adapter 与 verifier 的训练行 | 脚本要求非公开的评测数据目录存在，用来剔除重合句子。没有这些目录时需要改脚本，得到的训练行集合会略有不同 |
-| `ood_single_build.py build` | OBSI 单说话人切片 | 无条件构建三个需要 AliMeeting、AMI 和自建数据的子集，没有开关（5.8 节） |
-| RealSI、CoVoST 2 的获取方式 | 测试集、开发集 | 仓库里没有下载脚本；CoVoST 2 用的是一份内部镜像的 parquet 布局，Common Voice 版本号没有记录 |
+| `data/open_voicecond_v1/bench/meta/stats.json`（619,274 字节）不发布 | 编码器 adapter、LM adapter 的重训；cvdev / 附录 B (a) 加噪音频的重建；从零重建测试集 | 其中 444 个 BVR 值来自非公开的电竞语音测量，话轮统计来自 AMI 训练集。路线 A 不受影响；路线 B 里两个 adapter 只能用发布的权重 |
+| cvdev 与附录 B 开发集 (a) 的音频（`eval_outputs/mist_w3po_v1/wave1_K2K3K5/data/audio/*.{clean,noisy}.wav`，1,200 个，约 200 MB）和附录 B (b) 的切片音频（`eval_outputs/mist_w3po_v1/wave2_S1/data/audio/`）没有发布 | 7.2 节的开发选点（cvdev 是两个选点开发集之一）、`v2_cfb.sh` 的在策略校准（图 4 右）、附录 B 的表（7.7、8.8 节） | 条目清单已在小文件里，但它们指向的音频不在任何包里；加噪版本按 `stats.json` 混音，读者无法重建。作者把这两个目录加进数据包即可消除（第 12.4 节末尾的清单） |
+| Talker T1c 的训练 | 若要从头训练 Talker | 自训模型，训练命令的环境变量和导出命令没有留存，初始化模型也是自训的（6.6 节）；只能用发布的权重 |
+| 音色编码器 V1 的训练 | 同上 | 训练数据的 BVR 分档取自电竞数据；只能用发布的权重 |
+| `$T` 下 B、UE、UE_abs、UE_mbr 的输出和测试集的增强视角 | 每个测试流水线的打分都要读它们（7.1 节） | 不是障碍（路线 A 的 A7 可以重跑，约 3 小时、需要 4–7 号卡），但是工作量大；作者可以把 7.1 节末尾列出的文件打成一个包 |
+| 外部系统的逐条结果 `per_item.jsonl` | 主表的外部系统行 | 没有发布，要按 7.6 节重跑四个外部系统（各自的环境、权重和服务端） |
 
 ### 12.2 手工生成、没有脚本的文件
 
-这些文件是作者在交互式会话里生成的，仓库里找不到生成它们的代码。要复现只能按下面的规则重写，或者由作者把文件加进 git。
+这些文件是作者在交互式会话里生成的，仓库里找不到生成它们的代码。除最后两行外，下表的文件都已随仓库提供（12.4 节），读者不必重写；规则保留在这里供核对。
 
 | 文件 | 大小（字节） | 生成规则 |
 |---|---|---|
@@ -1446,7 +1732,7 @@ bash paper/sst_hsmm_iclr_v3/scripts/collect_v3.sh    # 把 v3main 的 8 个 JSON
 | h9 的拟合 | `hsmm_joint.py` 的 argparse | 6.3 |
 | `v2fit build`（记录标签缓存） | `v2_cf.sh` 里的同类调用 | 6.4 |
 | pfb0 开发参照运行 | `pfb0/config.txt` | 7.2 |
-| 臂 UE、UE_mbr 的启动 | `UE/config.env`；预登记记录 | 7.1 |
+| 臂 UE、UE_mbr 的启动 | `UE/config.env`；`p3_orch.sh` 第 14 行注释 | 7.1 |
 | `p3hk`、`p3hk2`、四个外部系统脚本的启动 | 只有日志文件名 | 7.5、7.6 |
 | 第二个队列的启动 | `v2_queue.sh` 的环境变量 | 7.5 |
 | 第三版的 8 个 bootstrap 文件 | JSON 里记录的 `ref` 和系统清单 | 8.4 |
@@ -1464,7 +1750,7 @@ cd UniSS                                   # 仓库根目录
 cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/sst_hsmm/data .
 ```
 
-`-n` 表示不覆盖已有文件。目录里的 `experiments/sst_hsmm_v1/p3v2cf_report.sh` 只作核对用，**不要**复制回 `experiments/sst_hsmm_v1/`：`v2_cf.sh` 会自己生成这个文件，文件已存在时它会中止（6.5 节）。仍未提供的只有 12.1 节的 `bench/meta/stats.json` 和下文最后一张表里的二进制文件。
+`-n` 表示不覆盖已有文件。**注意：** 这样整体放回会把 `p3v2cf/summary.json`、`p3hk/summary.json`、`v2rt/`、`v2stats/`、`test_robust/UE/config.env` 也放回去，而 `p3v2cf_report.sh`、`p3hk_report.sh`、`v2_rt.sh`、`test_orch.sh ARM=UE` 发现输出目录已存在就拒绝运行；重训时还会挡住 `v2_cf.sh`、`pf_pipe2.sh`、`wave16_make_lora.py` 和各拟合脚本。按“复现路线”的 A4（路线 A）或 B2（路线 B）用带排除项的 `tar` 放回。目录里的 `experiments/sst_hsmm_v1/p3v2cf_report.sh` 只作核对用，**不要**复制回 `experiments/sst_hsmm_v1/`：`v2_cf.sh` 会自己生成这个文件，文件已存在时它会中止（6.5 节）；路线 A 用 `make_pf_report.sh` 生成它（A8）。这里**没有** `bench/meta/stats.json`（作者决定不发布）；模型权重和大的数据在 Hugging Face 上（2.5 节）。
 
 下面两张表是这些文件的清单和原始大小。
 
@@ -1481,9 +1767,8 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 | 同上：v2la2、v2la3、v2lacv、v2gs、v2gj、v2una、v2t85、v2lat、v2orc、v2off | 各 118 |
 | 同上：v2hk1、v2hk2、v2hk3、v2taf | 各 112 |
 | 12.2 节的各条目文件（e1、edev、cvdev、ext/seam） | 见 12.2 |
-| `eval_outputs/sst_hsmm_v1/ext/xt/items_{en2zh,zh2en}.jsonl`（由 `ext_xt.sh` 生成，可不加） | 907,939 / 1,079,732 |
+| 同上：v2ch（常数 hazard，只做了开发运行） | 6,493 |
 | `eval_outputs/sst_hsmm_v1/pfb0/config.txt`、`eval_outputs/mist_w3po_v1/test_robust/UE/config.env` | 252 / 234 |
-| `data/open_voicecond_v1/bench/meta/stats.json` | 619,274 |
 | `data/open_voicecond_v1/bench/bgsrc/pools.json`、`bench/meta/musan_members.txt` | 363,512 / 92,179 |
 | `data/open_voicecond_v1/idea2/index/backgrounds.jsonl` | 415,057 |
 | `eval_outputs/mist_w3po_v1/wave17/run_enc/adapters_final.json` | 221 |
@@ -1500,10 +1785,21 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 | `eval_outputs/mist_w3po_v1/wave17/summary.json`、`wave17/mech.json`、`wave14/summary.json`、`wave5/M/summary_erm_wise05.json` | 50,548 / 4,332 / 33,787 / 16,233 |
 | `eval_outputs/mist_w3po_v1/wave2_S1/data/{items,meta}_{en2zh,zh2en}.jsonl` | 309,234 / 516,862 / 206,608 / 322,602 |
 | `eval_outputs/sst_hsmm_v1/v2rt/rt_*.jsonl`（6 个） | 每个约 184–196 KB |
-| 外部系统的 `per_item.jsonl`（10 个） | 每个约 0.7–1.0 MB |
 | `data/unist_simul_v1/README.md`、`meta.json` | 3,005 / 320 |
 
-**应作为发布资产另行托管、不适合进 git 的二进制：** verifier LoRA 的 `adapter_model.safetensors`（53,531,992 字节）；编码器 adapter 的 `adapters_final.pt`（21,051,854 字节）；LM adapter 的 `adapters_final.pt`（约 53.6 MB）；音色编码器（39,586,333 字节）；音色滤波器（203,744 字节）；Talker T1c 导出目录（3.5 GB）；`v2fit/seqs.pkl`（37,048,350 字节）和 `seqs_cf.pkl`（36,206,565 字节）；`wave14/data/rows_{en2zh,zh2en}.jsonl`（约 59 MB 和 62 MB）。
+**大文件的去向（2026-12-20）：** verifier LoRA（53,531,992 字节）、编码器 adapter（21,051,854 字节）、LM adapter（约 53.6 MB）、音色编码器（39,586,333 字节）、音色滤波器（203,744 字节）、Talker T1c 导出目录（3.5 GB）在模型仓库；`wave14/data/`（含 `rows_<d>.jsonl` 和 `clips/`）在数据包 `sst_hsmm/wave14_data`。仍未发布：`v2fit/seqs.pkl`（37,048,350 字节）和 `seqs_cf.pkl`（36,206,565 字节，两者都能在 CPU 上由 `v2fit build` 重建，后者还要 `v2fit/cf/` 的反事实解码结果）；`v2fit/cf/`（约 11 MB）、`v2fit/cfb/`（约 4.6 MB）和 pfb0 的开发运行（`pfb0/dev/*/run_*/blocks_*_0.75.jsonl`，12 个文件约 15 MB），有了后三者，`m_cf` 的拟合和图 4 右的 `onpol.json` 都可以不用 GPU 重算。
+
+**建议作者补进数据包或小文件的内容**（按对复现的影响排序；路径都相对仓库根目录）：
+
+| 内容 | 大小 | 作用 |
+|---|---|---|
+| `eval_outputs/mist_w3po_v1/wave1_K2K3K5/data/audio/*.{clean,noisy}.wav`（以及同目录的 `manifest.jsonl`、`sel_<d>.jsonl`） | 1,200 个 wav，约 200 MB | cvdev 与附录 B (a) 的音频，开发选点和附录 B 的表都要它，且不能重建（12.1 节） |
+| `eval_outputs/mist_w3po_v1/wave2_S1/data/audio/` | 约 336 MB（连同条目） | 附录 B (b) 的切片音频 |
+| `eval_outputs/mist_w3po_v1/test_robust/data/{items,meta}_<d>.jsonl`、`test_robust/UE_abs/data/items_<d>.jsonl` | 约 3.5 MB + 2 MB | 省掉 A6 的挪目录与重建 |
+| B 与 N 的打分输入（7.1 节末尾列出的文件，含 `wav/`、`src/`） | 约 15 GB（非 wav 部分约 60 MB） | 省掉 A7 的四个运行（约 3 小时） |
+| 每个测试目录 `$D0/p3<TAG>/` 的打分子集：`play/`、`metrics/`、`thinker_<d>/blocks_<d>_w1.jsonl`、`new/talker_<d>/{asr_speech,results}.jsonl`、`summary.json`；外部系统的 `per_item.jsonl` | 每个系统约 30 MB，30 个系统约 1 GB | 不跑任何 GPU 也能重算全部 bootstrap 和表 |
+| `$D0/v2fit/cf/`、`$D0/v2fit/cfb/`、`$D0/pfb0/dev/*/run_*/blocks_*_0.75.jsonl` | 约 11 MB、4.6 MB、15 MB | 不用 GPU 重算 `m_cf` 与 `onpol.json` |
+| `$D0/v2stats/{onpol,ca_latency,zero}.json` | 小 | 与 git 里 `paper/.../data/` 的副本相同，放进小文件便于核对 |
 
 另外，下列文件在 git 的 HEAD 里，但在作者当前的工作区里已被删除（`git status` 显示为 ` D`）；clone 里是有的，提交时注意不要把删除带进去：`data/open_voicecond_v1/bench/{HELDOUT_BACKGROUNDS.txt, HELDOUT_BACKGROUNDS_MUSAN.txt, HELDOUT_SPEECH.txt, summary.json}`、`data/open_voicecond_v1/ood_single_v1/{build_info,verify}.json`、`data/open_voicecond_v1/realsi_noisy_v1/{build_info,verify}.json`、`eval_outputs/mist_w3po_v1/test_robust/data/build.json`。
 
@@ -1526,6 +1822,13 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 8. `ext_seam.sh`、`ext_hytts.sh`、`ext_omni.sh` 的后处理在作者的运行里失败过，要接着跑对应的 `*_post.sh`；`ext_omni.sh` 本身应换成 `ext_omni2.sh`（7.6 节）。
 9. `v2_zero.py` 和 `wave17_score.py` 会读更早几轮实验的输出目录（8.6、8.8 节）。
 10. 条目文件里是绝对路径（第 4 节）。
+11. git 跟踪了 `eval_outputs/mist_w3po_v1/test_robust/data/build.json`，所以 `test_data_build.py` 发现输出目录已存在就拒绝运行；要先把 `$T/data` 挪开（路线 A 的 A6）。
+12. git 跟踪了 `paper/sst_hsmm_iclr_v2/data/` 和 `paper/sst_hsmm_iclr_v3/data/v3/` 下的同名文件，所以 `collect_v2.sh`、`collect_v3.sh` 都会立即退出；按第 10 节直接运行其中的命令并复制结果。
+13. 把 12.4 节的小文件整体放回会让若干编排脚本因“输出已存在”而拒绝运行；按“复现路线”A4 / B2 带排除项放回。
+14. 模型仓库的 `sst_hsmm/enc_adapter/run_enc_wise05/` 里没有权重文件，合并前要从 `run_enc/` 硬链接或复制（6.1 节）。
+15. `v2_fits.sh` 不自己建日志目录 `logs/sst_hsmm_v1/v2fit/` 和队列目录 `logs/sst_hsmm_v1/v2q/`（6.4 节）。
+16. 数据包 `sst_hsmm/verifier_data` 带有作者的 `h1/`（含 `h1/run`），解开后 `h1_orch.sh` 拒绝运行；要重跑 rollout 就不要解出这个目录（6.3 节）。
+17. `test_abs_orch.sh` 和 `voice_onset_v1/p3_orch.sh` 写死只能用 4–7 号卡，`lib.sh` 的 `launch` 只接受 0–7 号卡（7.1 节）。
 
 ### 12.7 随机性
 
@@ -1537,11 +1840,11 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 | 滤波器与估计器拟合 | 20261125 | 基本是（CPU；线程数不同可能有末位差异） |
 | Thinker 解码 | 贪心 | 否。vLLM 的动态批处理使相同输入的 logits 有微小差异，偶尔改变 argmax |
 | Talker | 20261021，温度 0.7，top-p 0.8 | 否（同上，采样对微小差异更敏感） |
-| AbS 音色搜索 | 未核查 | 未核查 |
+| AbS 音色搜索 | `numpy.random.default_rng(0)`（`p3_search.py`、`test_abs_search.py` 第 68 行） | 否（GPU 上的搜索打分） |
 | bootstrap | 20261130 | 是（给定相同的逐条结果） |
 | SeamlessStreaming | 没有设种子 | 否 |
 | X-Translator 的 TTS | 没有设种子 | 否 |
-| Hy-SimulMT 的 TTS | 20261112 + 批次序号 | 未核查 |
+| Hy-SimulMT 的 TTS | 20261112 + 批次序号（`tts_worker.py` 每批 `torch.manual_seed`） | 否（GPU 采样） |
 | Qwen3-Omni 原生 | 20261020，talker 温度 0.9 | 否 |
 
 作者的两次重复运行给出的差异见第 11 节开头。
@@ -1584,8 +1887,8 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 - 7.8 节的对照表是通过检索报告和预登记文件整理的。本文确认了表中脚本都被 git 跟踪，并抽查了五处数字（`p0t`、`b38`、`h10`、`p0r` 的结果文件和 iter 里的两处）；其余条目的“是否一致”没有逐个对照结果文件复核，各旁支实验的运行命令也没有核对。
 - 附录 Latency Anatomy 里“约一半单元再等一读”的比例，没有找到计算它的脚本。
 - 音色编码器 V1 的训练流程（`idea1_m2_pipeline.sh`）只确认了脚本与输出的对应关系，没有逐步核对。
-- UE_mbr 是否确以 `ARMS=mbr` 启动，没有从启动日志确认。
-- AbS 音色搜索和 Hy-SimulMT TTS 的随机性没有核查。
+- UE_mbr 以 `ARMS=mbr` 启动：依据是 `p3_orch.sh` 第 14 行的注释和备份里的目录结构，没有找到启动命令行本身。
 - Talker 语速设定 U1T3 当初是在哪份数据上选定的，没有核查。
-- `$T`（测试音频与基线输出）的总大小没有量。
+- `$T` 的总大小取自作者备份 tar 的索引（108 GB，其中非 wav 文件约 7.8 GB），没有在磁盘上重新量。
+- 数据集仓库还在上传中；本文写到的包名、成员路径和大小取自 `scripts/hf/train_data_bundles.json`、`scripts/hf/README_train_data.md` 和作者备份上的源目录，没有从上传完成后的仓库里核对。路线 A、B 的命令都没有在一台新机器上实际走过一遍。
 - 作者运行制表脚本时用的 Python 环境无法确定。
