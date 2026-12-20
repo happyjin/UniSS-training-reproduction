@@ -507,5 +507,23 @@
     ]
    }
   ]
+ },
+ {
+  "name": "sst_hsmm/v2rt_timing",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/sst_hsmm_v1/v2rt"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3",
+     "*.npy",
+     "*.pt"
+    ]
+   }
+  ]
  }
 ]

@@ -8,7 +8,7 @@
 
 - **从发布的权重复现全部测试数字（路线 A）：可行。** 所有自训模型（Talker T1c、音色编码器、音色滤波器、编码器 adapter、LM adapter、verifier LoRA）都在模型仓库里；建好的测试集（OBSI 三个条件、RealSI 干净与加噪切片、OOD 单说话人切片）在数据集的 `sst_hsmm/test_dev_bench` 包里；滤波器参数、选点文件、手工生成的条目清单在 12.4 节的小文件里。读者不再需要非公开的 `bench/meta/stats.json`，也不需要自己下载 RealSI 或 CoVoST 2。
 - **从训练数据重训（路线 B）：部分可行。** verifier、rollout、全部滤波器与估计器、反事实标签、音色滤波器可以只用数据集包重训；编码器 adapter、LM adapter、音色编码器、Talker T1c 仍不能重训，只能用发布的权重（前三者的训练加噪要读非公开的 `stats.json`，T1c 的训练命令没有留存）。cvdev 与附录 B 开发集的音频已在数据包 `sst_hsmm/dev_audio` 里（2026-12-20 上传完成），所以开发集选点、`pfb0` 参照运行和 `v2_cf.sh` 的整条流程现在都可以重做（B3 第 10 步）。
-- **只重算统计、表格和图（路线 C，不用 GPU）：大部分可行。** 数据包 `sst_hsmm/v2_test_outputs`（30 个 `p3v2*` 测试目录的非音频输出）、`sst_hsmm/hk_test_outputs`（`p3hk`、`p3hk2`、`p3h8`、`p3x` 的非音频输出）、`sst_hsmm/test_robust_scoring`（测试条目和 B、N 的打分输入）、`sst_hsmm/analysis_inputs`（外部系统逐条结果、反事实解码结果、`seqs*.pkl`、pfb0 开发运行）让读者不跑任何解码就能重算论文的全部 bootstrap（表 1、表 2、图 1、图 3 和附录各表）、在策略校准、标签审计、全部滤波器拟合和 `zero.json`。仍不能不用 GPU 重算的是 COMET 打分和计算表（`ca_latency` 要的 Talker 计时日志 `v2rt/talk/` 不在任何包里）（“复现路线”C 节）。
+- **只重算统计、表格和图（路线 C，不用 GPU）：大部分可行。** 数据包 `sst_hsmm/v2_test_outputs`（30 个 `p3v2*` 测试目录的非音频输出）、`sst_hsmm/hk_test_outputs`（`p3hk`、`p3hk2`、`p3h8`、`p3x` 的非音频输出）、`sst_hsmm/test_robust_scoring`（测试条目和 B、N 的打分输入）、`sst_hsmm/analysis_inputs`（外部系统逐条结果、反事实解码结果、`seqs*.pkl`、pfb0 开发运行）以及 `sst_hsmm/v2rt_timing`（Talker 计时日志）让读者不跑任何解码就能重算论文的全部 bootstrap（表 1、表 2、图 1、图 3 和附录各表）、在策略校准、标签审计、全部滤波器拟合和 `zero.json`。仍不能不用 GPU 重算的是 COMET 打分和计算表（`ca_latency` 要的 Talker 计时日志 `v2rt/talk/` 不在任何包里）（“复现路线”C 节）。
 - 仍然存在的障碍：没有环境安装脚本或锁定文件（第 3 节）；编排脚本写死了作者机器的绝对路径（第 4 节，最省事的办法是在同一路径下 clone）；若干条目清单是手工生成的（已随仓库提供，12.2 节）。
 
 论文的表、图和 PDF 可以只用 clone 里的文件重新生成（第 9、10 节）。
@@ -184,7 +184,7 @@ K=3 setsid nohup bash experiments/sst_hsmm_v1/v2_queue.sh > logs/sst_hsmm_v1/v2_
 
 **B1. 下载并解开训练数据包**（`hf download` 与两个解包循环出处：`scripts/hf/README_train_data.md` 的“Use”一节；包名清单是本文按下表给出的）
 
-数据集仓库 2026-12-20 上传完成并核对过：66 个文件，共 202.13 GB（三篇论文合计）。文本为主的包是 zstd 压缩的分片 `<包名>-NNNNN.tar.zst`，音频包仍是 `<包名>-NNNNN.tar`；每个包另有 `<包名>.index.tsv`（列：`path`、`shard`、`size`）。**路线 B 只下载、只解下面这几个包**；不要用 `--include "sst_hsmm/*"` 一把全解，因为 `test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 会挡住后面的编排脚本（见本节开头的表）。
+数据集仓库 2026-12-20 上传完成并核对过：73 个文件，共 203.55 GB（三篇论文合计）。文本为主的包是 zstd 压缩的分片 `<包名>-NNNNN.tar.zst`，音频包仍是 `<包名>-NNNNN.tar`；每个包另有 `<包名>.index.tsv`（列：`path`、`shard`、`size`）。**路线 B 只下载、只解下面这几个包**；不要用 `--include "sst_hsmm/*"` 一把全解，因为 `test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 会挡住后面的编排脚本（见本节开头的表）。
 
 ```bash
 hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir $J/hf_data \
@@ -272,7 +272,7 @@ grep -rlZ -F "$OLD" --include='*.jsonl' --include='*.json' data/open_voicecond_v
 | `onpol.json`（图 4 右） | 能 | `v2_onpol` 只读 `v2fit/cfb/` 和 `pfb0/dev/*/run_<d>_*/blocks_*_0.75.jsonl`，都在 `analysis_inputs` |
 | 全部 bootstrap：8.4 节的 `boot_main_v3`、6 个 `ladder_ref_*`、`boot_rq3`，8.5 节的 `boot_main`、`boot_abl`、4 个 `boot_final_*`（表 1、表 2、图 1、图 3、附录各表和正文引用） | 能 | 涉及的系统是 B、N、28 个 `p3v2*`、`p3hk`、`p3hk2` 和 5 个外部系统，所需文件在上面四个包里都查到了 |
 | COMET（`comet.json`） | 只能做到逐条导出 | `v2_comet_dump` 只读文本（各系统的 ASR 转写、条目），可以在 CPU 上运行；`pf_comet_score.py` 要跑 wmt22-comet-da，作者用 GPU（`collect_v2.sh`），本文没有试过 CPU |
-| `ca_latency.json`（计算表） | 不能完整重算 | `p3hk`、`p3v2la2`、`p3v2lacv` 的 Talker 结果和 6 个 `v2rt/rt_*.jsonl`（小文件）都有了，但 Talker 实时率要读 `$D0/v2rt/talk/*/log.txt`，不在任何包里；缺它时 `talker_rtf` 返回空值，计入合成的 `ca_full` 一列算不出来。作者的副本在 `analysis_inputs` 的 `v2stats/ca_latency.json` 和 git 里 |
+| `ca_latency.json`（计算表） | 能 | `p3hk`、`p3v2la2`、`p3v2lacv` 的 Talker 结果、6 个 `v2rt/rt_*.jsonl` 和 Talker 单条计时日志 `$D0/v2rt/talk/*/log.txt` 都在包里（日志在 `sst_hsmm/v2rt_timing`，2026-12-20 补传，123 个文件，不含 wav）。作者的副本在 `analysis_inputs` 的 `v2stats/ca_latency.json` 和 git 里，可用来核对 |
 | `zero.json` | 能 | `v2_zero` 读 `p3h8`、`p3hk` 的 Thinker blocks 和 `job_*.combo.json`、`B_b`/`N`/`p3x`/`p3h8`/`p3hk` 的打分输入、pfb0 开发运行和 `seqs.pkl`，都在包里；`tok` 一项另要 Qwen3-Omni 的 tokenizer（`pretrained_models/Qwen3-Omni-30B-A3B-Instruct`，见 C5'） |
 | `v2fit build`（重建 `seqs.pkl`） | 不在路线 C 里 | 它还要 e1 的增强视角（5.6 节，CPU 上的 DeepFilterNet3，输入是 68.55 GB 的 `verifier_p4_premixed`）；路线 C 直接用包里的 `seqs*.pkl` |
 | 表、图、PDF | 能 | 第 10 节，只用 clone 里的文件 |
@@ -285,14 +285,14 @@ git clone <本仓库的 GitHub 地址> $J/projects/UniSS_c && cd $J/projects/Uni
 PYQ=$J/conda_envs/qwen3omni/bin/python        # 与 8.4–8.6 节相同的环境
 ```
 
-**C1. 下载并解开四个包，再放回小文件**（`hf download` 与解包循环出处：`scripts/hf/README_train_data.md`；`--exclude` 和最后的 `tar` 是本文给出的）
+**C1. 下载并解开五个包，再放回小文件**（`hf download` 与解包循环出处：`scripts/hf/README_train_data.md`；`--exclude` 和最后的 `tar` 是本文给出的）
 
 ```bash
 hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir $J/hf_data \
-    --include "sst_hsmm/test_robust_scoring*" "sst_hsmm/v2_test_outputs*" "sst_hsmm/hk_test_outputs*" "sst_hsmm/analysis_inputs*"
+    --include "sst_hsmm/test_robust_scoring*" "sst_hsmm/v2_test_outputs*" "sst_hsmm/hk_test_outputs*" "sst_hsmm/analysis_inputs*" "sst_hsmm/v2rt_timing*"
 # test_robust_scoring 的 14.51 GB 几乎全是 wav；路线 C 不读音频，解包时跳过 wav/ 和 src/
 for t in $J/hf_data/sst_hsmm/test_robust_scoring-*.tar; do tar -xf "$t" --exclude='*/wav/*' --exclude='*/src/*'; done
-for b in v2_test_outputs hk_test_outputs analysis_inputs; do
+for b in v2_test_outputs hk_test_outputs analysis_inputs v2rt_timing; do
   for t in $J/hf_data/sst_hsmm/$b-*.tar.zst; do zstd -dc "$t" | tar -xf -; done
 done
 # 小文件：与 A4 相同的命令（h14/params.json、v2fit/m_*/heldout.json 等）
@@ -634,7 +634,7 @@ hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir $J/
 
 合并后的 66 GB Thinker 没有上传，按 6.1 节（或 A3）的合并命令用 adapter 和公开的 Qwen3-Omni 重建。
 
-**数据集仓库**（2026-12-20 上传完成并核对：66 个文件，202.13 GB）：每个包是若干个不超过 10 GB 的分片，音频包是 tar 分片 `<包名>-NNNNN.tar`，文本为主的包是 zstd 压缩的 `<包名>-NNNNN.tar.zst`；另有 `<包名>.index.tsv`（列 `path`、`shard`、`size`）列出每个成员、所在分片和大小。成员按本仓库根目录的相对路径存放，在仓库根目录解包即可放回原位：`.tar` 用 `tar -xf`，`.tar.zst` 用 `zstd -dc <分片> | tar -xf -`（出处：`scripts/hf/README_train_data.md`）。**不要对本论文的目录一把全解**：`test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 是作者的运行输出，会挡住路线 A、B 的编排脚本（“复现路线”开头的表）。行文件和条目文件里写的是作者机器上的绝对路径（`/opt/dlami/nvme/jasonleeeli/projects/UniSS/...`），仓库 clone 在同一路径时直接可用，否则要按“复现路线”B1 的 `sed` 改写。与本论文有关的包和用途见“复现路线”B1 的表。
+**数据集仓库**（2026-12-20 上传完成并核对：73 个文件，203.55 GB）：每个包是若干个不超过 10 GB 的分片，音频包是 tar 分片 `<包名>-NNNNN.tar`，文本为主的包是 zstd 压缩的 `<包名>-NNNNN.tar.zst`；另有 `<包名>.index.tsv`（列 `path`、`shard`、`size`）列出每个成员、所在分片和大小。成员按本仓库根目录的相对路径存放，在仓库根目录解包即可放回原位：`.tar` 用 `tar -xf`，`.tar.zst` 用 `zstd -dc <分片> | tar -xf -`（出处：`scripts/hf/README_train_data.md`）。**不要对本论文的目录一把全解**：`test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 是作者的运行输出，会挡住路线 A、B 的编排脚本（“复现路线”开头的表）。行文件和条目文件里写的是作者机器上的绝对路径（`/opt/dlami/nvme/jasonleeeli/projects/UniSS/...`），仓库 clone 在同一路径时直接可用，否则要按“复现路线”B1 的 `sed` 改写。与本论文有关的包和用途见“复现路线”B1 的表。
 
 ---
 
@@ -1894,7 +1894,7 @@ git diff --stat paper/sst_hsmm_iclr_v3/data
 | Talker T1c 的训练 | 若要从头训练 Talker | 自训模型，训练命令的环境变量和导出命令没有留存，初始化模型也是自训的（6.6 节）；只能用发布的权重 |
 | 音色编码器 V1 的训练 | 同上 | 训练数据的 BVR 分档取自电竞数据；只能用发布的权重 |
 | 增强视角没有发布：测试集的 `$T/views`、cvdev 的 `wave15/views`、e1 的 `$D0/e1/views`、edev 的 `$D0/edev/views` | 测试流水线（检查 `$T/views/en2zh/DONE.json`）、开发选点、rollout、`v2fit build` | 不是障碍：都能用 `wave15_enh_views.py` 在 CPU 上重算（5.6、5.7、5.8 节；e1 那次的日志记录 3,000 条用了 138.8 秒），要先放好 DeepFilterNet3 权重 |
-| `$D0/v2rt/talk/`（Talker 单条计时日志） | 计算表的 `ca_latency.py` | 不在任何包里；`p3hk` 等的 Talker 结果和 `rt_*.jsonl` 都有了，只缺这一项，要按 8.7 节跑 `v2_rt.sh`（GPU）。作者的 `ca_latency.json` 在 git 和 `analysis_inputs` 里 |
+| ~~`$D0/v2rt/talk/`（Talker 单条计时日志）~~ | 计算表的 `ca_latency.py` | **已补**：数据包 `sst_hsmm/v2rt_timing`（`eval_outputs/sst_hsmm_v1/v2rt/` 的全部非音频文件，含 20 个 `talk/*/log.txt`）。注意它也会挡住路线 A 的 `v2_rt.sh`（输出目录已存在就拒绝运行），只在路线 C 解开 |
 | COMET 打分 | `comet.json`（表 1 的 COMET 列、附录完整表） | 逐条导出 `v2_comet_dump` 只读文本，所需文件都在包里；`pf_comet_score.py` 跑 wmt22-comet-da，作者用 GPU。不是缺数据，只是要算力 |
 | 附录 B 打分的自检输入（`wave5/M/eval_erm_wise05`、`wave5/base_rerun{1,2}`、原版 `wave2_S1` 运行输出） | 附录 B 的表（8.8 节） | 解码输入已在 `dev_audio`，但这些运行输出不在任何包里，`wave17_score.py` 不能原样运行 |
 | `test_dev_bench` 的 `raw_ood/` 缺 `esc50/ESC-50-master.zip`、`fma/fma_small.zip`（只有 `.DONE` 标记） | 只影响从零重建测试集（而这本来就要 `stats.json`） | 从公开来源下载（5.1 节），注意先去掉 `.DONE` 标记（A5 的说明） |
@@ -2001,7 +2001,7 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 
 | 内容 | 大小（估计） | 作用 |
 |---|---|---|
-| `$D0/v2rt/talk/`（Talker 单条计时日志及其 `out/part_0.jsonl`） | 小 | `p3hk` 的 Talker 结果已在 `hk_test_outputs`，补上它 `ca_latency.py` 就可以不用 GPU 重算计算表 |
+| `$D0/v2rt/talk/`（Talker 单条计时日志及其 `out/part_0.jsonl`） | 小 | 已补：数据包 `sst_hsmm/v2rt_timing` |
 | 增强视角 `$T/views`、`eval_outputs/mist_w3po_v1/wave15/views`、`$D0/{e1,edev}/views` | 未量 | 省掉 CPU 上的 DeepFilterNet3 重算；有了 `e1/views`，路线 C 还能重建 `seqs.pkl` |
 | 附录 B 的三次原版运行和 `wave5/M/eval_erm_wise05` 的输出 | 未量 | `wave17_score.py` 的自检可以通过，附录 B 的表可以原样重算 |
 
@@ -2096,5 +2096,5 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 - UE_mbr 以 `ARMS=mbr` 启动：依据是 `p3_orch.sh` 第 14 行的注释和备份里的目录结构，没有找到启动命令行本身。
 - Talker 语速设定 U1T3 当初是在哪份数据上选定的，没有核查。
 - `$T` 的总大小取自作者备份 tar 的索引（108 GB，其中非 wav 文件约 7.8 GB），没有在磁盘上重新量。
-- 数据集仓库 2026-12-20 上传完成，上传脚本按远端的文件大小逐个核对过（66 个文件，202.13 GB，没有不一致；`hk_test_outputs` 是后补的，同样核对过）。本文写到的包名、成员路径、文件数和大小取自本地打包目录里的 `*.index.tsv`（与上传的相同）；本文没有从 Hugging Face 重新下载解包。路线 A、B、C 的命令都没有在一台新机器上实际走过一遍；路线 C 的“能否重算”是按脚本读哪些文件、index 里有没有这些文件判断的，没有实际运行。
+- 数据集仓库 2026-12-20 上传完成，上传脚本按远端的文件大小逐个核对过（73 个文件，203.55 GB，没有不一致；`hk_test_outputs` 是后补的，同样核对过）。本文写到的包名、成员路径、文件数和大小取自本地打包目录里的 `*.index.tsv`（与上传的相同）；本文没有从 Hugging Face 重新下载解包。路线 A、B、C 的命令都没有在一台新机器上实际走过一遍；路线 C 的“能否重算”是按脚本读哪些文件、index 里有没有这些文件判断的，没有实际运行。
 - 作者运行制表脚本时用的 Python 环境无法确定。

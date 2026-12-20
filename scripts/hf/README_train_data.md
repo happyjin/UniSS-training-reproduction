@@ -50,11 +50,14 @@ checkout, e.g. `sed -i "s#/opt/dlami/nvme/jasonleeeli/projects/UniSS#$PWD#g" <ro
 | `mist/overlap_study` (zst) | MIST | Decodes and scores of the overlap study (gstar v7/v8 online runs). |
 | `mist/online_v6_windows` | MIST | Online windows of the overlap study (En→Zh, Zh→En, AliMeeting). |
 | `mist/decode_outputs` (zst) | MIST | Text outputs of all MIST decodes and Talker runs (hypotheses, Talker inputs and candidates, ASR, metrics; no audio), incl. the train-16 decodes the CRF rows are built from. |
+| `mist/control_speech_text` (zst) | MIST | Text outputs of the 98 control speech runs (fixed offsets, budget sweep, BON, local, CRF variants), read from the backup tars. |
+| `mist/analysis_intermediates` (zst) | MIST | Latency, pause and quality (UTMOS/SIM) intermediates, second-recognizer and COMET scores, text-latency (`crf/t_eval`) outputs. |
 | `sst_hsmm/dev_audio` | SST-HSMM | The cvdev clean/noisy audio and manifests (wave1_K2K3K5, wave2_S1) used for dev selection and appendix B. |
 | `sst_hsmm/test_robust_scoring` | SST-HSMM | Test items and the B / UE / UE_mbr / UE_abs outputs the scorers and playback simulator read (with the Talker wavs). |
 | `sst_hsmm/v2_test_outputs` (zst) | SST-HSMM | Text outputs of the 30 p3v2* test runs (playback, metrics, blocks, Talker results; no audio). |
 | `sst_hsmm/analysis_inputs` (zst) | SST-HSMM | External-system per-item scores, counterfactual fit inputs (v2fit cf/cfb, seqs), v2stats and the pfb0 dev blocks. |
 | `sst_hsmm/hk_test_outputs` (zst) | SST-HSMM | Text outputs of the p3hk / p3hk2 test runs (ASC-recorded labels; used by the main and ladder bootstraps, COMET and the compute table) and of p3h8 / p3x (zero-shot ablation inputs). |
+| `sst_hsmm/v2rt_timing` (zst) | SST-HSMM | Real-time replay outputs and per-utterance Talker timing logs behind the compute table. |
 
 Public test sets are not included; download them from their sources: RealSI (CC BY 4.0, audio fetched by its own
 script), ACL 60/60, AliMeeting, AMI, CVSS-T / Common Voice. The guides list the exact versions.
