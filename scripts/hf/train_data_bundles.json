@@ -449,5 +449,63 @@
     ]
    }
   ]
+ },
+ {
+  "name": "mist/control_speech_text",
+  "compress": "zst",
+  "sources": [
+   {
+    "tarindex": [
+     "eval_outputs/mist_w3po_v1/speech/*__rlc1q0s*.index.tsv",
+     "eval_outputs/mist_w3po_v1/speech/*__rlplemk1b0*.index.tsv",
+     "eval_outputs/mist_w3po_v1/speech/*__rlbonk1*.index.tsv",
+     "eval_outputs/mist_w3po_v1/speech/*__rllocalk1*.index.tsv",
+     "eval_outputs/mist_w3po_v1/speech/*__rlplemcrf*.index.tsv"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3",
+     "*.npy",
+     "*.pt"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mist/analysis_intermediates",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/mist_w3po_v1/joint/alieval_analysis/lat",
+     "eval_outputs/mist_w3po_v1/joint/alieval_analysis/pauses",
+     "eval_outputs/mist_w3po_v1/joint/alieval_analysis/quality",
+     "eval_outputs/mist_w3po_v1/joint/post_review_v10/lat",
+     "eval_outputs/mist_w3po_v1/joint/post_review_v10/pauses",
+     "eval_outputs/mist_w3po_v1/joint/post_review_v10/quality",
+     "eval_outputs/mist_w3po_v1/joint/post_review_v11_s4000/lat",
+     "eval_outputs/mist_w3po_v1/joint/post_review_v11_s4000/pauses",
+     "eval_outputs/mist_w3po_v1/joint/post_review_v11_s4000/quality",
+     "eval_outputs/mist_w3po_v1/joint/table1_v14/lat",
+     "eval_outputs/mist_w3po_v1/joint/v11f_analysis/lat",
+     "eval_outputs/mist_w3po_v1/joint/v11f_analysis/pauses",
+     "eval_outputs/mist_w3po_v1/joint/v11f_analysis/quality",
+     "eval_outputs/mist_w3po_v1/v11_metrics/asr2",
+     "eval_outputs/mist_w3po_v1/v11_metrics/asr2_deloop",
+     "eval_outputs/mist_w3po_v1/v11_metrics/scores",
+     "eval_outputs/mist_w3po_v1/v11_metrics/scores_deloop",
+     "eval_outputs/mist_w3po_v1/v11_metrics/comet",
+     "eval_outputs/mist_w3po_v1/crf/t_eval"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3",
+     "*.npy",
+     "*.pt"
+    ]
+   }
+  ]
  }
 ]

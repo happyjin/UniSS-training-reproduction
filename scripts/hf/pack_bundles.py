@@ -11,6 +11,8 @@ Spec entries (JSON list), each {"name": "...", "sources": [...]} with sources of
   {"paths": ["rel/dir", "rel/file", ...], "exclude": ["glob", ...]}   files under the repo (followed through
         symlinks) or, when missing locally, under the read-only backup mirror
   bundle key "compress": "zst" writes <name>-NNNNN.tar.zst instead of plain tar
+  {"tarindex": ["rel/to/data_tar_index/x/*.index.tsv"], "include": [...], "exclude": [...]}   members of backup tars,
+                                                                      read by offset (no full-tar streaming)
   {"list": "rel/file.txt"}                                            one repo-relative file path per line
   {"tars": ["rel/to/data_tar/x/shard-*.tar"], "include": ["glob"], "exclude": ["glob"]}
         members streamed out of existing backup tars (no extraction to disk)
@@ -31,6 +33,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 J = os.path.dirname(os.path.dirname(REPO))
 BACKUP = os.path.join(J, "s3_ro", "jasonleeeli_backup", "projects", "UniSS")
 DATA_TAR = os.path.join(BACKUP, "data_tar")
+TAR_INDEX = os.path.join(J, "data_tar_index", "UniSS")
 
 
 def _has_files(d):
@@ -82,6 +85,20 @@ def iter_files(src):
             if p is None:
                 sys.exit(f"missing listed file: {rel}")
             yield rel, "file", p
+    elif "tarindex" in src:
+        incl = src.get("include", ["*"])
+        for pat in src["tarindex"]:
+            idx = sorted(glob.glob(os.path.join(TAR_INDEX, pat)))
+            if not idx:
+                sys.exit(f"no tar index matches {pat}")
+            for ix in idx:
+                with open(ix) as fh:
+                    next(fh)
+                    for line in fh:
+                        path, shard, off, size, mtime, _mode, typ = line.rstrip("\n").split("\t")
+                        if typ != "file" or not match(path, incl) or match(path, excl):
+                            continue
+                        yield path, "range", (os.path.join(DATA_TAR, shard), int(off), int(size), int(mtime))
     elif "tars" in src:
         incl = src.get("include", ["*"])
         for pat in src["tars"]:
@@ -144,6 +161,15 @@ class ShardWriter:
 SMALL = 256 << 20   # files below this are read ahead by worker threads (the backup mount is latency-bound)
 
 
+def _read_range(tar, off, size, mtime):
+    with open(tar, "rb") as fh:
+        fh.seek(off)
+        data = fh.read(size)
+    if len(data) != size:
+        raise IOError(f"short read {tar}@{off}")
+    return data, mtime
+
+
 def _read(path):
     with open(path, "rb") as fh:
         data = fh.read()
@@ -182,7 +208,10 @@ def pack(bundle, stage, max_bytes, workers):
             if rel in seen:
                 continue
             seen.add(rel)
-            if kind == "file":
+            if kind == "range":
+                pending.append((rel, pool.submit(_read_range, *payload), None))
+                flush(workers * 8)
+            elif kind == "file":
                 big = os.path.getsize(payload) >= SMALL
                 pending.append((rel, None if big else pool.submit(_read, payload), payload))
                 flush(workers * 8)
