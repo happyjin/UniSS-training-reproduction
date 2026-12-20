@@ -1765,7 +1765,7 @@ $PYQ experiments/mist_w3po_v1/voicecond/wave17_score.py --out eval_outputs/mist_
 | 图 1 | `fig:frontier` | `figures/teaser_v3.pdf` | `scripts/tables_v3.py` | `data/v3/boot_main_v3.json` | 同表 1 |
 | 图 2 | `fig:overview` | `sections/method.tex` 里的 TikZ | — | — | 示意图，无数据 |
 | 图 3 | `fig:forest` | `figures/rq3_forest_v3.pdf` | `scripts/tables_v3.py` | `data/v3/boot_rq3.json` | 8.4 的 `boot_rq3` |
-| 表 3（附录 B） | `tab:enc` | 手工写在 `sections/appendix_a.tex` | 无 | 无（数值来自不在 git 里的 `eval_outputs/mist_w3po_v1/wave17/summary.json`） | 8.8 |
+| 表 3（附录 B） | `tab:enc` | 手工写在 `sections/appendix_a.tex` | 无 | `eval_outputs/mist_w3po_v1/wave17/summary.json`（随仓库提供，在 `docs/reproduce/artifacts/sst_hsmm/` 下） | 8.8 |
 | 附录表 | `tab:cellsbb` | `generated/tab_cells_bb_v3.tex` | `scripts/tables_v3.py` | `data/v3/ladder_ref_*.json` | 8.4 |
 | 附录表 | `tab:full` | `generated/tab_full.tex` | `scripts/tables_v2.py` | `data/boot_main.json`、`data/comet.json` | `scripts/collect_v2.sh` |
 | 附录表 | `tab:delta` | `generated/tab_delta.tex` | `scripts/tables_v2.py` | `data/boot_main.json` | `scripts/collect_v2.sh` |
@@ -1779,12 +1779,12 @@ $PYQ experiments/mist_w3po_v1/voicecond/wave17_score.py --out eval_outputs/mist_
 
 | 位置 | 内容 | 来源文件 |
 |---|---|---|
-| 附录“Additional Results”里讨论其他提交规则的一段 | ASC θ = 0.85 / 0.95 与 LA-2+CV、LA-3、TAF 的比较 | `$D0/v2stats/boot_final_lacv.json`、`boot_final_la3.json`（不在 git 里） |
-| 附录“Run-to-run variation” | 重复运行的差值 | `$D0/v2stats/boot_final_rep.json`、`boot_final_rep2.json`（不在 git 里） |
+| 附录“Additional Results”里讨论其他提交规则的一段 | ASC θ = 0.85 / 0.95 与 LA-2+CV、LA-3、TAF 的比较 | `$D0/v2stats/boot_final_lacv.json`、`boot_final_la3.json`（随仓库提供，在 `docs/reproduce/artifacts/sst_hsmm/eval_outputs/sst_hsmm_v1/v2stats/`） |
+| 附录“Run-to-run variation” | 重复运行的差值 | `$D0/v2stats/boot_final_rep.json`、`boot_final_rep2.json`（随仓库提供，同上） |
 | 附录“数据效率”一段 | 各训练比例下的留出 NLL | `data/heldout.json` 的 `eff_*` |
 | 正文实验部分 | 两种标签的分歧率 11.3% | `data/cf_audit.json` |
 | 附录各处 | token 边界比例、愈合次数、`health_003` 敏感性、位置统计 | `data/zero.json` |
-| 附录 B 正文 | 编码器 adapter 相对原版的差值与区间 | `eval_outputs/mist_w3po_v1/wave17/summary.json`（不在 git 里） |
+| 附录 B 正文 | 编码器 adapter 相对原版的差值与区间 | `eval_outputs/mist_w3po_v1/wave17/summary.json`（随仓库提供，在 `docs/reproduce/artifacts/sst_hsmm/` 下） |
 
 `paper/sst_hsmm_iclr_v3/` 里有一些第三版**不使用**的文件，是前两版留下的：`sections/appendix_v1_backup.tex`（`main.tex` 没有引入它）、`generated/tab_main.tex`、`generated/tab_cells_b.tex`、`generated/tab_rules_v3.tex`、`figures/frontier.pdf`、`figures/frontier_v2.pdf`、`data/results.json`、`data/boot_base.json`、`data/boot_main_rec.json`、`data/boot_lacvref_t85.json`，以及 `scripts/collect.py`、`scripts/frontier.py`、`scripts/tables.py`。
 
