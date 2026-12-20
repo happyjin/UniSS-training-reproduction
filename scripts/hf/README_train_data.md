@@ -54,6 +54,7 @@ checkout, e.g. `sed -i "s#/opt/dlami/nvme/jasonleeeli/projects/UniSS#$PWD#g" <ro
 | `sst_hsmm/test_robust_scoring` | SST-HSMM | Test items and the B / UE / UE_mbr / UE_abs outputs the scorers and playback simulator read (with the Talker wavs). |
 | `sst_hsmm/v2_test_outputs` (zst) | SST-HSMM | Text outputs of the 30 p3v2* test runs (playback, metrics, blocks, Talker results; no audio). |
 | `sst_hsmm/analysis_inputs` (zst) | SST-HSMM | External-system per-item scores, counterfactual fit inputs (v2fit cf/cfb, seqs), v2stats and the pfb0 dev blocks. |
+| `sst_hsmm/hk_test_outputs` (zst) | SST-HSMM | Text outputs of the p3hk / p3hk2 test runs (ASC-recorded labels; used by the main and ladder bootstraps, COMET and the compute table) and of p3h8 / p3x (zero-shot ablation inputs). |
 
 Public test sets are not included; download them from their sources: RealSI (CC BY 4.0, audio fetched by its own
 script), ACL 60/60, AliMeeting, AMI, CVSS-T / Common Voice. The guides list the exact versions.

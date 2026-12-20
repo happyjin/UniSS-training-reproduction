@@ -428,5 +428,26 @@
     ]
    }
   ]
+ },
+ {
+  "name": "sst_hsmm/hk_test_outputs",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/sst_hsmm_v1/p3hk",
+     "eval_outputs/sst_hsmm_v1/p3hk2",
+     "eval_outputs/sst_hsmm_v1/p3h8",
+     "eval_outputs/sst_hsmm_v1/p3x"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3",
+     "*.npy",
+     "*.pt"
+    ]
+   }
+  ]
  }
 ]
