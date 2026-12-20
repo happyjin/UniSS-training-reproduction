@@ -21,6 +21,9 @@ import json
 import os
 import sys
 import tarfile
+import io
+from concurrent.futures import ThreadPoolExecutor
+from collections import deque
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 J = os.path.dirname(os.path.dirname(REPO))
@@ -115,30 +118,59 @@ class ShardWriter:
                 f.write("\t".join(map(str, r)) + "\n")
 
 
-def pack(bundle, stage, max_bytes):
+SMALL = 256 << 20   # files below this are read ahead by worker threads (the backup mount is latency-bound)
+
+
+def _read(path):
+    with open(path, "rb") as fh:
+        data = fh.read()
+    return data, os.stat(path).st_mtime
+
+
+def pack(bundle, stage, max_bytes, workers):
     done = os.path.join(stage, bundle["name"] + ".done")
     if os.path.exists(done):
         print("skip (done)", bundle["name"], flush=True)
         return
     w, seen, n, total = ShardWriter(stage, bundle["name"], max_bytes), set(), 0, 0
+    pool = ThreadPoolExecutor(max_workers=workers)
+    pending = deque()   # (rel, future-or-None, path) in input order
+
+    def flush(limit):
+        nonlocal n, total
+        while len(pending) > limit:
+            rel, fut, path = pending.popleft()
+            if fut is not None:
+                data, mtime = fut.result()
+                w.add(rel, len(data), io.BytesIO(data), mtime)
+                size = len(data)
+            else:
+                st = os.stat(path)
+                with open(path, "rb") as fh:
+                    w.add(rel, st.st_size, fh, st.st_mtime)
+                size = st.st_size
+            n += 1
+            total += size
+            if n % 20000 == 0:
+                print(f"  {bundle['name']}: {n} files {total / 1e9:.1f} GB", flush=True)
+
     for src in bundle["sources"]:
         for rel, kind, payload in iter_files(src):
             if rel in seen:
                 continue
             seen.add(rel)
             if kind == "file":
-                st = os.stat(payload)
-                with open(payload, "rb") as fh:
-                    w.add(rel, st.st_size, fh, st.st_mtime)
-                size = st.st_size
+                big = os.path.getsize(payload) >= SMALL
+                pending.append((rel, None if big else pool.submit(_read, payload), payload))
+                flush(workers * 8)
             else:
+                flush(0)   # tar members must be consumed in stream order
                 tf, m = payload
                 w.add(rel, m.size, tf.extractfile(m), m.mtime)
-                size = m.size
-            n += 1
-            total += size
-            if n % 20000 == 0:
-                print(f"  {bundle['name']}: {n} files {total / 1e9:.1f} GB", flush=True)
+                n += 1
+                total += m.size
+    flush(0)
+    pool.shutdown()
     w.close()
     open(done, "w").write(f"{n}\t{total}\t{w.k + 1}\n")
     print(f"packed {bundle['name']}: {n} files, {total / 1e9:.2f} GB, {w.k + 1} shard(s)", flush=True)
@@ -150,11 +182,12 @@ def main():
     ap.add_argument("--stage", required=True)
     ap.add_argument("--max-gb", type=float, default=10)
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--workers", type=int, default=32)
     a = ap.parse_args()
     for b in json.load(open(a.spec)):
         if a.only and b["name"] not in a.only:
             continue
-        pack(b, a.stage, int(a.max_gb * 1e9))
+        pack(b, a.stage, int(a.max_gb * 1e9), a.workers)
     print("PACK_DONE", flush=True)
 
 
