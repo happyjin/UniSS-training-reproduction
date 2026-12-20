@@ -11,9 +11,249 @@
 - 凡是查不到实际运行方式的步骤，都不编造命令，而是写进第 12 节“复现缺口”。
 - 论文或文档里的说法和脚本、日志不一致时，以脚本和日志为准，并在第 12.6 节列出。
 
-目录：0 记号与术语；1 论文检验什么；2 克隆后有什么、缺什么；3 环境与硬件；4 写死的绝对路径；5 数据；6 训练；7 解码与推理；8 打分与统计；9 表图对应表；10 编译 PDF；11 核对数字；12 复现缺口。
+目录：R 复现路线（推荐）；0 记号与术语；1 论文检验什么；2 克隆后有什么、缺什么；3 环境与硬件；4 写死的绝对路径；5 数据；6 训练；7 解码与推理；8 打分与统计；9 表图对应表；10 编译 PDF；11 核对数字；12 复现缺口。
 
-先读第 12 节：按现在仓库的状态，一个只拿到 `git clone` 的人**不能**从头复现全部实验，缺的东西在那里逐条列出。
+先读“R 复现路线”和第 12 节。只有 `git clone` 是不够的；加上 `docs/reproduce/artifacts/qabc/`（随仓库）、作者的两个 Hugging Face 仓库（`happyjason/simul-s2st-checkpoints` 权重、`happyjason/simul-s2st-train-data` 训练数据）和公开的模型与测试集，可以走下面的路线 A（用发布的权重）或路线 B（从发布的训练数据重训）。两条路线都不能逐位重现论文数字（12.4），也有少数几项仍然复现不了（12.0）。
+
+---
+
+## R. 复现路线（推荐）
+
+本节把散在第 2–10 节里的步骤按执行顺序串起来。每条命令的出处标在命令后；凡是本指南为了串流程而补写、作者没有按这个形式跑过的命令，标“（重构）”。各步的细节、参数含义和作者当时的实际运行方式，看括号里指向的小节。
+
+### R.0 每样东西从哪里来
+
+| 东西 | 来源 | 放到哪里（相对 `$R`） |
+|---|---|---|
+| 代码、作业生成器、作业表、基线脚本、论文 LaTeX、外部基线的结果 JSON | `git clone` | — |
+| 分析与制表脚本（`paper/bayes_simul_s2st_v11/scripts`、`v4/scripts`）、`v11/generated`、dev/ACL/CVSS 的句子表、先验头、`tab:crossing` 和目标偏移的输入转储、基线快照、X-Translator/Hy-SimulMT 的安装脚本 | 仓库里的 `docs/reproduce/artifacts/qabc/`（2.5 节） | 按原相对路径放回（R.1 第 2 步） |
+| Talker T1c、五个适配器 LoRA（第 200 步）、TTB 先验头 | HF 模型仓库 `happyjason/simul-s2st-checkpoints` 的 `shared/talker_t1c`、`qabc/thinker_lora/op_v3_s{0..4}/iter_0000200`、`qabc/prior_head`（2.6 节） | R.2 第 1 步 |
+| 适配器和 dev 句子引用的 79,704 条 UniST 源语音 FLAC | HF 数据集 `happyjason/simul-s2st-train-data` 的 bundle `shared/stage_a_source_subset` | `tar -xf` 到 `$R` 后在 `data/processed/simul_uniss_subsecond_v1/pilot_15shard/stage_a_source/parts/...` |
+| Talker 的训练索引（`audio_index_clean_v1`、`unist_simul_v1`、`unist_simul_train_v1`、`unist_simul_train_v2`） | 同一数据集的 bundle `qabc/unist_talker_index`（约 3.0 GB） | `tar -xf` 后在 `data/` 下原位 |
+| 适配器训练行（`si_thinker_oracle_prefix_v1`，含 `rows_train.jsonl`、`rows_val.jsonl`、dev 句子表、`choice.json`）、第二个共识标签适配器的训练行（`si_thinker_selfdistill_v2`）、抽出的 2×20,000 句（`unist_simul_thinker_v1/items_*.jsonl`） | 同一数据集的 bundle `qabc/adapter_rows`（约 0.24 GB） | `tar -xf` 后在 `data/` 下原位 |
+| Qwen3-Omni-30B-A3B-Instruct、UniSS、UniST 的 codec parquet、Whisper、Paraformer、AutoPCP 等 | 公开发布（2.3 节） | 2.3 节“脚本期望的位置” |
+| RealSI、ACL 60/60 dev、CVSS-T zh↔en 测试、Common Voice v4 zh-CN | 公开发布（5.3–5.5 节） | 5.3–5.5 节 |
+
+HF 数据集里每个 bundle 是若干个不超过 10 GB 的 tar 分片 `<bundle>-NNNNN.tar`，外加一个 `<bundle>.index.tsv`（每个成员的路径、所在分片、大小）。tar 成员是相对仓库根目录的路径，所以在 `$R` 里直接 `tar -xf`（出处：`scripts/hf/pack_bundles.py`、`scripts/hf/README_train_data.md`）。两个 HF 仓库现在是 private，公开前下载需要作者授权的账号。
+
+### R.1 两条路线共用的准备
+
+1. **克隆，放好第三方代码。** Megatron-LM 只有路线 B（训练）需要；路线 A 的 LoRA 合并也在它的 `PYTHONPATH` 下跑（R.2 第 2 步），所以一并准备：
+
+   ```bash
+   git clone <本仓库> UniSS && cd UniSS          # 之后所有命令都在这里执行，即 $R
+   git clone https://github.com/NVIDIA/Megatron-LM third_party/Megatron-LM
+   git -C third_party/Megatron-LM checkout "$(cat training/MEGATRON_COMMIT)"
+   bash scripts/apply_megatron_full_validation_patch.sh
+   ```
+
+   （出处：第 6 节开头；前两行按 `training/MEGATRON_COMMIT` 写，第三行是入库脚本。）
+
+2. **放回随仓库的补充文件**（出处：2.5 节、`docs/reproduce/artifacts/qabc/README.md`）：
+
+   ```bash
+   cp -rn docs/reproduce/artifacts/qabc/eval_outputs docs/reproduce/artifacts/qabc/data docs/reproduce/artifacts/qabc/paper docs/reproduce/artifacts/qabc/logs .
+   ```
+
+3. **环境。** 三个主环境 `uniss-eval`、`qwen3omni`、`vllm_omni_030` 没有锁定文件，按 3.2 节的版本表自己建；下文的 `$PYE`、`$PYQ`、`$PYV` 分别是它们的 python（0.1 节）。脚本默认它们在 `$J/conda_envs/` 和 `$J/venvs/`（第 4 节）；最省事的是让目录布局和作者一致，否则按第 4 节替换字面值，并用 `ENV_ROOT`、`PYE`、`PYV` 等环境变量覆盖。再建 `.tmp/pylib_jieba`（3.3 节；下面这条是按 `docs/migration/new_server_run_guide.zh-CN.md` 的说明写的，重构）：
+
+   ```bash
+   mkdir -p .tmp/pylib_jieba
+   ln -s $J/conda_envs/uniss-eval/lib/python3.12/site-packages/jieba .tmp/pylib_jieba/jieba
+   ```
+
+4. **公开模型**（2.3 节；作者机器上 HF 缓存元数据记录的修订号：Qwen3-Omni `26291f793822fb6be9555850f06dfe95f2d7e695`，UniSS `3f71386f9035cfc81dea6ddc4e69fa5281cb7838`）：
+
+   ```bash
+   hf download Qwen/Qwen3-Omni-30B-A3B-Instruct --revision 26291f793822fb6be9555850f06dfe95f2d7e695 \
+     --local-dir pretrained_models/Qwen3-Omni-30B-A3B-Instruct                                   # （重构）
+   bash scripts/download_hf_assets.sh uniss          # → pretrained_models/UniSS（Talker 的分词器和 BiCodec 前端）
+   ```
+
+   Whisper-large-v3 和 Paraformer-zh 在第一次 ASR 时自动下到 HF/ModelScope 缓存；`tab:cvss` 的 A.PCP/SIM-O 还要 `$J/evaluation_models/` 下的三个模型（2.3 节）。
+
+5. **测试集**：RealSI 按 5.3 节（公开，CC BY 4.0，用它自己的下载脚本取音频，再转成 16 kHz wav），ACL 60/60 按 5.4 节，CVSS-T 按 5.5 节第 1–4 步。
+
+6. **改写句子表里的绝对路径。** 补充文件和 HF bundle 里的句子表、训练行把音频写成作者机器上的绝对路径。下面的命令从文件本身取出旧前缀再整体替换（本指南给的命令，重构；`$CVSS_ROOT` 是你放规范化 CVSS-T 音频的目录，即 5.5 节第 4 步 `canonical_16k` 的上一级）。路线 B 在解开 HF bundle 之后**再跑一遍**：
+
+   ```bash
+   OLD=$(head -1 data/acl6060_dev_v1/items.jsonl | python3 -c 'import json,sys; print(json.loads(sys.stdin.readline())["audio"].split("/data/acl6060_dev_v1/")[0])')
+   OLDC=$(head -1 data/cvss_t/si_items_v1/items_en2zh.jsonl | python3 -c 'import json,sys; print(json.loads(sys.stdin.readline())["audio"].split("/canonical_16k/")[0])')
+   grep -rlF "$OLD" data/acl6060_dev_v1 data/si_thinker_oracle_prefix_v1 data/unist_simul_thinker_v1 data/si_thinker_selfdistill_v2 \
+     eval_outputs/baselines_xtranslator_v1 --include='*.jsonl' 2>/dev/null | xargs -r sed -i "s#$OLD#$PWD#g"
+   sed -i "s#$OLDC#$CVSS_ROOT#g" data/cvss_t/si_items_v1/items_*.jsonl
+   ```
+
+   `data/unist_simul_v1/rows/*.parquet` 里也有绝对路径（`source_audio`、`target_audio`），sed 改不了；它们只在 5.2 第 1 步重新抽句时用到，两条路线都不需要。
+
+### R.2 路线 A：用发布的权重复现解码、打分、出表和 PDF
+
+1. **下载权重并放回原路径**（出处：`scripts/hf/README_checkpoints.md` 的对照表；`ln`/`cp` 是本指南给的写法，重构）：
+
+   ```bash
+   hf download happyjason/simul-s2st-checkpoints --local-dir hf_ckpt --include "shared/*" "qabc/*"
+   O=eval_outputs/uniss_qwen3_omni_v1; C=checkpoints/uniss_qwen3_omni_v1
+   mkdir -p $O/si_t1c_20261021T181440Z/autoext
+   ln -s "$PWD/hf_ckpt/shared/talker_t1c" $O/si_t1c_20261021T181440Z/autoext/export_1500     # 含 uniss/ 和 added.pt
+   for k in 0 1 2 3 4; do
+     case $k in 0) RID=thinker_op_v3_20261023T213631Z;; 1|2) RID=thinker_op_v3s${k}_20261025T143042Z;; *) RID=thinker_op_v3s${k}_20261031;; esac
+     mkdir -p $C/$RID && ln -s "$PWD/hf_ckpt/qabc/thinker_lora/op_v3_s$k/iter_0000200" $C/$RID/iter_0000200
+   done
+   cmp hf_ckpt/qabc/prior_head/head_cons_all.pt data/unist_simul_thinker_v1/p1/heads/head_cons_all.pt   # 应相同（R.1 第 2 步已放好）
+   ```
+
+2. **把五个 LoRA 合并进 Qwen3-Omni**，得到 vLLM 用的 adapted Thinker（每个约 66 GB；出处：`run_thinker_sd.sh` 末尾的合并步骤，6.5 节）。合并目录名必须和作业生成器里写死的一致（`make_v10_jobs.py` 的 `M`）：
+
+   ```bash
+   merge() { CUDA_VISIBLE_DEVICES='' PYTHONPATH=.:third_party/Megatron-LM $PYQ experiments/uniss_qwen3_omni_v1/training/merge_thinker_sd.py \
+     --checkpoint-dir $C/$1/iter_0000200 --rank 32 --alpha 64 --out $O/$1/$2; }
+   merge thinker_op_v3_20261023T213631Z   thinker_merged_i200     # s0（论文的 seed 0，下文 M0）
+   merge thinker_op_v3s1_20261025T143042Z thinker_merged          # s1
+   merge thinker_op_v3s2_20261025T143042Z thinker_merged          # s2
+   merge thinker_op_v3s3_20261031         thinker_merged_i200     # s3
+   merge thinker_op_v3s4_20261031         thinker_merged_i200     # s4
+   ```
+
+   核对：每次合并打印 `"adapted": 64`，`delta_norm_mean` 约 0.59–0.60（11.1 节）。
+
+3. **准备测试集的音频**：RealSI 放到 `data/raw/realsi/RealSI_data/data/{en2zh,zh2en}/{json,wav}`（5.3 节）。ACL 60/60 的句子表、参考和报告表已由补充文件放好，只需重新切出音频片段（5.4 节第 (1)(3) 步，不要再跑第 (2) 步，它会撞上已有的 `refs.jsonl`）：
+
+   ```bash
+   for t in 2022.acl-long.110 2022.acl-long.117 2022.acl-long.268 2022.acl-long.367 2022.acl-long.590; do
+     PYTHONPATH=. $PYE experiments/uniss_qwen3_omni_v1/evaluation/si_longform_demo.py segment \
+       --audio data/raw/acl6060/extracted/2/acl_6060/dev/full_wavs/$t.wav --direction en2zh --out data/acl6060_dev_v1/seg/$t
+   done
+   cat data/acl6060_dev_v1/seg/*/items.jsonl | wc -l        # 应为 633；片段名应与 data/acl6060_dev_v1/items.jsonl 的 audio 一一对应
+   ```
+
+   CVSS-T 按 5.5 节第 1–4 步做出 `canonical_16k/cvss_t_zh_en_test`；句子表 `data/cvss_t/si_items_v1` 已由补充文件放好，第 5、6 步可以跳过。
+
+4. **文本侧解码**（Thinker）。公共前缀见 3.3 节（`--tp 2 --gpu-mem 0.3` 是 143 GB 显存的 H200 上的值；80 GB 的卡要把 `--gpu-mem` 调到大约 0.6–0.7）。论文每个数字对应哪些运行，见 7.3、7.5、7.7–7.10 节。作者的主曲线有一半是早期单卡跑的（7 节开头），重新复现建议全部用后期形式。
+
+   **输出目录和文件名必须是分析脚本认的那些**：`paper/bayes_simul_s2st_v11/scripts/` 里的脚本按写死的目录和后缀找输入，不扫描别的地方。主要的几处：
+
+   | 脚本 | 读什么 |
+   |---|---|
+   | `realsi_text.py`（RealSI 文本 E1） | LA2：`O/realsi_thinker_stream_v1`、`O/realsi_thinker_stream_la2dense_v1`，无后缀；QABC（A0）：`O/realsi_thinker_stream_swbayes_v1` 的 `_swop1b1q<r>` 加 `O/si_v4/realsi_grid_s0` 的 `_sws0b1q<r>`；QABC_Δ（A0-noSDR）：`O/realsi_thinker_stream_full_thinker_op_v3_20261023T213631Z_iter200` 的 `_swop1b1` 加 `O/si_v4/realsi_grid_s0` 的 `_sws0b1`。可以在命令行用 `name=dir:suffix,...` 覆盖 |
+   | `collect_results.py`（`fig:curves` 的 `.dat`、延迟档表、附录的运行点表） | 语音只读早期根目录 `O/si_t1c_20261021T181440Z/full_iter0001500/system_*_m*/realsi_*`（没有 `_<d>` 这一层）；ACL 和统计检验读入库的 `reports/uniss_si_v4/scratch_inputs_v7/` |
+   | `realsi_speech.py`、`tiers.py` | 语音在上面的早期根目录和 `O/si_v4/speech` 两处找，run 名见 7.4 节 |
+   | `v10_seeds.py`（五种子） | s0 同 `realsi_speech.py`；s1 文本 `O/si_v4/realsi_grid_s1`（`_sws1b1q<r>`）；s2–s4 文本 `O/qabc_v10/realsi_grid_<s>`；s1–s4 语音 `O/qabc_v10/speech/system_v10s<k>-q-b1…`；ACL 的 s0 和 LA2 读 `O/acl6060_dev_v1/seg` 加 `O/acl6060_dev_v1_w15/seg`（s0 的 tag 是 `op1`，两个目录的窗口不许重复），s1–s4 读 `O/qabc_v10/acl_<s>/seg` |
+   | `acl_sensitivity.py` | `O/acl6060_dev_v1`、`_w15`、`_newserver15` 三个目录的 `seg/` |
+
+   按这些位置，`tab:primary`、`tab:realsi-main`、`fig:curves` 最少要跑的是下面几组（`<前缀>` 是 3.3 节的 Thinker 前缀加 `--tp 2 --gpu-mem 0.3`；`M0` = `$O/thinker_op_v3_20261023T213631Z/thinker_merged_i200`；`W15` 和 `<r>` 见 7.3 节）：
+
+   | 内容 | 命令 | 出处 |
+   |---|---|---|
+   | LA2（RealSI，15 个窗口） | `<前缀> --policy la2 --direction <d> --windows W15 --out $O/realsi_thinker_stream_v1` | 7.3 节早期 LA2 的参数改成后期形式（重构） |
+   | QABC 和 QABC_Δ（s0，b0 = 1，RealSI，15 个窗口） | `<前缀> --policy selfwait --thinker M0 --thinker-tag s0 --wait-biases=1 [--sw-queue-rate <r>] --direction <d> --windows W15 --out $O/si_v4/realsi_grid_s0`（带和不带 `--sw-queue-rate` 各一次） | `make_p0_jobs.py` 的 `grid_*` 作业，窗口从 8 个补到 15 个（重构） |
+   | QABC 的 b0 = 0、−1（延迟档表的低延迟点） | 同上，`--wait-biases=-1,0 --sw-queue-rate <r> --windows 0.5,1` | 7.3 节早期命令改成后期形式（重构） |
+   | ACL 的 LA2 和 QABC（s0，15 个窗口） | `jobs/v8_acl_ns15_jobs.json` 的两条命令（LA2；QABC 的 `--thinker-tag op1 --wait-biases=1 --sw-queue-rate 0.191`），把 `--out` 换成 `$O/acl6060_dev_v1`，然后 `PYTHONPATH=. $PYE -m experiments.uniss_qwen3_omni_v1.evaluation.si_streamlaal score --refs data/acl6060_dev_v1/refs.jsonl --items data/acl6060_dev_v1/items.jsonl --blocks "$O/acl6060_dev_v1/blocks_en2zh_*.jsonl" --dump $O/acl6060_dev_v1/seg --procs 48 > $O/acl6060_dev_v1/streamlaal.jsonl` | 入库作业表和 7.5 节的打分命令（换输出目录是重构） |
+   | s1 的 QABC（RealSI，b0 ∈ {−1,0,1,2}） | `python3 reports/uniss_si_v4/make_tier2_jobs.py text reports/uniss_si_v4/jobs/<新>.json` → `O/si_v4/realsi_grid_s1` | 入库生成器 |
+   | s2–s4 的 QABC（RealSI）和 s1–s4 的 ACL | `python3 reports/qabc_v10/make_v10_jobs.py <新>.json text s1 s2 s3 s4` → `O/qabc_v10/realsi_grid_<s>`、`O/qabc_v10/acl_<s>`（ACL 作业自带 StreamLAAL 打分）；生成的 `grid_s1_*` 两个作业用不到（s1 的 RealSI 文本读 `si_v4/realsi_grid_s1`），删掉即可 | 入库生成器 |
+   | Hold-n、TTB、LA2 低延迟点、LA2 用适配后的 Thinker、LA2 加队列门控 | 7.3 节表格；`make_c1_jobs.py`（`la2bw`、`la2qg`、`la2low`）；`make_tier_jobs.py`（ACL 的 `la2low`） | 7.3 节 |
+   | dev 上的规则回放和转储（`tab:v10-calib`、精确阈值对照） | `make_v10_jobs.py <新>.json rules en2zh,zh2en p5,seq,seqb,glob`（与入库的 `jobs/p1_rules_dev.json` 相同）；RealSI 上的见 `jobs/p1_rules_realsi.json` | 7.7 节 |
+   | CVSS-T 离线 | `make_p0_jobs.py` 的 `cvss_*` 作业 | 7.9 节 |
+
+   生成器写的作业表交给 `scripts/gpu_queue/gpuq7.py` 执行，或者取每个作业的 `cmd`，自己设好 `GPUS`、`GPU0`、`GPU1` 后用 bash 执行（7.1 节）。生成器里写死了 `$J` 下的环境路径（第 4 节），先改常量再生成；生成器拒绝覆盖已有的作业表，输出文件名换一个新的。
+
+5. **语音侧**（Talker 说出文本块，再只对语音段做 ASR；7.4、8.1 节）。s0 和 LA2 的语音要放进早期根目录 `E` = `$O/si_t1c_20261021T181440Z/full_iter0001500`，因为 `collect_results.py` 只读那里（`realsi_speech.py`、`tiers.py` 也读）；run 名用 `la2`/`la2-zh`、`swb-q-b1`/`swb-q-b1-zh`、`op4b-b1`/`op4b-b1-zh`，talker 种子 1、2 加 `-seed1`、`-seed2`。每个 run 的命令是 7.4 节“早期的形式”（包装脚本 `sys_runs_dirs.sh` 的等价内容）接 8.1 节的 ASR；下面把它写成循环（循环是本指南给的，重构）：
+
+   ```bash
+   E=$O/si_t1c_20261021T181440Z/full_iter0001500; GPUS="0 1"                      # 两张卡
+   run() {   # run <名字> <方向> <窗口> <文本目录> <后缀> <talker 种子>
+     local nm=$1$([ "$6" = 0 ] || echo "-seed$6") out
+     out=$E/system_${nm}_m$3
+     env EXPORT_DIR=$O/si_t1c_20261021T181440Z/autoext/export_1500 TALKER_GPU_MEM=0.15 LIMIT=0 SPEED_POLICY=block HISTORY_BAN=8 \
+       EXTRA=0 REPORT=0 TEXT_POLICY=file BLOCKS_DIR=$4 GPUS="$GPUS" OUT=$out WINDOW=$3 BLOCKS_SUFFIX=$5 DIRS=$2 \
+       $([ "$6" = 0 ] || echo SEED=$6) bash experiments/uniss_qwen3_omni_v1/scripts/run_si_probe.sh \
+     && $PYE reports/uniss_si_v4/speech_only.py $out/realsi_$2 > /dev/null \
+     && CUDA_VISIBLE_DEVICES=${GPUS%% *} PYTHONPATH=. $PYE -m evaluation.asr_transcribe --input $out/realsi_$2/results_speechonly.jsonl \
+          --output $out/realsi_$2/asr_speech.jsonl --device cuda:0 --batch-size 4
+   }
+   for d in en2zh zh2en; do z=$([ $d = zh2en ] && echo -zh); r=$([ $d = en2zh ] && echo 0.191 || echo 0.339)
+     for w in 0.5 0.6 0.75 0.9 1 1.1 1.25 1.5 1.75 2 2.5 3 4 5 6; do for k in 0 1 2; do
+       run la2$z      $d $w $O/realsi_thinker_stream_v1 ""             $k
+       run swb-q-b1$z $d $w $O/si_v4/realsi_grid_s0     _sws0b1q$r     $k
+       run op4b-b1$z  $d $w $O/si_v4/realsi_grid_s0     _sws0b1        $k
+     done; done; done
+   ```
+
+   一个 run 只占两张卡的一小部分显存（`TALKER_GPU_MEM=0.15`），可以按 7.1 节用队列并行。s1–s4 的语音用入库生成器写到 `O/qabc_v10/speech`（`v10_seeds.py` 读那里；参数格式 `<name>=<blocks_dir>:<en2zh 后缀>:<zh2en 后缀>` 出自它的文档字符串）：
+
+   ```bash
+   python3 reports/qabc_v10/make_v10_jobs.py reports/qabc_v10/jobs/<新>.json speech \
+     v10s1-q-b1=$O/si_v4/realsi_grid_s1:_sws1b1q0.191:_sws1b1q0.339 v10s2-q-b1=$O/qabc_v10/realsi_grid_s2:_sws2b1q0.191:_sws2b1q0.339 \
+     v10s3-q-b1=$O/qabc_v10/realsi_grid_s3:_sws3b1q0.191:_sws3b1q0.339 v10s4-q-b1=$O/qabc_v10/realsi_grid_s4:_sws4b1q0.191:_sws4b1q0.339
+   ```
+
+   其余系统（Hold-n、TTB、b0 = 0/−1、速率敏感性、LA2 低延迟点、LA2 用适配后的 Thinker 等）的 run 名、文本目录、后缀和窗口见 7.4 节的“论文系统 → 语音 run 的名字”表和 7.6 节；`make_speech_jobs.py`（写到 `O/si_v4/speech`）生成的作业 `realsi_speech.py`、`tiers.py` 能读到，`collect_results.py` 读不到。En→Zh 0.5 s 窗口的个别 run 会超出 Talker 的上下文，加 `MAX_MODEL_LEN=16384` 重跑，目录名加 `-r`（7.4 节；分析脚本把 `-r<n>`、`-seed<k>r` 认作重跑）。
+
+6. **打分和统计**：ASR-BLEU、segment LAAL、StreamLAAL 的定义见 8.2–8.3 节；ACL 的 StreamLAAL 用 7.5 节的 `si_streamlaal score`。`tab:range`、`tab:queue` 用 8.5 节的 `si_budget_bootstrap`、`si_paired_bootstrap` 命令（按你的 run 目录改 `--family`、`--a`/`--b`）。
+
+7. **分析脚本和表**：按 8.6 节的顺序跑 `paper/bayes_simul_s2st_v11/scripts/` 下的脚本，结果写进 `paper/bayes_simul_s2st_v11/generated/`。注意三点：(a) `collect_results.py` 要读三个已经丢失的自助法日志（12.3），原样会失败；补充文件里的 `generated/results.json` 是作者那次运行的输出。(b) `collect_results.py` 的 ACL 点和 `tab:range`、`tab:queue` 的检验结果读的是入库的 `reports/uniss_si_v4/scratch_inputs_v7/` 里作者当时的输出（`p64_scores.jsonl`、`p62final_fixed_*.jsonl`、`p67_lowlat_*.jsonl`、`p64_compare2.jsonl` 等），不读你新跑的结果；要让它用新结果，就把第 4 步 ACL 的 `streamlaal.jsonl` 和第 6 步 8.5 节命令的输出按同名文件放进这个目录（它们是同一条命令的输出，格式相同；这是本指南的建议，重构）。(c) 没有任何脚本写 v19 的 tex（第 9 节），复现的终点是把新的 `generated/*.json` 和 v19 tex 里的数字逐项比较（第 9 节的对照表、第 11 节的目标值）。外部基线不必重跑：结果 JSON 已入库（`reports/s2st_baselines_v1/*_results/`，拷到 `paper/baselines_results/` 的做法见 12.1 B）。
+
+8. **编译 PDF**（第 10 节）：
+
+   ```bash
+   cd paper/bayes_simul_s2st_v19 && tectonic main.tex     # 25 页 main.pdf；不需要任何实验输出
+   ```
+
+### R.3 路线 B：从发布的训练数据重训，再走路线 A
+
+先做完 R.1 第 1–5 步。
+
+1. **下载训练数据并解包**（出处：`scripts/hf/README_train_data.md`；`--include` 的写法是本指南给的，重构）：
+
+   ```bash
+   hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data \
+     --include "shared/stage_a_source_subset*" "qabc/unist_talker_index*" "qabc/adapter_rows*"
+   for t in hf_data/shared/stage_a_source_subset-*.tar hf_data/qabc/unist_talker_index-*.tar hf_data/qabc/adapter_rows-*.tar; do
+     tar -xf "$t"                                 # 在 $R 里执行；成员路径相对仓库根目录
+   done
+   ```
+
+   然后再跑一遍 R.1 第 6 步，把 `rows_*.jsonl`、`items_*.jsonl`、`dev_items_*.jsonl` 里的音频前缀改成你的 `$R`。核对：`data/si_thinker_oracle_prefix_v1/rows_train.jsonl` 235,265 行、`rows_val.jsonl` 4,735 行；每行的 `audio` 都应是存在的文件。
+
+2. **UniST 的 codec parquet 和 UniSS 的 LM 权重**（Talker 训练读 codec token，不读音频）：
+
+   ```bash
+   bash scripts/download_hf_assets.sh unist      # → data/raw/UniST/；只用 train-00000 … train-00014
+   $PYE -c 'from huggingface_hub import snapshot_download; snapshot_download("cmots/UniSS", local_dir="pretrained_models/UniSS_full", allow_patterns=["*.json","*.txt","*.safetensors","merges.txt","vocab.json"])'
+   ```
+
+   （第一行出处 `scripts/download_hf_assets.sh`，它会下整个数据集，198 个 parquet，只留前 15 个即可；第二行出处是作者会话命令历史，2.3 节。）作者用的 15 个 parquet 的字节数：train-00000 108,813,422；00001 104,580,058；00002 140,420,054；00003 194,312,173；00004 162,695,220；00005 163,894,533；00006 159,879,528；00007 164,253,489；00008 192,458,834；00009 172,847,592；00010 178,752,767；00011 178,444,572；00012 184,603,694；00013 182,246,647；00014 177,882,499（md5：00000 `284a7b4a2fbe47138653e7cba3537cc0`，00001 `65ae707a8b8d594df69775f94798b3fd`）。大小对不上说明 UniST 换过版本，清洗索引里的行号就不再对应。
+
+3. **Talker：R2 → T1b → T1c**，命令原样照 6.1、6.2、6.3 节（每一步完成后导出，下一步用导出目录）。顺序：
+   1. R2：6.1 节的 `run_e2.sh` 命令（4 卡，2000 步），再 `export_e2.py` 导出到 `.../e2_clean1_kl05_teacher_20261021T095400Z/full_iter2000_natclip_loop8_min30/export`（`run_si.sh` 的默认教师路径）。
+   2. T1b：6.2 节的两段 `run_si.sh` 命令（第一段 `EXIT_INTERVAL=100`，第二段续训），取第 1000 步；导出到 `.../si_t1b_20261021T164343Z/probe_iter0001000/export`（只导出的话直接用 `export_e2.py --checkpoint-dir checkpoints/uniss_qwen3_omni_v1/si_t1b_20261021T164343Z/iter_0001000 --output <该目录>`，不必跑 `run_si_probe.sh` 的 RealSI 试听）。
+   3. T1c：6.3 节的两段命令（第二段 `NO_SAVE_OPTIM=1 NO_LOAD_OPTIM=1`，这会让学习率日程整体后移 100 步，要照做），取第 1500 步，导出到 `.../si_t1c_20261021T181440Z/autoext/export_1500`。
+   
+   核对：T1c 的 TensorBoard 学习率第 200 步 9.985e-6、第 1000 步 6.40e-6、第 1500 步 2.94e-6（11.1 节）。
+
+4. **TTB 的先验头**：可以直接用发布的 `head_cons_all.pt`（它在补充文件和 HF 里都有）。要重训，先按 5.2 第 1 步的规则切分片（发布的 `items_*.jsonl` 就是第 1 步的输出），再跑 5.2 第 2 步的投票滚动采样和 6.4 节的训练命令；初始化没有固定种子，重训的头不会和发布的逐位相同。切分片的代码（5.2 节只留下了规则 `lines[k::4]`，下面是按规则写的，重构）：
+
+   ```bash
+   mkdir -p data/unist_simul_thinker_v1/shards
+   python3 -c '
+   for d in ("en2zh", "zh2en"):
+       L = open(f"data/unist_simul_thinker_v1/items_{d}.jsonl", encoding="utf-8").readlines()
+       for k in range(4):
+           open(f"data/unist_simul_thinker_v1/shards/items_{d}_{k}.jsonl", "x", encoding="utf-8").writelines(L[k::4])'
+   ```
+
+5. **五个 QABC 适配器**：命令原样照 6.5 节（s0 跑满 800 步、`SAVE_INTERVAL=200`；s1、s2、s3、s4 在第 200 步退出；s4 用 `MBS=16`）。训练数据是解包得到的 `data/si_thinker_oracle_prefix_v1/rows_train.jsonl`，不需要重跑 5.2 节的滚动采样。`run_thinker_sd.sh` 训练完会自动合并最后一个存档；s0 的第 200 步按 6.5 节的合并命令另外合并到 `thinker_merged_i200`。然后按 6.6 节在 dev 上比较 s0 的四个存档（结果应选第 200 步）。
+
+6. **共识标签适配器**（只用于 `tab:ablation`）：第二次（sd2）的训练行 `data/si_thinker_selfdistill_v2/rows_train.jsonl` 在 bundle 里，按 6.7 节的 sd2 训练命令训练。第一次（sd1）的训练行已丢失，要先重跑 5.2 第 2 步的投票滚动采样，再按 6.7 节用 `build_thinker_selfdistill` 重建。
+
+7. **之后走路线 A 的第 3–8 步。** 路线 A 的第 1、2 步不用做：你自己训练的 T1c 导出、五个 LoRA 存档和合并模型已经在原路径上（第 3、5 步）。
+
+### R.4 两条路线都覆盖不到的地方
+
+- 论文数字不能逐位重现（vLLM 跨机器不确定、早期和后期两种服务方式混在一条曲线里、代码在 10-26 首次提交之前就地改过等，12.4 节）；作者自己在两台服务器之间重跑，ACL 的 BLEU 差 0.2–0.4。
+- `tab:calib` 的全部输出已丢失，只能按 8.5 节重跑 5.2 第 4 步的两次滚动采样再算；`tab:queue` 的三个原始自助法日志已丢失（数值在 `generated/results.json`）。
+- spontaneous dev（`data/si_spont_v1`，只用于给延迟档表挑适配器种子）的语料来自需申请的 GigaSpeech 和 WenetSpeech，HF 上没有；要按 5.6 节自己重建，参考译文的 Hy-MT2 模型路径是作者单位内部的。
+- 5.1 节的 UniST 清洗和对齐链条（重建 `stage_a_source` 全部 150 万条、a45/a68、清洗索引）只有部分命令；路线 B 直接用发布的结果，不重跑这条链。
+- 外部基线（SeamlessStreaming、X-Translator、Hy-SimulMT + Qwen3-TTS、Qwen3-Omni 自带 Talker）有入库的结果 JSON；重跑要按 7.11 节，部分采样没有固定种子。
 
 ---
 
@@ -111,7 +351,7 @@
 
 所以克隆下来**没有**：任何数据集、任何模型权重、任何检查点、任何解码输出、Megatron-LM 源码、运行日志。
 
-注意：规则 `data/` 会匹配任何层级的 `data` 目录，所以代码目录 `experiments/uniss_omni_s2st_v1/data/` 也被忽略了，里面的三个 Python 文件从没提交过（见 12.1 第 1 条）。
+注意：规则 `data/` 会匹配任何层级的 `data` 目录，所以代码目录 `experiments/uniss_omni_s2st_v1/data/` 也被忽略了，里面的三个 Python 文件原来从没提交过（见 12.1 第 1 条）；后来已经用 `git add -f` 补进 git（2.5 节）。
 
 ### 2.2 克隆里有的（和本论文有关的）
 
@@ -133,7 +373,7 @@
 
 ### 2.3 克隆里没有、但复现需要的
 
-下表的“脚本期望的位置”都相对 `$R`，除非以 `$J` 开头。
+下表的“脚本期望的位置”都相对 `$R`，除非以 `$J` 开头。“代码和小文件”一表是写作时的状态：其中的文件后来都进了 git 或补充文件（2.5 节）；权重和训练数据现在多数在 HF 上（2.6 节）。现状以 12.0 节为准。
 
 **代码和小文件（本应入库却没有入库的）**——完整清单和大小见 12.1：
 
@@ -162,9 +402,9 @@
 | Qwen3-Omni-30B-A3B-Instruct | Hugging Face `Qwen/Qwen3-Omni-30B-A3B-Instruct` | `pretrained_models/Qwen3-Omni-30B-A3B-Instruct`（`U/evaluation/si_thinker_stream.py` 第 59 行、`U/scripts/run_thinker_sd.sh`） | Thinker；适配器的底座；`tab:cvss` 的“own Talker”行 |
 | UniSS | Hugging Face `cmots/UniSS`：`bash scripts/download_hf_assets.sh uniss` 或 `python download_weight.py` | `pretrained_models/UniSS`（Talker 的分词器和 BiCodec 前端，`U/evaluation/si_infer.py` 第 913 行） | Talker 的底座和前端 |
 | UniSS（只含 LM 权重的副本） | 同上，`snapshot_download("cmots/UniSS", local_dir="pretrained_models/UniSS_full", allow_patterns=["*.json","*.txt","*.safetensors","merges.txt","vocab.json"])`（出处：作者会话命令历史） | `pretrained_models/UniSS_full`（`U/scripts/run_si.sh` 的 `ANCHOR_PATH`、`run_e2.sh` 的初始化） | R2 的初始化、T1b/T1c 的锚点 |
-| Talker T1c | **不公开**；只在作者磁盘和作者的备份存储里（3.5 GB）。按 6.1–6.3 重新训练。 | `O/si_t1c_20261021T181440Z/autoext/export_1500/uniss` | 所有语音实验 |
-| 5 个 adapted Thinker（合并后的模型，各 66 GB）和它们的 LoRA 检查点（s0 69 MB，其余各 18 MB） | **不公开**；只在作者磁盘和备份存储里。按 6.5 重新训练。 | `O/thinker_op_v3_20261023T213631Z/thinker_merged_i200`、`O/thinker_op_v3s{1,2}_20261025T143042Z/thinker_merged`、`O/thinker_op_v3s{3,4}_20261031/thinker_merged_i200`；LoRA 在 `checkpoints/uniss_qwen3_omni_v1/thinker_op_v3*` | QABC、QABC_Δ |
-| TTB 的先验头 `head_cons_all.pt`（167,560 字节） | **不公开**；只在作者较早的一份备份里。按 6.4 重新训练（初始化没有固定种子）。 | `data/unist_simul_thinker_v1/p1/heads/head_cons_all.pt` | TTB；适配器训练数据的滚动采样 |
+| Talker T1c | HF 模型仓库 `happyjason/simul-s2st-checkpoints` 的 `shared/talker_t1c`（3.5 GB，2.6 节）；或按 6.1–6.3 重新训练。 | `O/si_t1c_20261021T181440Z/autoext/export_1500/uniss` | 所有语音实验 |
+| 5 个 adapted Thinker（合并后的模型，各 66 GB）和它们的 LoRA 检查点（s0 69 MB，其余各 18 MB） | LoRA（第 200 步）在 HF 模型仓库的 `qabc/thinker_lora/op_v3_s{0..4}/iter_0000200`；合并模型没有上传，按 R.2 第 2 步从 LoRA 重建。s0 的第 400/600/800 步没有上传（12.0）。或按 6.5 重新训练。 | `O/thinker_op_v3_20261023T213631Z/thinker_merged_i200`、`O/thinker_op_v3s{1,2}_20261025T143042Z/thinker_merged`、`O/thinker_op_v3s{3,4}_20261031/thinker_merged_i200`；LoRA 在 `checkpoints/uniss_qwen3_omni_v1/thinker_op_v3*` | QABC、QABC_Δ |
+| TTB 的先验头 `head_cons_all.pt`（167,560 字节） | 补充文件 `docs/reproduce/artifacts/qabc/data/unist_simul_thinker_v1/p1/heads/` 和 HF 模型仓库的 `qabc/prior_head`；或按 6.4 重新训练（初始化没有固定种子）。 | `data/unist_simul_thinker_v1/p1/heads/head_cons_all.pt` | TTB；适配器训练数据的滚动采样 |
 | Whisper-large-v3 | Hugging Face `openai/whisper-large-v3`（`evaluation/asr_transcribe.py` 的默认 `--whisper-model`） | HF 缓存 | 英文 ASR |
 | Paraformer-zh | ModelScope `iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch`（默认 `--paraformer-model`） | ModelScope 缓存 | 中文 ASR |
 | AutoPCP-multilingual-v2、wav2vec2-large-xlsr-53、wavlm-base-plus-sv | AutoPCP 比较器来自 stopes 的发布；`facebook/wav2vec2-large-xlsr-53`；`microsoft/wavlm-base-plus-sv` | `$J/evaluation_models/{AutoPCP-multilingual-v2,wav2vec2-large-xlsr-53,wavlm-base-plus-sv}`（`reports/uniss_si_v4/cvss_table1_metrics.py` 第 18 行） | `tab:cvss` 的 A.PCP 和 SIM-O |
@@ -182,14 +422,14 @@
 | 数据 | 公开来源 | 脚本期望的位置 | 用途 |
 |---|---|---|---|
 | UniST | Hugging Face 数据集 `cmots/UniST`（只有 codec token，198 个训练 parquet，CC-BY-NC-4.0）：`bash scripts/download_hf_assets.sh unist`。只用到 `train-00000` 到 `train-00014`（150 万行）。 | `data/raw/UniST/train-NNNNN.parquet` | Talker 训练；适配器训练的句子池；dev |
-| RealSI | 论文引用 arXiv:2407.21646。作者是从内部存储拷的压缩包；**公开下载地址没有查证**。 | `data/raw/realsi/RealSI_data/data/{en2zh,zh2en}/{audio,json,wav}`（474 MB；`U/evaluation/si_infer.py` 第 45 行） | 测试集 |
+| RealSI | 论文引用 arXiv:2407.21646。公开发布在 GitHub `byteresearchcla/RealSI`（CC BY 4.0；只发布标注，音频用它的 `toolkits/download_audio.py` 从源视频下载，见 5.3 节）。作者当时是从内部存储拷的压缩包。 | `data/raw/realsi/RealSI_data/data/{en2zh,zh2en}/{audio,json,wav}`（474 MB；`U/evaluation/si_infer.py` 第 45 行） | 测试集 |
 | ACL 60/60 dev | `https://aclanthology.org/attachments/2023.iwslt-1.2.dataset.zip` | `data/raw/acl6060/extracted/2/acl_6060/dev` → 处理后 `data/acl6060_dev_v1`（107 MB） | 测试集 |
 | CVSS-T（zh↔en 测试） | `https://github.com/google-research-datasets/cvss`；源语音来自 Common Voice v4 zh-CN / CoVoST 2 | `$J/CVSS/canonical_16k/cvss_t_zh_en_test`（4,897 对）→ `data/cvss_t/si_items_v1/items_{d}.jsonl` | 离线评测 |
 | GigaSpeech 测试集、WenetSpeech DEV | 各自的公开发布（需申请） | 源路径写死为作者单位内部的共享盘（`U/data_clean/build_spont_items.py`）→ `data/si_spont_v1` | spontaneous dev |
 
 ### 2.4 一句话结论
 
-克隆得到的是：全部模型与解码代码、作业生成器、基线脚本、论文源文件和少量结果 JSON。数据、权重和第三方代码要另外准备。Talker 和适配器没有公开副本，只能重训。
+克隆得到的是：全部模型与解码代码、作业生成器、基线脚本、论文源文件和少量结果 JSON；补充文件（2.5 节）补上了分析脚本和小数据。Talker、适配器 LoRA 和先验头在作者的 HF 模型仓库里，Talker 和适配器的训练数据在作者的 HF 数据集里（2.6 节）。公开模型、UniST 的 codec parquet、测试集和第三方代码要另外准备。
 
 ### 2.5 随仓库补充的文件（写完本文后加入）
 
@@ -211,28 +451,33 @@ clone 之后在仓库根目录执行一次，把它们放回原位（`-n` 不覆
 cp -rn docs/reproduce/artifacts/qabc/eval_outputs docs/reproduce/artifacts/qabc/data docs/reproduce/artifacts/qabc/paper docs/reproduce/artifacts/qabc/logs .
 ```
 
-仍然没有进仓库的：`data/si_thinker_oracle_prefix_v1/rows_train.jsonl`（约 92 MB）和 `data/si_thinker_selfdistill_v2/rows_train.jsonl`（约 70 MB），两者都接近 GitHub 单文件 100 MB 上限，需按第 5 节的脚本重建；12.1 节 C 部分的模型和大数据；`.tmp/pylib_jieba`（按 12.1 节说明自建）。下文 12.1 节保留写作时的状态，供核对。
+没有进 git 的：`data/si_thinker_oracle_prefix_v1/rows_train.jsonl`（约 92 MB）和 `data/si_thinker_selfdistill_v2/rows_train.jsonl`（约 70 MB），两者都接近 GitHub 单文件 100 MB 上限——它们现在在 HF 数据集的 bundle `qabc/adapter_rows` 里（2.6 节），不必按第 5 节重建；12.1 节 C 部分的模型和大数据（多数现在在 HF 上，见 12.0）；`.tmp/pylib_jieba`（按 R.1 第 3 步自建）。下文 12.1 节保留写作时的状态，供核对。
 
----
+### 2.6 权重与训练数据的下载（Hugging Face）
 
-
-### 权重与数据的下载（Hugging Face）
-
-作者自训的模型都在 Hugging Face 模型仓库 `happyjason/simul-s2st-checkpoints`；MIST 用到的 AMI 中文数据在数据集仓库 `happyjason/simul-s2st-ami-zh`。两个仓库目前是 private，公开后用下面的命令下载（公开前需要作者授权的账号）。仓库首页的 README 列出了每个目录对应的模型和它在本仓库里应放的路径。
+作者自训的模型在 Hugging Face 模型仓库 `happyjason/simul-s2st-checkpoints`；三篇论文的训练数据（以及不能从公开来源重建的测试集）在数据集仓库 `happyjason/simul-s2st-train-data`；MIST 用到的 AMI 中文数据在数据集仓库 `happyjason/simul-s2st-ami-zh`（本论文用不到）。三个仓库目前是 private，公开前下载需要作者授权的账号。仓库首页的 README（源文件 `scripts/hf/README_checkpoints.md`、`scripts/hf/README_train_data.md`）列出每个目录对应的内容和它在本仓库里应放的路径。
 
 ```bash
 pip install -U "huggingface_hub>=0.36"
 hf download happyjason/simul-s2st-checkpoints --local-dir hf_ckpt --include "shared/*" "qabc/*"
+hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data \
+  --include "shared/stage_a_source_subset*" "qabc/unist_talker_index*" "qabc/adapter_rows*"     # 只有路线 B 需要
 ```
 
-下载后按 README 的对照表把目录放回原路径（或建符号链接），例如 T1c：
+本论文用到的内容：
 
-```bash
-mkdir -p eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext
-ln -s "$PWD/hf_ckpt/shared/talker_t1c" eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500
-```
+| HF 路径 | 内容 | 在本仓库里的位置 | 本指南的小节 |
+|---|---|---|---|
+| 模型 `shared/talker_t1c/`（3.5 GB） | Talker T1c 的导出（`uniss/`、`added.pt`） | `eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500/` | 6.3 |
+| 模型 `qabc/thinker_lora/op_v3_s{0..4}/iter_0000200/`（各 18 MB，Megatron 分布式存档） | 五个适配器的第 200 步 LoRA | `checkpoints/uniss_qwen3_omni_v1/<RUN_ID>/iter_0000200/`（RUN_ID 见 6.5 节的表） | 6.5 |
+| 模型 `qabc/prior_head/head_cons_all.pt` | TTB 的先验头（和补充文件里的是同一个文件） | `data/unist_simul_thinker_v1/p1/heads/` | 6.4 |
+| 数据集 `shared/stage_a_source_subset-*.tar` | 三篇论文训练行引用的 79,704 条 UniST 源语音（16 kHz FLAC，150 万条中的子集；清单 `scripts/hf/lists/stage_a_source_subset.txt`）。本论文的 `items_*.jsonl`（40,000 句）、`rows_train.jsonl`、`rows_val.jsonl`、dev 句子表和 `si_thinker_selfdistill_v2/rows_train.jsonl` 引用的音频全部在内（已逐行核对） | `data/processed/simul_uniss_subsecond_v1/pilot_15shard/stage_a_source/parts/train-NNNNN/source_audio/` | 5.1 第 3 步、5.2 |
+| 数据集 `qabc/unist_talker_index-*.tar`（约 3.0 GB） | `data/unist_clean_v1/audio_index_clean_v1`、`data/unist_simul_v1`、`data/unist_simul_train_v1`、`data/unist_simul_train_v2` | 原位 | 5.1 第 5–7 步、6.1–6.3 |
+| 数据集 `qabc/adapter_rows-*.tar`（约 0.24 GB） | `data/si_thinker_oracle_prefix_v1`（训练行、验证行、dev 句子表、README、`dev_eval_*/choice.json`）、`data/si_thinker_selfdistill_v2`（训练行、验证行）、`data/unist_simul_thinker_v1`（2×20,000 句） | 原位 | 5.2、6.5–6.7 |
 
-有了这些权重就可以跳过训练，从“解码与推理”一节开始复现；本文“复现缺口”一节里“模型不公开”的条目以此为准。合并后的 66 GB Thinker 没有上传，按训练一节的合并命令用 LoRA 和公开的 Qwen3-Omni 重建。
+使用方法见 R.2 第 1 步（权重）和 R.3 第 1 步（训练数据）。合并后的 66 GB Thinker 没有上传，按 R.2 第 2 步用 LoRA 和公开的 Qwen3-Omni 重建。s0 的第 400/600/800 步存档（6.6 节选存档、`tab:ablation` 的“4 ckpts”行要用）没有上传，见 12.0。
+
+---
 
 ## 3. 环境与硬件
 
@@ -323,6 +568,9 @@ git grep -l '<LIT>' -- experiments reports scripts evaluation | xargs sed -i 's#
 | `U/data_clean/build_spont_items.py`、`translate_dev_refs.py` | 作者单位内部共享盘上的 GigaSpeech/WenetSpeech/Hy-MT2 路径 | 改成你自己的下载位置 |
 | `data/unist_simul_thinker_v1/items_*.jsonl`、`data/acl6060_dev_v1/items.jsonl`、`data/si_thinker_oracle_prefix_v1/dev_items_*.jsonl`、`rows_*.jsonl` | 每行的 `audio` 字段是绝对路径 | 重新生成，或用 `sed` 换前缀 |
 | `scripts/download_hf_assets.sh` | `USER_ROOT` 默认值 | 用环境变量 `USER_ROOT` 覆盖 |
+| `paper/bayes_simul_s2st_v11/scripts/v11_offline.py` 第 45 行 | `MBERT`：`bert-base-multilingual-cased` 在作者 HF 缓存里的快照路径（算目标偏移的 1.49/0.73 个单位用） | 改成你下载的 `bert-base-multilingual-cased` 目录 |
+| `reports/uniss_si_v4/make_speech_jobs.py`、`make_*_jobs.py`、`reports/qabc_v10/make_v10_jobs.py` 的 `PYE`/`PYV`/`VENV`/`PY` | 环境路径和 `VLLM_CACHE_ROOT` | 改常量后再生成作业表（R.2 第 4、5 步） |
+| 补充文件和 HF bundle 里的 `items_*.jsonl`、`rows_*.jsonl`、`talks.jsonl` | 音频的绝对路径（两种前缀：仓库根目录、CVSS 根目录） | R.1 第 6 步的 sed |
 | `SB/seamless/realsi_queue.py`、`experiments/baselines_hysimulmt_qwen3tts_v1/start_workers.sh` | 针对作者机器的占卡/让卡逻辑（会杀掉特定的占卡进程） | 删掉这部分逻辑后再用 |
 
 ---
@@ -448,7 +696,7 @@ PYTHONPATH=. $PYE experiments/uniss_qwen3_omni_v1/data_clean/build_si_train_inde
 
 出处：作者会话命令历史（未入库）。默认参数 `--simul data/unist_simul_v1 --clean-index data/unist_clean_v1/audio_index_clean_v1 --max-nir 0.3 --lag-pct 90 --jobs 22`。两次之间脚本被改过：v2 多写了目标语音的词级起止时间（`word_start_ms`、`word_end_ms`）；入库的是 v2 版的脚本，所以现在跑出来的两个目录内容相同，v2 可以代替 v1。两个索引都是 780,997 行（从 1,074,450 行里去掉不在清洗索引里的 39,395 行和质量不够的 254,058 行）。
 
-**这一小节各产物的现状**（作者磁盘上）：第 2–6 步的中间产物（`audio_index_full`、a45/a68、`meta`、`asr`、`scores.parquet`、`si_keys_v1.parquet`、`omni_links_v1`、`context_align_v3`、`simul_staging`）已经不存在；`stage_a_source` 只在作者的备份存储里（按分片打成 tar）。还在的有：15 个原始 parquet（2.3 GB）、`audio_index_clean_v1`（1.1 GB）、`unist_simul_v1`（1.1 GB）、`unist_simul_train_v1`（345 MB）、`unist_simul_train_v2`（458 MB）。重训 R2 → T1b → T1c 只需要这几样加模型目录，不需要音频。
+**这一小节各产物的现状**（作者磁盘上）：第 2–6 步的中间产物（`audio_index_full`、a45/a68、`meta`、`asr`、`scores.parquet`、`si_keys_v1.parquet`、`omni_links_v1`、`context_align_v3`、`simul_staging`）已经不存在；`stage_a_source` 只在作者的备份存储里（按分片打成 tar）。还在的有：15 个原始 parquet（2.3 GB）、`audio_index_clean_v1`（1.1 GB）、`unist_simul_v1`（1.1 GB）、`unist_simul_train_v1`（345 MB）、`unist_simul_train_v2`（458 MB）。重训 R2 → T1b → T1c 只需要这几样加模型目录，不需要音频（`pretrain_e2.py` 在 `GLM_SOURCE=teacher`、`NO_ADDED=1` 时从索引里取重新编码的 GLM token 和源时长，不解码音频）。后四样现在在 HF 数据集的 bundle `qabc/unist_talker_index` 里（2.6 节）；`stage_a_source` 里被适配器训练行和 dev 引用的 79,704 条在 bundle `shared/stage_a_source_subset` 里。
 
 ### 5.2 适配器的训练数据
 
@@ -553,7 +801,7 @@ for d in ("en2zh", "zh2en"):
 
 得到 408 + 397 = 805 句。参考译文是 UniST 自带的译文。
 
-**这一小节各产物的现状**：`items_*.jsonl`、`rows_*.jsonl`、`dev_items_*.jsonl` 还在作者磁盘和备份里（都没入库）；第 2、4 步的转储（`p1/shard*`、`data/si_bayes_lr_v1`、`data/si_belief_v1`）和 `shards/` 已经丢失，只能重跑。重跑得到的训练行不保证和原来的逐行相同（12.4）。
+**这一小节各产物的现状**：`items_*.jsonl`、`rows_*.jsonl`、`dev_items_*.jsonl` 在 HF 数据集的 bundle `qabc/adapter_rows` 里（`items_*`、`rows_val`、`dev_items_*` 也在补充文件里），它们引用的源语音在 bundle `shared/stage_a_source_subset` 里；第 2、4 步的转储（`p1/shard*`、`data/si_bayes_lr_v1`、`data/si_belief_v1`）和 `shards/` 已经丢失，只能重跑。重跑得到的训练行不保证和原来的逐行相同（12.4）。
 
 ### 5.3 RealSI
 
@@ -563,7 +811,39 @@ for d in ("en2zh", "zh2en"):
 cd data/raw/realsi && unzip -q -o RealSI_data.zip -d RealSI_data
 ```
 
-公开下载地址没有查证（12.5）。目录布局：`data/raw/realsi/RealSI_data/data/{en2zh,zh2en}/{audio,json,wav}`，每个方向 10 个 wav（16 kHz 双声道）和 10 个 json。
+目录布局：`data/raw/realsi/RealSI_data/data/{en2zh,zh2en}/{audio,json,wav}`，每个方向 10 个 mp3（`audio/`，48 kHz 双声道 192 kbps）、10 个 wav（`wav/`，16 kHz 双声道 16 位 PCM）和 10 个 json。脚本只读 `json/` 和 `wav/`。
+
+**公开获取**：RealSI 公开在 GitHub `byteresearchcla/RealSI`（CC BY 4.0；只发布标注和源视频链接，音频要用它的脚本下载）。它的 README 给的步骤（在那个仓库的根目录执行）：
+
+```bash
+pip3 install -r requirements.txt
+mkdir data/en2zh/audio data/zh2en/audio
+python3 toolkits/download_audio.py
+```
+
+然后把 `data/<d>/` 下的标注 json 和下好的音频放成上面的布局（`data/raw/realsi/RealSI_data/data/<d>/{json,audio}`），再把每个 mp3 转成同名的 16 kHz 双声道 wav 放进 `wav/`。作者的压缩包里 wav 已经转好，转换命令没有记录；下面这条是按文件头（16 kHz、双声道、16 位 PCM）写的（重构）：
+
+```bash
+for d in en2zh zh2en; do mkdir -p data/raw/realsi/RealSI_data/data/$d/wav
+  for f in data/raw/realsi/RealSI_data/data/$d/audio/*.mp3; do
+    ffmpeg -nostdin -i "$f" -ar 16000 -ac 2 -c:a pcm_s16le data/raw/realsi/RealSI_data/data/$d/wav/$(basename "$f" .mp3).wav
+  done; done
+```
+
+从源视频重新下载的音频是否和作者的逐样本相同没有核对；起止时间来自 json，只要时间轴一致，句子切分就一致。核对标注是否同一版本（作者文件的 md5）：
+
+| 文件 | md5 | 文件 | md5 |
+|---|---|---|---|
+| `en2zh-01-tech.json` | `c075fc262e70d257497ce82dff8481c5` | `zh2en-01-tech.json` | `a3b10055a04e371923bedec4239a4efd` |
+| `en2zh-02-health.json` | `6d942755eaa127ff3130590ba604a078` | `zh2en-02-health.json` | `45273ce2f78f6ada0f1b90ef0dc7b430` |
+| `en2zh-03-edu.json` | `29cb6b374f7dff87354fd1a6a384ce7e` | `zh2en-03-edu.json` | `133518f40ee6b0913f196ddd6fad0496` |
+| `en2zh-04-fin.json` | `4dbf40a5e06fff386b3e0e2f9d9f7df3` | `zh2en-04-fin.json` | `2803f21645c5251c8b3357d61eb12f59` |
+| `en2zh-05-law.json` | `9d8ab9159aca4154d87f4401b068edfd` | `zh2en-05-law.json` | `f9677fe08b8ea11c9ee14c52698d91d8` |
+| `en2zh-06-env.json` | `d519286cf102a321cd481e2654005563` | `zh2en-06-env.json` | `f54485d4ddf2fe94181eb5062972b4cc` |
+| `en2zh-07-ent.json` | `1cce5b2deef74685c47dcb906bd83b04` | `zh2en-07-ent.json` | `a7f27ac99aed3548abaaef55ccdc809d` |
+| `en2zh-08-sci.json` | `b1a94eb322e6331ed12ccf0c096ef90d` | `zh2en-08-sci.json` | `72068b631e829887a5f28a103d400bae` |
+| `en2zh-09-sport.json` | `520a4a7babd544def9602d1709b576af` | `zh2en-09-sport.json` | `7015facfcd70d4cf301c6fe25e926502` |
+| `en2zh-10-art.json` | `ded9a549141356a3f823a8e07c887ea4` | `zh2en-10-art.json` | `015683484b2600170b2b237e36539343` |
 
 没有单独的准备脚本。句子表在读入时由 `U/evaluation/si_infer.py` 的 `realsi_items(direction)` 构造：按文件名排序读每个 json，保留 `trg_text` 非空且至少有一条 `sub_trg_text` 非空的片段，id 是 `<讲话>_<序号>`，起止时间取 `start_time`/`end_time`；音频两个声道取平均后按起止时间切出来。结果：En→Zh 346 句（42.6 分钟），Zh→En 431 句（48.3 分钟）。
 
@@ -658,7 +938,7 @@ git -C third_party/Megatron-LM checkout "$(cat training/MEGATRON_COMMIT)"     # 
 bash scripts/apply_megatron_full_validation_patch.sh
 ```
 
-（`git clone`/`checkout` 两行是按 `training/MEGATRON_COMMIT` 写的，不是作者的命令记录；第三行是入库脚本。）还要先补上 `experiments/uniss_omni_s2st_v1/data/` 下的三个文件（12.1 第 1 条），否则 Talker 训练无法导入。
+（`git clone`/`checkout` 两行是按 `training/MEGATRON_COMMIT` 写的，不是作者的命令记录；第三行是入库脚本。）Talker 训练要导入 `experiments/uniss_omni_s2st_v1/data/` 下的三个文件（12.1 第 1 条）；它们现在已经在 git 里（2.5 节），克隆后检查一下这三个文件在不在。
 
 启动脚本里 Megatron 的结构参数（`--num-layers 24 --hidden-size 896 ...`）只是占位，真正的模型结构来自 `--uniss-path` / `--qwen3-path` 指向的 Hugging Face 模型目录。
 
@@ -779,7 +1059,7 @@ CUDA_VISIBLE_DEVICES='' $PYQ experiments/uniss_qwen3_omni_v1/training/merge_thin
   --rank 32 --alpha 64 --out eval_outputs/uniss_qwen3_omni_v1/thinker_op_v3_20261023T213631Z/thinker_merged_i200
 ```
 
-（出处：`run_thinker_sd.sh` 里的合并步骤和作者会话命令历史。）论文用的 s0 是 `thinker_merged_i200`。
+（出处：`run_thinker_sd.sh` 里的合并步骤和作者会话命令历史。）论文用的 s0 是 `thinker_merged_i200`。`run_thinker_sd.sh` 自己做合并时 `PYTHONPATH` 里有 `$R` 和 `third_party/Megatron-LM`（脚本开头 export）；单独合并时建议同样设 `PYTHONPATH=.:third_party/Megatron-LM`（R.2 第 2 步），`--base` 默认是 `pretrained_models/Qwen3-Omni-30B-A3B-Instruct`。
 
 **s1、s2**（出处：作者会话命令历史，2026-10-25，临时作业生成器 `p70_jobs.py`）：
 
@@ -860,7 +1140,7 @@ PYTHONPATH=. $PYE -m experiments.uniss_qwen3_omni_v1.evaluation.si_dev_select --
 | RUN_ID | `thinker_sd_v1_20261022T101727Z` | `thinker_sd_v2_20261022T113337Z` |
 | 训练命令（都接 `bash .../run_thinker_sd.sh`） | `RUN_ID=... ROWS=data/si_thinker_selfdistill_v1/rows_train.jsonl MBS=96 GBS=768 NUM_WORKERS=24 TRAIN_ITERS=600 SAVE_INTERVAL=200 WARMUP_ITERS=20 LR=2e-4 MIN_LR=2e-5 MASTER_PORT=29815` | `RUN_ID=... ROWS=data/si_thinker_selfdistill_v2/rows_train.jsonl MBS=96 GBS=768 NUM_WORKERS=24 TRAIN_ITERS=240 SAVE_INTERVAL=240 WARMUP_ITERS=10 LR=5e-5 MIN_LR=5e-6 MASTER_PORT=29816` |
 | 合并 | 脚本自动把最后一步合并到 `O/<RUN_ID>/thinker_merged` | 同左 |
-| 现状 | 数据目录已丢失 | `rows_train.jsonl`（69.7 MB，183,200 行）还在作者磁盘上 |
+| 现状 | 数据目录已丢失；两个适配器的存档和合并模型也都没有了 | `rows_train.jsonl`（69.7 MB，183,200 行）和 `rows_val.jsonl` 在 HF 数据集的 bundle `qabc/adapter_rows` 里；存档和合并模型没有了 |
 
 `dagger1` 那次滚动采样的完整命令只有上表里的参数片段，没有完整保存（12.5）。
 
@@ -1012,7 +1292,7 @@ env EXPORT_DIR=$O/si_t1c_20261021T181440Z/autoext/export_1500 LIMIT=0 SPEED_POLI
   bash experiments/uniss_qwen3_omni_v1/scripts/run_si_probe.sh
 ```
 
-早期没有设 `TALKER_GPU_MEM`（`si_infer` 默认 0.35），ASR 用的是 `--batch-size 16`。0.5 s 窗口的个别运行因为 Talker 上下文溢出，加了 `MAX_MODEL_LEN=16384` 重跑（目录名带 `-r`、`-r2`）。
+早期没有设 `TALKER_GPU_MEM`（`si_infer` 默认 0.35），ASR 用的是 `--batch-size 16`。后期由 `make_speech_jobs.py` 生成的作业里，入库的 `jobs/s1_jobs.json`、`s1_fix_jobs.json`、`s2_jobs.json`、`s3_jobs.json`（s0 补的 8 个窗口、离线和 CVSS 的语音）也是 `--batch-size 16`——生成器后来才改成 4；`tier*`、`v8*`、`r*` 和 `reports/qabc_v10/` 的作业是 4。0.5 s 窗口的个别运行因为 Talker 上下文溢出，加了 `MAX_MODEL_LEN=16384` 重跑（目录名带 `-r`、`-r2`）。
 
 **论文系统 → 语音 run 的名字**（`E` = `O/si_t1c_20261021T181440Z/full_iter0001500`，早期；`SP` = `O/si_v4/speech`，后期；`O10` = `O/qabc_v10/speech`）。Zh→En 的名字带 `-zh`（例外：早期的 `la2`、`hold`、`vote8g0.8` 两个方向共用目录）：
 
@@ -1093,7 +1373,7 @@ bash reports/qabc_v19/start_la2bw.sh "<Talker 卡号>" "<ASR 卡号>"           
 PYTHONPATH=. python reports/qabc_v19/la2bw_endpoints.py                               # → reports/qabc_v19/la2bw_endpoints.json
 ```
 
-注意两点。第一，`make_la2bw_tasks.py` 把输出目录写死为 `/dev/shm/qabc_v19_la2bw_b`（内存盘），工作进程 `talker_worker_shm.py` 以 `--gpu-mem 0.10` 启动 Talker；要改输出位置得同时改 `make_la2bw_tasks.py` 和 `la2bw_endpoints.py`。第二，`la2bw_endpoints.py` 导入 `V11S` 下的 `realsi_speech.py` 和 `endpoints.py`（未入库，12.1）。En→Zh 的 0.5 s 窗口超出 Talker 的上下文长度，三个 talker 种子都没有结果，所以那条曲线是 14 个窗口。
+注意两点。第一，`make_la2bw_tasks.py` 把输出目录写死为 `/dev/shm/qabc_v19_la2bw_b`（内存盘），工作进程 `talker_worker_shm.py` 以 `--gpu-mem 0.10` 启动 Talker；要改输出位置得同时改 `make_la2bw_tasks.py` 和 `la2bw_endpoints.py`。第二，`la2bw_endpoints.py` 导入 `V11S` 下的 `realsi_speech.py` 和 `endpoints.py`（未入库，12.1）。En→Zh 的 0.5 s 窗口超出 Talker 的上下文长度，三个 talker 种子都没有结果，所以那条曲线是 14 个窗口。作者那次运行的文本结果（每个 run 的 `results.jsonl`、`asr_speech.jsonl`，不含 wav）后来从内存盘拷到了 `O/qabc_v19_results/speech/system_v19la2bw*`（135 MB，作者磁盘上，未发布；`O/qabc_v19_index/qabc_v19_la2bw_b.index.tsv` 是 wav 打包的索引）。要用这份拷贝重算，把 `la2bw_endpoints.py` 第 20 行的 `/dev/shm/qabc_v19_la2bw_b/speech` 和 `/dev/shm` 换成 `eval_outputs/uniss_qwen3_omni_v1/qabc_v19_results/speech` 和 `eval_outputs/uniss_qwen3_omni_v1/qabc_v19_results`（本指南的建议，重构）。
 
 ### 7.7 部署规则的回放与校准转储（`tab:v10-calib`、目标偏移、精确阈值对照）
 
@@ -1276,7 +1556,7 @@ CUDA_VISIBLE_DEVICES=<卡> PYTHONPATH=. $PYE -m evaluation.asr_transcribe \
 - **segment LAAL（RealSI 语音）**：`U/evaluation/si_metrics.py` 的 `laal(delays, src_ms, ref_len)`。每个目标单位（中文一个字、英文一个词）的延迟取它所在语音块的起播时刻 `start_ms`（所以包含在播放队列里排队的时间）；`rate = src_ms / max(len(delays), ref_len, 1)`；对第 i 个单位累加 `d_i − i·rate`，直到第一个 `d_i ≥ src_ms` 为止，取平均。不计计算时间。
 - **文本 LAAL（commit time）**：同一个公式，但每个单位的延迟取它所在文本块的提交时刻 `write_ms`（`si_text_eval.py`、`V11S/endpoints.py` 的 `text_run`）。
 - **StreamLAAL（ACL 60/60）**：`U/evaluation/si_streamlaal.py`。把整场报告的输出（每个单位带它在整场时钟上的提交时刻）用最小编辑距离对齐重新切到参考句上（和 mwerSegmenter 的做法一样），每个参考句在自己的时钟上算 BLEU 和 LAAL，StreamLAAL 是各参考句的平均。命令见 7.5 节（`si_streamlaal score ... --dump <out>/seg`）；`--dump` 写出每个 blocks 文件的逐参考句结果 `*.seg.json`，后面的统计都读它。
-- **word-level LAAL（正文里的 1.13/1.77/2.25 对 1.00/1.67/2.17）**：计算脚本没有查到（12.5）。
+- **word-level LAAL（正文里的 1.13/1.77/2.25 对 1.00/1.67/2.17）**：前一组是我们的 segment LAAL（内部名 D1），后一组是 SimulEval 的逐词 LAAL（内部名 D0w：每个输出单位按它所在块的发出时刻计时）。数字写死在 `SB/fill_paper_v12.py` 的 `QABC_REF`，注释指向 `eval_outputs/mist_w3po_v1/speech_laal_v1/analysis_20261112`（脚本 `laal_defs.py`、测试 `test_laal_defs.py`，D0 的实现逐位对上 SimulEval 1.1.4 的 `LAALScorer.compute`）和说明文档 `reports/mist_w3po_v1/laal_definitions_compare_v1.zh-CN.md`（入库，第 4、8 节）。脚本、测试和单说话人部分的输出（`laal_defs_v1/{single_runs.json,single_d0_chunks.json,summary.json}`）虽然在 `eval_outputs/` 下，但已经用 `git add -f` 入库；多说话人部分的输出没有入库。复现命令（出处：该文档第 8 节）：`$PYQ $D/test_laal_defs.py`；`$PYQ $D/laal_defs.py --out-dir <新目录> --jobs 16`（`D` 是上面的目录）。它读论文的 RealSI 语音 run（按 `collect_results.py` 的 `realsi_points` 选），也读 MIST 的输出；单说话人部分只需要本论文的 run。
 
 ### 8.4 预先规定的终点 E1、E2 和自助法区间
 
@@ -1441,7 +1721,7 @@ v19 没有自己的 `scripts/` 目录。它的表有三种来源：(A) 由 `V11S
 | dev 上选存档 44.1 对 43.5–43.7 | 6.6 节；`data/si_thinker_oracle_prefix_v1/dev_eval_thinker_op_v3_20261023T213631Z/choice.json` |
 | 逐单位精确阈值的 dev 对照 −0.36 / −0.47 | 7.7 节；`V11S/v10_devgate.py` → `G11/v10_devgate.json`（规则 `seq` 的文本 E1：−0.362 / −0.473） |
 | LA2 加队列门控 +0.01 / +0.07；LA2 用适配后的 Thinker 的文本对照 +2.01 / +0.17 | 7.3 节的 `la2qg`、`la2bw`；`paper/bayes_simul_s2st_v4/scripts/realsi_text.py` 的输出被手工拷贝成 `G11/realsi_text_c1.json`（`V11S/v6_extras.py` 第 292 行的说明）→ `V11S/v6_extras.py` |
-| word-level LAAL 1.13/1.77/2.25 对 1.00/1.67/2.17 | 没有查到脚本（12.5） |
+| word-level LAAL 1.13/1.77/2.25 对 1.00/1.67/2.17 | 8.3 节：`eval_outputs/mist_w3po_v1/speech_laal_v1/analysis_20261112/laal_defs.py`（入库）→ `laal_defs_v1/single_runs.json` → 手工写进 `SB/fill_paper_v12.py` 的 `QABC_REF` |
 | 五个种子的 E1 都为正 | `G11/v10_seeds.json` 的 `C1.*.per_seed` |
 
 外部基线的填表命令（出处：作者会话命令历史和脚本的文档字符串）：
@@ -1526,7 +1806,37 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 
 ## 12. 复现缺口
 
-这一节如实列出：只拿到克隆的人，在哪里会卡住。作者没有在一个干净的克隆上把整条流程从头跑过一遍；本指南的内容来自读脚本、日志、TensorBoard 记录和会话命令历史。
+这一节如实列出：只拿到克隆的人，在哪里会卡住。作者没有在一个干净的克隆上把整条流程从头跑过一遍；本指南的内容来自读脚本、日志、TensorBoard 记录和会话命令历史。12.0 是加入补充文件和两个 HF 仓库之后的现状；12.1–12.3 保留写作时的状态，其中已经解决的条目在 12.0 里注明。
+
+### 12.0 现状：补充文件和 HF 仓库覆盖了什么，还缺什么
+
+**已经覆盖**（路线 A、B 用到的）：
+
+| 原来的缺口（12.1/12.3） | 现在在哪里 |
+|---|---|
+| `experiments/uniss_omni_s2st_v1/data/` 的三个文件；`paper/bayes_simul_s2st_v12_baselines`…`v18`；`paper/baselines_results/*` | git（2.5 节） |
+| 分析与制表脚本 `paper/bayes_simul_s2st_v11/scripts`、`v4/scripts`；`v11/generated`（含 `results.json`）；基线快照 `paper_base_v12/v13`、`qwen3omni_native_cvss/summary.json`；X-Translator、Hy-SimulMT 的安装脚本；dev/ACL/CVSS/X-Translator 的句子表；`tab:crossing` 和目标偏移的输入转储；`choice.json` | 补充文件 `docs/reproduce/artifacts/qabc/`（2.5 节） |
+| Talker T1c、五个适配器的第 200 步 LoRA、TTB 先验头 | HF 模型仓库 `happyjason/simul-s2st-checkpoints`（2.6 节） |
+| 适配器训练行 `rows_train.jsonl`、`rows_val.jsonl`、dev 句子表、2×20,000 句、第二个共识标签适配器的训练行 | HF 数据集 `happyjason/simul-s2st-train-data` 的 `qabc/adapter_rows` |
+| 上面这些行引用的源语音（`stage_a_source` 里的 79,704 条） | 同一数据集的 `shared/stage_a_source_subset` |
+| Talker 的训练索引 | 同一数据集的 `qabc/unist_talker_index` |
+| RealSI 的公开来源 | GitHub `byteresearchcla/RealSI`（5.3 节） |
+| 先验头的验证 AUC（12.3 第 3 条） | 补充文件里的 `head_cons_all.train.log`：6 个 epoch 的 `val_auc` 是 0.9438、0.9444、0.9446、0.9448、0.9450、0.9453（`val_n` 1,013,443），和论文的 0.945 一致 |
+| word-level LAAL 的计算脚本（12.5） | 找到了：`eval_outputs/mist_w3po_v1/speech_laal_v1/analysis_20261112/laal_defs.py`，已在 git 里（8.3 节） |
+
+**仍然缺的、可以补进 git 或 HF 的文件**（都在作者磁盘或备份里；补上之后对应的复现步骤就完整了）：
+
+| 文件 | 大小 | 位置 | 补上之后能复现什么 |
+|---|---|---|---|
+| `checkpoints/uniss_qwen3_omni_v1/thinker_op_v3_20261023T213631Z/iter_0000{400,600,800}` | 各 18 MB | 作者磁盘、备份 | 6.6 节在 dev 上选存档，`tab:ablation` 的“4 ckpts”行（不用重训 s0）。建议放进 HF 模型仓库的 `qabc/thinker_lora/op_v3_s0/` |
+| 论文全部解码输出的文本部分（每个 run 的 `blocks_*.jsonl`、`results.jsonl`、`results_speechonly.jsonl`、`asr_speech.jsonl`、`metrics.json`、`seg/*.seg.json`，不含 wav）：`O/realsi_thinker_stream_{v1,la2dense_v1,swbayes_v1,full_thinker_op_v3_20261023T213631Z_iter200}`、`O/acl6060_dev_v1{,_w15,_newserver15,_la2low}`、`O/acl6060_dev_v2_thinker_op_v3s{1,2}_20261025T143042Z`、`O/si_t1c_20261021T181440Z/full_iter0001500`、`O/si_v4`、`O/qabc_v10`、`O/qabc_v19_results`、`O/v2_ca_latency`、`O/realsi_thinker_offline_check` | 按 `*.json`/`*.jsonl`/`*.txt` 统计约 6.8 GB（其中 `full_iter0001500` 3.8 GB、`qabc_v10` 1.7 GB、`si_v4` 1.0 GB、其余约 0.3 GB；没有逐个挑掉和论文无关的子目录） | 作者磁盘、备份 | 不跑任何 GPU 解码就能按 8.6 节重跑全部分析脚本、重新算 v19 的每一个数（`collect_results.py` 仍缺三个自助法日志，`tab:calib` 仍缺）。这是最值得补的一项，适合做成 HF 数据集的一个 bundle（例如 `qabc/decode_outputs`）。`results.jsonl` 里的 wav 路径是绝对路径，分析脚本不读 wav |
+| `data/si_spont_v1/{dev_en2zh.jsonl,dev_zh2en.jsonl,dev_en2zh_ref.jsonl,dev_zh2en_ref.jsonl,audit.json}` 和 `data/si_spont_v1/audio/{en_dev,zh_dev}/` | 约 0.46 MB；63.8 MB（262 个 wav）+ 76.3 MB（400 个 wav） | 只在备份里 | 延迟档表挑适配器种子的 spontaneous dev（5.6 节、`select_seed.py`）。音频取自 GigaSpeech 测试集和 WenetSpeech DEV，二者都要申请才能下载，能否再分发要先看它们的许可 |
+
+**补不上的**（原件已丢失，只能重跑或无法核对）：
+
+- `tab:calib` 的全部输出（`rows_v1.npz`、`table_v1.json`、训练日志）；5.2 节第 2、4 步的滚动采样转储；三个自助法日志（`tab:queue` 的数值留在 `generated/results.json`）；R2 和 T1b 的导出；第一个共识标签适配器的训练行；两个共识标签适配器的存档；共识标签适配器和“4 ckpts”的 RealSI 文本块（只剩入库的汇总 `p70_text/*.txt`）。详见 12.3。
+- 5.1 节第 2–6 步的中间数据（`audio_index_full`、a45/a68、`meta`、`asr`、`scores.parquet` 等）。路线 B 直接用它们的最终产物（`qabc/unist_talker_index`），不需要它们；但从 UniST 原始 parquet 重建 Talker 训练索引的那条链只有部分命令（5.1 节）。
+- 早期临时脚本（`pNN_jobs.py`、`sys_runs_dirs.sh` 等）；本指南已经按会话命令历史给出它们生成的命令（12.2）。
 
 ### 12.1 需要但没有入库的文件
 
@@ -1581,14 +1891,14 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 | spontaneous dev `data/si_spont_v1` | 3.8 GB | 备份 |
 | 全部解码输出（文本块、语音 run、ASR 转写） | 很大 | 本地或备份；六个早期文本目录只在较早的一份备份里 |
 
-只发布五个 LoRA 存档（共约 141 MB）加 T1c 的导出（3.5 GB），别人就可以跳过第 5.1、5.2、6 节，从第 7 节开始复现；合并模型可以用 6.5 节的合并命令从 LoRA 存档重建。
+只发布五个 LoRA 存档（共约 141 MB）加 T1c 的导出（3.5 GB），别人就可以跳过第 5.1、5.2、6 节，从第 7 节开始复现；合并模型可以用 6.5 节的合并命令从 LoRA 存档重建。（现状：T1c、五个第 200 步 LoRA、先验头、Talker 训练索引、适配器训练行和它们引用的源语音已经发布在 HF 上，见 2.6、12.0；RealSI 是公开数据，见 5.3。）
 
 ### 12.2 手工步骤（没有脚本）
 
 1. UniST 质量筛选的那段内联 Python（5.1 第 6 步 (1)），只有筛选条件留了下来。
 2. 抽 20,000 句、切 4 个分片、生成 dev 句子表的内联 Python（5.2 节；前后两段的代码本指南已照录，切分片的那段只有规则）。
-3. ACL 60/60 合并 `items.jsonl` 的内联 Python（5.4 节），代码没有保存。
-4. CVSS-T：Common Voice 中文源语音的抽取；`merged.json` 的合并。
+3. ACL 60/60 合并 `items.jsonl` 的内联 Python（5.4 节），代码没有保存。（现状：合并结果 `data/acl6060_dev_v1/items.jsonl` 随补充文件入库，复现时只需重新切出音频片段，R.2 第 3 步。）
+4. CVSS-T：Common Voice 中文源语音的抽取；`merged.json` 的合并。（现状：`build_cvss_si_items` 的输出 `data/cvss_t/si_items_v1` 随补充文件入库，`merged.json` 不再需要；Common Voice 源语音的抽取仍要自己做。）
 5. Hy-SimulMT 模型目录的“暂存”步骤（7.11 节）。
 6. 早期所有的作业生成器、队列脚本和包装脚本（`pNN_jobs.py`、`sys_runs_dirs.sh`、`gpuq.py`–`gpuq5.py` 等）都在内存盘上丢了。本指南按会话命令历史给出了它们生成的每条命令，但作业的编排（哪张卡、什么顺序、失败后怎么重跑）要自己做。
 7. 分析脚本之间没有驱动脚本（8.6 节）；v19 的 `tables/*.tex` 和附录里的手写表是人工从生成表里抄的数字；`generated/app_*.tex` 是人工从生成表删改的。
@@ -1598,7 +1908,7 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 
 1. **三个自助法日志**（`p55_boot_fixed.log`、`p56_logs/bootstrap.log`、`p66_boot_bm1.log`）哪里都找不到。`V11S/collect_results.py` 要读它们来填 `tab:queue`，所以这个脚本现在原样重跑会失败。数值留在未入库的 `paper/bayes_simul_s2st_v11/generated/results.json` 里，和 v19 的表逐项一致。按 8.5 节的命令可以重新算（但要先有那些语音 run）。
 2. **`tab:calib` 的全部输出**（`rows_v1.npz`、`table_v1.json`、训练日志）已丢失；“61k 条留出读入”和表里的 NLL/ECE/AUC 数字无法核对。重跑需要先重跑 5.2 节的两次滚动采样。
-3. **先验头训练日志里的验证 AUC**（论文写 0.945）：只在较早的一份备份的 `head_cons_all.train.log` 里，本指南的作者没有读它。
+3. ~~先验头训练日志里的验证 AUC~~ 已解决：日志随补充文件入库，最后一个 epoch 的 `val_auc` 是 0.9453，和论文的 0.945 一致（12.0）。
 4. **R2 和 T1b 的导出**（T1c 的初始化和教师）哪里都没有了，重训 T1c 必须先重训 R2 和 T1b。
 5. **5.1 节第 2–6 步的中间数据**和 **5.2 节的滚动采样转储**都没有了。
 6. **六个早期文本目录**（TTB、oracle、Vote 2 s、速率敏感性、s1/s2 的 RealSI 文本）只在较早的一份备份里；共识标签适配器和“4 ckpts”的 RealSI 文本块哪里都没有，只剩入库的汇总 `p70_text/*.txt`。
@@ -1611,11 +1921,11 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 3. **没有固定种子的地方**：先验头的参数初始化；X-Voice 的采样；Megatron 多卡 bf16 训练本身的非确定性。Qwen3-TTS 的种子按批次序号设，重跑的批次切分不同时结果不同。
 4. **T1c 的两段式续训**（6.3 节）要照做，否则学习率轨迹不同。
 5. **早期和后期运行的服务方式不同**（单卡对两卡张量并行），论文的一条曲线里两种运行混在一起（s0 的 15 个窗口里 7 个是早期的，8 个是后期的；ACL 的主结果同样是混合的）。
-6. **ASR 批大小**早期是 16、后期是 4。
+6. **ASR 批大小**：早期是 16；后期 `s1`/`s1_fix`/`s2`/`s3` 作业表（s0 补的 8 个窗口、离线和 CVSS 的语音）也是 16，其余后期作业是 4（7.4 节）。
 
 ### 12.5 没有查证的事项
 
-- RealSI 的公开下载地址；Qwen3-Omni、Qwen3-ASR、Qwen3-ForcedAligner 权重当时的下载来源和修订号；Hy-MT2 的公开来源；各外部模型的许可证条款（只确认了 UniST 和 X-Voice 是 CC-BY-NC-4.0）。
+- ~~RealSI 的公开下载地址~~（已查到：GitHub `byteresearchcla/RealSI`，5.3 节；从源视频重新下载的音频是否和作者的逐样本相同没有核对）。Qwen3-Omni 和 UniSS 的修订号已从作者 HF 缓存的元数据读出（R.1 第 4 步）；Qwen3-ASR、Qwen3-ForcedAligner 权重当时的下载来源和修订号；Hy-MT2 的公开来源；各外部模型的许可证条款（只确认了 UniST 和 X-Voice 是 CC-BY-NC-4.0）。
 - SeamlessStreaming、Hy-SimulMT 权重下载时没有带修订号，记录的 commit 是否就是下到的版本没有独立核对。
 - `vllm_omni_030`、`tts_schemes` 两个环境的安装命令。
 - 公开的 UniST 转换途径能否重现 `audio_index_full`（作者没跑过）。
@@ -1624,9 +1934,10 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 - s4 的实际启动命令（只知道它用了 `MBS=16`）；第二个共识标签适配器的 `dagger1` 滚动采样的完整命令。
 - `frozen_labels.py` 和 `v10_calib.py` 当时的完整命令行；`v10_decomp.py`、`make_tables.py` 和各出表脚本的调用行。
 - ACL 的 `_w15`、`_newserver15` 目录当时的 StreamLAAL 打分命令（7.5 节给的是 s1–s4 用的同一条命令模板）。
-- word-level LAAL（正文的 1.13/1.77/2.25 对 1.00/1.67/2.17）的计算脚本。
+- ~~word-level LAAL 的计算脚本~~ 已找到，在 git 里（8.3 节）。
 - s1–s4 语音工作进程当时用的 `--gpu-mem` 值；各文本解码作业的墙钟时间。
-- spontaneous dev 和测试集有没有重叠的审计。
+- spontaneous dev 和测试集有没有重叠的审计（备份里的 `data/si_spont_v1/audit.json` 只记录了过滤掉多少条、保留多少条和用了哪 8 个 GigaSpeech 分片，不是重叠审计）。
+- 路线 A、B 里标“（重构）”的命令（R 节）：作者没有按那个形式跑过，没有在干净环境里试过。
 - `tab:range` 的 `p71_range_base_*` 文件最终出自哪一次运行（当时同名输出被重跑过一次）。
 - 补充材料 CSV 里的“TTB + queue risk”几行（内部族名 `HeadRisk`，run 名 `q-t0.35`、`q-t0.5-zh`；TTB 加 `--queue-rate`）：它们不出现在 PDF 的任何表和图里；RealSI 上的解码命令没有恢复，ACL 上的命令是 `--windows 0.5,1,2 --policy head --head H --taus 0.35,0.5 --agree-beta 4 --virtual-ms 500 --queue-rate 0.191 --look-units 3`。
 - 整条流程能否在干净的克隆上跑通。
