@@ -7,7 +7,7 @@
 本指南的写法：
 
 - 每条命令都抄自仓库里的脚本、作业文件、文档字符串或运行日志，命令后面标出它的出处（文件名，必要时带行号）。
-- 凡是查不到实际运行方式的步骤，都不编造命令，而是写进第 12 节“复现缺口”。少数命令是按脚本代码、结果文件里记录的参数或 README 的对照表拼出来的（例如 HF 权重的放置、合并命令代入参数、按 `.pt.json` 还原的行构建），这些命令一律标“（重建）”，表示作者没有原样运行过。
+- 凡是查不到实际运行方式的步骤，都不编造命令，而是写进第 12 节“复现缺口”。少数命令是按脚本代码、结果文件里记录的参数或 README 的对照表拼出来的（例如 HF 权重的放置、合并命令代入参数、按 `.pt.json` 还原的行构建），这些命令一律标“（重建）”，表示作者没有原样运行过；2026-12-20 为新发布的数据补写的命令（主要在 R.5 节）标“（重构）”，含义相同。
 - 论文里的说法和脚本、日志不一致时，以脚本和日志为准，并在第 12.6 节列出。
 
 目录：复现路线（推荐）；0 记号与术语；1 论文检验什么；2 克隆后有什么、缺什么；3 环境与硬件；4 写死的绝对路径；5 数据；6 训练；7 解码与推理；8 打分与统计；9 表图对应表；10 编译 PDF；11 核对数字；12 复现缺口。
@@ -16,31 +16,39 @@
 
 ## 复现路线（推荐）
 
-这一节给出两条从头到尾的路线：A 用作者发布的权重直接解码、打分、出表、编译 PDF；B 用发布的数据重训全部可训的模型，再接路线 A。
+这一节给出三条路线：A 用作者发布的权重直接解码、打分、出表、编译 PDF；B 用发布的数据重训全部可训的模型，再接路线 A；C 不用 GPU、不用权重，只用发布的解码文本输出重算打分、统计检验和表格（R.5 节）。
 前提：已按第 3 节建好环境，并按 4.2 节让 `$J` 在你的机器上存在、把仓库克隆到 `$J/projects/UniSS`（记号见 0.1 节）。所有命令都在仓库根目录 `$R` 下运行。
-标“（重建）”的命令是按脚本末尾的命令、README 的目录对照表或日志里的形式拼出来的，作者没有原样敲过；其余命令都抄自脚本，出处见正文各节。
+标“（重建）”或“（重构）”的命令是按脚本末尾的命令、脚本里的函数、README 的目录对照表或日志里的形式拼出来的，作者没有原样敲过；其余命令都抄自脚本，出处见正文各节。
 
 ### R.1 Hugging Face 上有什么
 
-三个仓库目前是 private，公开前需要作者授权的账号（`hf auth login`）。大小是 2026-12-20 从仓库文件列表加总的（train-data 当时还在上传，它的数字是打包前按源文件估的）。
+三个仓库目前是 private，公开前需要作者授权的账号（`hf auth login`）。大小是 2026-12-20 从仓库文件列表加总的；train-data 在同一天上传完成并逐文件核对（65 个文件，202.08 GB），下表里 bundle 的文件数和大小取自各自的 `<bundle>.index.tsv`。
 
 | 仓库 | 类型 | MIST 用到的内容 | 大小 |
 |---|---|---|---|
 | `happyjason/simul-s2st-checkpoints` | model | `shared/talker_t1c/`（基础 Talker T1c，含 `uniss/` 和 `added.pt`）；`mist/thinker_lora/<run>/iter_*`（6 个 Thinker LoRA 加 deadline Thinker 的第 6000 步，Megatron 分布式检查点）；`mist/a_prime/<run>/step_*`（两个 A′ 的 `lora.pt`、`extra.pt`、`DONE`）；`mist/talker/<run>/export[_i0400]`（12 个 Talker 导出：PA × 2、quality-only × 2、预算扫描 × 6、只用局部项的教师 × 2） | 整个仓库 50.3 GB，其中 MIST 加 `shared/` 约 50 GB |
 | `happyjason/simul-s2st-ami-zh` | dataset | 全部在 `ami_multispk_si_v1/` 下，对应仓库里的 `data/ami_multispk_si_v1/`：`annotations/ihm_all/`、`index/`、`shards/target_ihm_en_zh/`（VoxCPM2 合成语音）、`session_audio/zh_mix_v8/`（重配音的中文会议）、`zh_mix_v8/`、`zh_mix_v6/exclude.jsonl`、`zh_fa_v6/`、`diar/`（全部 Nemotron 后验）、`meetings.json`、`en_norm_v1.jsonl`；`e2e_v0`、`e2e_gstar_v1`、`e2e_gstar_zh2en_v1`、`e2e_gstar_stream_v1` 的行、参考窗口、`summary.json` 和打包的后验 `post.tar`；`e2e_gstar_stream_zh2en_v1`、`e2e_gstar_bidir_v2`、`e2e_gstar_stream_bidir_v2` 的行文件 | 31.2 GB，3,621 个文件 |
-| `happyjason/simul-s2st-train-data` | dataset | 最大 10 GB 的 tar 分片，文件名 `<bundle>-NNNNN.tar`，旁边是 `<bundle>.index.tsv`（成员、分片、大小）。成员路径都相对仓库根目录，在 `$R` 下 `tar -xf` 即可。MIST 用到下表 5 个 bundle | 见下表 |
+| `happyjason/simul-s2st-train-data` | dataset | 每个 bundle 切成最大 10 GB 的分片：以音频为主的 bundle 是普通 tar（`<bundle>-NNNNN.tar`），以文本为主的是 zstd 压缩的 tar（`<bundle>-NNNNN.tar.zst`）。每个 bundle 旁边有 `<bundle>.index.tsv`，三列是成员路径、所在分片、字节数（解压后），下载前可以先看它。成员路径都相对仓库根目录，在 `$R` 下解包：`tar -xf <分片>.tar`，或 `zstd -dc <分片>.tar.zst \| tar -xf -`（要装 `zstd`；写法来自数据集的 README）。MIST 用到下表 11 个 bundle | 整个仓库 65 个文件、202.08 GB（含 QABC、SST-HSMM 的 bundle）；MIST 的 11 个 bundle 下载量约 58 GB |
 
-| bundle | 内容 | 估计大小 | 用于 |
-|---|---|---|---|
-| `shared/stage_a_source_subset` | 79,704 条 UniST 源语句（16 kHz FLAC，`data/processed/simul_uniss_subsecond_v1/pilot_15shard/...`），也就是各 Thinker 行文件里单说话人行引用的音频（5.7 节） | 8 GB 以上 | 路线 B |
-| `mist/ami_window_audio` | `data/ami_multispk_si_v1/{e2e_v0,e2e_gstar_v1,e2e_gstar_zh2en_v1}/audio/`：Thinker 训练行和 A′ 调度文件引用的切好的窗口音频 | 20.3 GB（7.46 + 1.56 + 11.24） | 路线 B |
-| `mist/windows` | `eval_outputs/mist_w3po_v1/data/windows_*`：train16、dev、dev5、三个测试集、`Eval_Ali` 的在线窗口和 chunk 窗口，带切好的音频和每窗口后验（同一个 bundle 里还有 SST-HSMM 的 OBSI 窗口） | 16.4 GB | 路线 A、B |
-| `mist/talker_crf_rows` | `EO/talker_crf/{rows,rows_en2zh,rows_budget}/` 下 PA Talker、quality-only、预算扫描（0.1/0.2/0.4）的训练行 `.pt` 和统计 `.pt.json` | 6.0 GB | 路线 B |
-| `mist/a_prime_sched` | `EO/crf/sched_v1/`、`EO/crf/sched_en2zh_v1/`（A′ 的训练调度） | 0.15 GB | 路线 B |
+| bundle | 格式（分片数） | 内容 | 文件数 / 大小 | 用于 |
+|---|---|---|---|---|
+| `shared/stage_a_source_subset` | tar（1） | 79,704 条 UniST 源语句（16 kHz FLAC，`data/processed/simul_uniss_subsecond_v1/pilot_15shard/...`），也就是各 Thinker 行文件里单说话人行引用的音频（5.7 节） | 79,704 / 8.91 GB | 路线 B |
+| `mist/ami_window_audio` | tar（3） | `data/ami_multispk_si_v1/{e2e_v0,e2e_gstar_v1,e2e_gstar_zh2en_v1}/audio/`：Thinker 训练行和 A′ 调度文件引用的切好的窗口音频 | 99,237 / 20.26 GB | 路线 B |
+| `mist/windows` | tar（2） | `eval_outputs/mist_w3po_v1/data/windows_*`：train16、dev、dev5、三个测试集、`Eval_Ali` 的在线窗口和 chunk 窗口，带切好的音频和每窗口后验（同一个 bundle 里还有 SST-HSMM 的 OBSI 窗口）。窗口文件本身（`.jsonl`、`.json`）只有一百多 MB，但和音频混在同两个分片里：只要窗口文件时也得下完两个分片，解包时用 `--wildcards '*.jsonl' '*.json'` 只取它们（R.5 节） | 166,602 / 16.40 GB | 路线 A、B、C |
+| `mist/windows_extra` | tar.zst（1） | `EO/detector_v1/windows_chunk_v1/`（Zh→En dev 的 chunk 窗口 `WZ_DEVC`）和 `EO/joint/windows_zh2en_chunk_dev5/`（它的 dev5 子集 `WZ_DEV5C`，带唯一记录手工过滤的 `README`） | 6 / 5.3 MB | 路线 A、C（dev 的延迟） |
+| `mist/talker_crf_rows` | tar（1） | `EO/talker_crf/{rows,rows_en2zh,rows_budget}/` 下 PA Talker、quality-only、预算扫描（0.1/0.2/0.4）的训练行 `.pt` 和统计 `.pt.json` | 20 / 6.01 GB | 路线 B |
+| `mist/a_prime_sched` | tar（1） | `EO/crf/sched_v1/`、`EO/crf/sched_en2zh_v1/`（A′ 的训练调度） | 102 / 0.15 GB | 路线 B |
+| `mist/alimeeting_refs` | tar.zst（1） | `data/alimeeting_si_v1/` 和 `data/alimeeting_eval_si_v1/`，不含 `audio/`、`session_audio/` 和 `*.log`：会议表、`utts/`、说话人后验 `diar/` 和 `post/`、机器翻译条目 `mt_items.jsonl`、Hy-MT2 参考 `refs.jsonl` 及其审计 `refs_audit.json`、参考窗口 `windows_test_ref.jsonl`、`windows_summary.json`、`voices_offline_v6/`；`data/diarist_alimeeting_refs_v1/`：DiariST 的 `test.txt`、`dev.txt`，对齐后的人工参考窗口 `windows_{test,eval}_{ref,fullref}_human.jsonl`（即 `RT_ALI` 和锁定测试集的参考），`align_report*.json`，`SOURCE*.md` | 11,787 / 0.09 GB（压缩后 30 MB） | 路线 A、B、C |
+| `mist/alimeeting_session_audio` | tar（1） | `data/alimeeting_{si,eval_si}_v1/session_audio/near_mix/`：20 + 8 场会议的近场混合音频 | 28 / 1.72 GB | 路线 A、B（Talker 输入准备）；路线 C 只有 `alieval_paper_json` 用它统计时长 |
+| `mist/online_v6_windows` | tar（1） | `data/online_v6_20261031/`：重叠研究的在线窗口（En→Zh 3,387、Zh→En 3,365、AliMeeting 2,837 个，带音频 `audio/` 和后验 `post/`）、子集窗口和 `subset_meetings.json` | 19,189 / 2.78 GB | 路线 A（7.11 节）、C（从 `hyp.jsonl` 重算 8.6 节） |
+| `mist/overlap_study` | tar.zst（1） | 重叠研究 6 个系统的最终 `hyp.jsonl`（`eval_outputs/uniss_qwen3_omni_v1/gstar_v7_20261101/on_{zh2en,en2zh,ali}_S2dl_full/`、`gstar_v8_20261103/runs/on_{zh2en,en2zh,ali}_S2dlnosd/`）和全部分数文件 `gstar_v8_20261103/scores_ov2/`（174 个） | 180 / 0.06 GB | 路线 C |
+| `mist/decode_outputs` | tar.zst（3） | `EO/decode/` 和 `EO/speech/` 下全部非音频文件（去掉了 wav、flac、mp3、npy、pt）：各 run 的 Thinker 输出 `hyp*.jsonl`、`score_text.json`、`score_asr.json`、语音转写 `hyp_asr.jsonl`；Talker 输入 `talker_in/{items,blocks}.jsonl`，Talker 结果 `talker/results.jsonl`（每个语音块的文本、开始时刻和时长）、`asr_speech_merged.jsonl`；A′ 在训练会议上的解码 `decode/train16_*`，训练会议的 Talker 输入和候选 `speech/train16_*/{talker_in,talker_cands}`；`decode/dev_crf_v2p_s3000_finalpost_s8_c2g06/hyp.jsonl`；各作业的日志。也包含很多不属于本文的 run，可以忽略。少了哪些 run 见 R.5 节末尾 | 43,880 / 27.23 GB（压缩后 2.0 GB） | 路线 B（6.7 节 (c) 重建 CRF 行、8.8 节）、C |
 
-HF 上**没有**、需要从公开来源取或自己构建的：Qwen3-Omni、UniSS 和第 2.4 节其余公开模型；AMI 的 `Mix-Headset` 会议音频（En→Zh 的 Talker 输入准备要用，见 R.2）；AliMeeting 的原始数据和由它构建的 `data/alimeeting_si_v1`、`data/alimeeting_eval_si_v1`；DiariST 的人工参考；重叠研究的旧窗口 `data/online_v6_20261031`；训练会议的 Talker 候选文件。这些缺口和建议补的文件见 12.1 节。
+HF 上**没有**的：Qwen3-Omni、UniSS 和第 2.4 节其余公开模型（从公开来源取）；AMI 的 `Mix-Headset` 会议音频（En→Zh 的 Talker 输入准备要用，见 R.2）；AliMeeting 的原始数据（只在从头重建 5.10、5.11 节的目录时需要）；所有 Talker 输出的 wav（重新转写、UTMOS、SIM 要用；仅 12.1 节列出的 98 个对照 run 就有约 1.1 TB，不发布）；一部分对照 run 的 Talker 结果和几类分析中间文件（R.5 节末尾）。这些缺口和建议补的文件见 12.1 节。
 
-### R.2 两条路线都要做的准备
+### R.2 路线 A、B 都要做的准备
+
+（路线 C 只要第 3.2 节的两个环境和 4.2 节的目录布局，见 R.5 节。）
 
 1. **环境和公开模型。** 第 3.2 节的六个环境；第 2.4 节的公开模型放到表里的“期望位置”；第 2.5 节的第三方代码。Megatron-LM 两条路线都要：除了训练，合并脚本 `merge_thinker_gstar.py` 导入的 `thinker_gstar_model.py` 第 27 行也 `from megatron.core...`，编排脚本的解码命令也带 `PYTHONPATH=.:third_party/Megatron-LM`；seamless_communication、X-Translator、DiariST 打分代码只有对应的基线和 DiariST 表才要。
 2. **AMI 会议音频（`ihm_mix`）。** 只有 En→Zh 的 Talker 输入准备（`gstar_talker_v6 prep --session ihm_mix`，取说话人的音色提示）和第 5 节的数据构建要用。下面是 `data/ami_multispk_si_v1/tools/ami_download.sh` 里 `ihmmix` 部分的循环（重建：去掉了断点续传的大小比较和重试；这个脚本的另一部分连作者的内部存储，所以没放进 git）。`meetings.json` 来自 ami-zh 数据集，也已在 git 里。
@@ -53,17 +61,19 @@ HF 上**没有**、需要从公开来源取或自己构建的：Qwen3-Omni、Uni
    done
    ```
 
-3. **AliMeeting。** 从 OpenSLR 119 下载 `Test_Ali`、`Eval_Ali` 到 `data/raw/alimeeting/`，按 5.10、5.11 节构建 `data/alimeeting_si_v1`、`data/alimeeting_eval_si_v1` 和 `data/diarist_alimeeting_refs_v1`（DiariST 的 `test.txt`、`dev.txt` 按 git 里 `SOURCE*.md` 记的地址和 sha256 下载）。AliMeeting 的 Thinker 解码只用 `mist/windows` 里现成的窗口；这些目录供 Talker 输入准备（会议音频 `session_audio/near_mix` 和后验 `diar/nemotron_lowlat`）和打分参考（`RT_ALI`、`windows_eval_ref_human.jsonl`）使用。
-   注意：`Test_Ali` 的参考窗口会剔除机器翻译参考没通过审计的话语（`build_alimeeting_test.py` 的 `windows` 阶段），而机器翻译用的是不公开路径上的 Hy-MT2，所以 `RT_ALI` 不能保证逐条重建；在作者把这几个目录的文本部分补进数据集之前（12.1 节），AliMeeting 的数字只能近似复现。
-4. **路径前缀。** 行文件、窗口文件、A′ 调度文件里存的是作者机器上的绝对路径（`<作者的 $J>/projects/UniSS/...`，已打开文件确认）。如果你的 `$R` 不是这个路径，在解包之后统一替换（重建；作者 `$J` 的字面值取自 `joint_lib.sh` 第 3 行，本指南不重复它）：
+3. **AliMeeting。** 直接用 HF 上的两个 bundle（A1 一起下载）：`mist/alimeeting_refs` 给出 `data/alimeeting_si_v1`、`data/alimeeting_eval_si_v1` 的文本部分和说话人后验，以及 `data/diarist_alimeeting_refs_v1`；`mist/alimeeting_session_audio` 给出会议音频 `session_audio/near_mix`。Talker 输入准备（会议音频和后验 `diar/nemotron_lowlat`）、打分参考（`RT_ALI`、`windows_eval_ref_human.jsonl`）和重叠研究的机器翻译参考就都是作者的原件。以前的一个缺口也随之消失：`Test_Ali` 的参考窗口按 Hy-MT2 译文的审计结果剔除话语（`build_alimeeting_test.py` 的 `windows` 阶段），而 Hy-MT2 在不公开的路径上，克隆者无法逐条重建；现在 `refs.jsonl`、`refs_audit.json` 和参考窗口都随 bundle 发布。AliMeeting 的 Thinker 解码只用 `mist/windows` 里现成的窗口。
+   只有想从头重建这些目录时，才需要从 OpenSLR 119 下载 `Test_Ali`、`Eval_Ali` 到 `data/raw/alimeeting/`，按 5.10、5.11 节构建（DiariST 的 `test.txt`、`dev.txt` 已在 bundle 里，下载地址和 sha256 仍记在 git 里的 `SOURCE*.md`）；那样做时机器翻译参考仍然受 Hy-MT2 的限制。bundle 不含两个目录下的 `audio/`（参考窗口的切片音频）：本指南查过的 v22 解码、Talker 输入准备和打分脚本都不读它。
+4. **路径前缀。** 行文件、窗口文件、A′ 调度文件、AliMeeting 的参考窗口、Talker 输入 `talker_in/items.jsonl` 里存的是作者机器上的绝对路径（`<作者的 $J>/projects/UniSS/...`，已打开文件确认）。如果你的 `$R` 不是这个路径，在解包之后统一替换（重建；作者 `$J` 的字面值取自 `joint_lib.sh` 第 3 行，本指南不重复它；不存在的目录 `grep` 会报一句错并跳过）：
 
    ```bash
    OLD=$(sed -n 3p experiments/mist_w3po_v1/scripts/joint_lib.sh | cut -d= -f2)/projects/UniSS
    [ "$OLD" = "$PWD" ] || grep -rlF --include='*.jsonl' "$OLD" data/ami_multispk_si_v1 eval_outputs/mist_w3po_v1/data \
-     eval_outputs/mist_w3po_v1/crf | xargs -r sed -i "s#$OLD#$PWD#g"
+     eval_outputs/mist_w3po_v1/crf data/alimeeting_si_v1 data/alimeeting_eval_si_v1 data/diarist_alimeeting_refs_v1 \
+     data/online_v6_20261031 eval_outputs/mist_w3po_v1/detector_v1 eval_outputs/mist_w3po_v1/joint/windows_zh2en_chunk_dev5 \
+     | xargs -r sed -i "s#$OLD#$PWD#g"
    ```
 
-   复刻了 4.2 节的目录布局时 `OLD` 等于 `$PWD`，这一步什么也不做。脚本里写死的 `$J`、解释器路径等不受这一步影响（4.3 节）。
+   复刻了 4.2 节的目录布局时 `OLD` 等于 `$PWD`，这一步什么也不做。脚本里写死的 `$J`、解释器路径等不受这一步影响（4.3 节）。`mist/decode_outputs` 解出的 `EO/speech/*/talker_in/items.jsonl` 也带这个前缀，只有拿它们重跑 Talker（例如 6.7 节 (b) 的采样）时才需要把 `eval_outputs/mist_w3po_v1/speech` 加进上面的目录列表；路线 C 的打分和分析只读文本和时间字段，不需要替换。
 
 ### R.3 路线 A：从发布的权重复现
 
@@ -73,12 +83,14 @@ HF 上**没有**、需要从公开来源取或自己构建的：Qwen3-Omni、Uni
 pip install -U "huggingface_hub>=0.36"
 hf download happyjason/simul-s2st-checkpoints --local-dir hf_ckpt --include "shared/*" "mist/*"
 hf download happyjason/simul-s2st-ami-zh --repo-type dataset --local-dir data --include "ami_multispk_si_v1/*"
-hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_train --include "mist/windows*"
-for t in hf_train/mist/windows-*.tar; do tar -xf "$t"; done
+hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_train \
+  --include "mist/windows*" "mist/alimeeting_*" "mist/online_v6_windows*"   # mist/windows* 同时匹配 windows 和 windows_extra
+for t in hf_train/mist/{windows,alimeeting_session_audio,online_v6_windows}-*.tar; do tar -xf "$t"; done
+for t in hf_train/mist/{windows_extra,alimeeting_refs}-*.tar.zst; do zstd -dc "$t" | tar -xf -; done
 for t in data/ami_multispk_si_v1/*/post.tar; do tar -xf "$t" -C "$(dirname "$t")"; done   # post.tar 的成员是 post/...
 ```
 
-然后做 R.2 第 4 步的路径替换。
+`--include` 只按 HF 上的文件名匹配，所以每个 pattern 都以 `*` 结尾，好同时匹配 `.tar`、`.tar.zst` 分片和 `.index.tsv`。`mist/online_v6_windows`（2.78 GB）只有重叠研究的重新解码（7.11 节）要用，不做可以去掉。然后做 R.2 第 4 步的路径替换。
 
 **A2. 把权重放回脚本期望的路径**（重建；对照表在 `scripts/hf/README_checkpoints.md`，目录关系和 `scripts/hf/stage_checkpoints.sh` 相反）：
 
@@ -137,9 +149,9 @@ touch logs/mist_w3po_v1/joint/wb/WB_TEST_S4000_DONE
 4. 消融和 PA 对照：先跑 7.6 节 dev 那一行（确定 `--speed-shift 8`），再跑 7.6 节表里的各个测试调用。预算扫描和 quality-only 用发布的 Talker 时，跳过 `v21_budget_sweep.sh` 的 `PHASE=train` 和 `v22b_bon_en2zh.sh` 的训练部分，只跑评测部分（7.6 节表里给的就是评测调用）。
 5. 锁定测试集（7.7 节）。
 6. 三个外部和同数据基线：SeamlessStreaming（7.8 节）、X-Translator（7.9 节）、Cascade（7.10 节）。
-7. 重叠研究（7.11 节；需要 `data/online_v6_20261031`，HF 上还没有，见 12.1 节）。
+7. 重叠研究（7.11 节；窗口在 bundle `mist/online_v6_windows`，A1 已下载）。不想重新解码时，用 bundle `mist/overlap_study` 里作者的最终 `hyp.jsonl` 直接打分（R.5 节）。
 8. 因果性检查和计算时间回放（7.12 节）。
-9. 延迟、停顿、质量的后处理（8.3、8.4 节），第二识别器和 COMET（8.5 节），重叠研究打分（8.6 节），DiariST 官方指标（8.7 节），CRF 的 CPU 检查（8.8 节；需要训练会议的候选文件，HF 上还没有），最后是 8.9 节的全部分析。
+9. 延迟、停顿、质量的后处理（8.3、8.4 节），第二识别器和 COMET（8.5 节），重叠研究打分（8.6 节），DiariST 官方指标（8.7 节），CRF 的 CPU 检查（8.8 节；训练会议的候选文件在 bundle `mist/decode_outputs` 里，下载见 R.5 的 C1），最后是 8.9 节的全部分析。
 10. 表格：第 9 节的生成链（`make_tables_v18.py`），然后和 `generated/v20`、`generated/v21` 里的手工文件逐个比较数字；编译 PDF（第 10 节）；核对第 11 节的数字。
 
 ### R.4 路线 B：从发布的数据重训
@@ -153,7 +165,7 @@ for t in hf_train/shared/stage_a_source_subset-*.tar hf_train/mist/ami_window_au
          hf_train/mist/talker_crf_rows-*.tar hf_train/mist/a_prime_sched-*.tar; do tar -xf "$t"; done
 ```
 
-然后重做 R.2 第 4 步（新解出的调度文件也要替换路径）。权重只取 `shared/talker_t1c`（基础 Talker 的训练属于 QABC 论文，复现 MIST 用发布的这一份，12.4 节）：`hf download happyjason/simul-s2st-checkpoints --local-dir hf_ckpt --include "shared/*"`，按 A2 的第一行链接。不要把 HF 上的 MIST 检查点链接进来：训练脚本发现目标目录已存在时会拒绝运行。
+然后重做 R.2 第 4 步（新解出的调度文件也要替换路径）。要按 B2 第 5 步的第二种做法从作者的候选文件重建 CRF 行，再按 R.5 的 C1 取 `mist/decode_outputs`（压缩后 2.0 GB）。权重只取 `shared/talker_t1c`（基础 Talker 的训练属于 QABC 论文，复现 MIST 用发布的这一份，12.4 节）：`hf download happyjason/simul-s2st-checkpoints --local-dir hf_ckpt --include "shared/*"`，按 A2 的第一行链接。不要把 HF 上的 MIST 检查点链接进来：训练脚本发现目标目录已存在时会拒绝运行。
 
 ami-zh 数据集里已经有第 5 节产出的全部 AMI 行、窗口和后验，所以 5.3–5.8 节的构建可以跳过；要从头重建它们，按第 5 节做（中文会议的重配音是采样结果，重做会得到不同的数据集，见 12.7 节）。
 
@@ -163,12 +175,112 @@ ami-zh 数据集里已经有第 5 节产出的全部 AMI 行、窗口和后验�
 2. 两个单方向同传 Thinker（6.3 节）和两个说话人盲 Thinker（6.4 节），分别从第 1 步的两个合并模型继续。
 3. deadline Thinker（6.5 节，从离线 Thinker 继续，6000 步），然后合并第 6000 步并生成恒等检查点（6.5 节）。
 4. 两个 A′ Thinker（6.6 节），基座是第 2 步的两个单方向同传 Thinker，调度文件来自 `mist/a_prime_sched`（或按 6.6 节第一步重建）。Zh→En 用第 3000 步，En→Zh 用第 2000 步。
-5. PA Talker 的训练行（6.7 节）。两种做法：
-   - 直接用 `mist/talker_crf_rows` 里作者的行文件（推荐；候选采样是随机的，重做得到的行不会和作者的相同）；
-   - 或者按 6.7 节 (a)(b)(c) 重做：A′ 解码训练会议、基础 Talker 采样候选、`talker_rows` 算 CRF 后验。
+5. PA Talker 的训练行（6.7 节）。三种做法：
+   - 直接用 `mist/talker_crf_rows` 里作者的行文件（推荐；候选采样是随机的，重做采样得到的行不会和作者的相同）；
+   - 用 `mist/decode_outputs` 里作者的候选文件（`EO/speech/train16_*/talker_cands/cands_*.jsonl`）只重做 6.7 节 (c)：`talker_rows` 只用 CPU、不读 wav、代码里没有随机数，预期得到和作者相同的行（没有逐字节比对），可以用 git 里的 `.pt.json` 核对行数、λ* 和预算；
+   - 或者按 6.7 节 (a)(b)(c) 全部重做：A′ 解码训练会议、基础 Talker 采样候选、`talker_rows` 算 CRF 后验。
 6. PA Talker、quality-only Talker、预算扫描 Talker（6.8 节）；En→Zh 的三类都另外导出第 400 步（6.8 节）。
 
 **B3. 接路线 A**：从 A4 开始（A3 的合并已经由训练脚本做完，deadline Thinker 由 B2 第 3 步合并）。
+
+### R.5 路线 C：只重算表格（不用 GPU）
+
+bundle `mist/decode_outputs` 里有论文各 run 的全部文本输出：Thinker 的 `hyp.jsonl`，文本和语音的分数文件，Whisper / Paraformer 对 Talker 语音的转写 `hyp_asr.jsonl`，Talker 的 `talker/results.jsonl`（每个语音块的文本、开始时刻和时长）。第 8 节的大部分打分和分析只读这些文件（已按脚本核对：延迟只读解码目录、`results.jsonl`、窗口和参考窗口，停顿和语速只读 `results.jsonl`，cpASR-BLEU、DiariST 只读 `hyp_asr.jsonl` 和参考），所以不用 GPU、权重和任何音频，就能重算主表、消融、锁定测试集、重叠研究、DiariST 表和 CRF 检查，再和 git 里的结果 JSON（2.2 节）逐项比较。
+要的环境：第 3.2 节的 `uniss-eval`，以及编排脚本里 `$PY` 指向的 `qwen3omni`（它只是在 `uniss-eval` 上覆盖三个包的 venv，不需要 GPU）；DiariST 表另外要 `s2st_baselines` 环境和 DiariST 官方代码（2.5 节）。目录布局按 4.2 节复刻，因为 `joint_lib.sh` 和后处理脚本里写死了 `$J`。不需要 R.2 第 4 步的路径替换。
+
+**C1. 下载并解包**（重构；`--include` 和解包写法同 A1，`--wildcards`、`--exclude` 是 GNU tar 的选项）：
+
+```bash
+hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_train \
+  --include "mist/decode_outputs*" "mist/overlap_study*" "mist/alimeeting_refs*" "mist/windows*"
+hf download happyjason/simul-s2st-ami-zh --repo-type dataset --local-dir data --include "ami_multispk_si_v1/index/*" \
+  "ami_multispk_si_v1/zh_mix_v8/*" "ami_multispk_si_v1/e2e_gstar_v1/*" "ami_multispk_si_v1/e2e_gstar_zh2en_v1/*"
+for t in hf_train/mist/{decode_outputs,alimeeting_refs,windows_extra}-*.tar.zst; do zstd -dc "$t" | tar -xf -; done
+for t in hf_train/mist/windows-*.tar; do tar -xf "$t" --wildcards '*.jsonl' '*.json'; done   # 只取窗口文件，跳过音频和后验
+zstd -dc hf_train/mist/overlap_study-00000.tar.zst | tar -xf -        # 要从 hyp 重算重叠研究的分数时跳过这一行，按 C3 后面的做法解包
+cp -rn docs/reproduce/artifacts/mist/paper .
+```
+
+下载量约 19.5 GB（train-data 约 18.4 GB，其中 `mist/windows` 的两个分片占 16.4 GB；ami-zh 的四个目录约 1 GB），解包出的文件约 29 GB（主要是 `decode_outputs` 的 27.2 GB）。ami-zh 那四个目录是参考窗口（`RT_AMI`、`RE_TEST`、dev 参考、`windows_test_fullref_v8.jsonl`）和打分时“计分单元全集”的来源：`reports/gstar_si_v6/meeting_score.py` 的 `universe()` 对 Zh→En 读 `$D/zh_mix_v8/utts/`，对 En→Zh 读 `$D/index/source_ihm`，对 AliMeeting 读 `data/alimeeting_{si,eval_si}_v1/utts/`（在 `mist/alimeeting_refs` 里）。
+
+**C2. 延迟和停顿**（8.3、8.4 节；CPU）。不要在没有 GPU 的机器上直接运行 `v11_p01_postproc.sh` 或 `alieval_postproc.sh`：它们每个 run 都会走到 quality 一步，用 `nvidia-smi` 找空闲卡，找不到就每 60 s 重试，永远等下去（`pick_card()` 和 `until` 循环）。改用下面的命令：
+
+```bash
+# 消融和 PA 对照各行（重构：v21_postproc.sh 的用法换成全部行。它只做延迟，latu() 和 v11_p01_postproc.sh 的逐字相同，
+# 缺 Talker 结果的 run 记一行 "missing talker results" 后跳过）
+SETS="devz deve ami ali en" ROWS="R0:__t1c R1:__rlt1c R2:__rlc1s2 R3:__rlc1b1s2 R3p:__rlc1b1s8 R4:__rlplemk1 R5:__rlplem R6:__rlplemf" \
+  bash experiments/mist_w3po_v1/scripts/v21_postproc.sh
+# 三个基线（table1_lat.sh 的用法；run 名取自 table1_v1.json 的 systems 字段）
+C=cascade_blind_s03000_rel__t1c
+bash experiments/mist_w3po_v1/scripts/table1_lat.sh ami jtest_ami_seamless_default jtest_ami_xtranslator_level jtest_ami_xtranslator_default jtest_ami_$C jtest_ami_${C}_tts2
+bash experiments/mist_w3po_v1/scripts/table1_lat.sh en jtest_en_seamless_default jtest_en_xtranslator_level jtest_en_xtranslator_default jtest_en_$C jtest_en_${C}_tts2
+bash experiments/mist_w3po_v1/scripts/table1_lat.sh ali jtest_ali_seamless_default jtest_ali_xtranslator_default jtest_ali_$C jtest_ali_${C}_tts2
+# 停顿（重构：v11_p01_postproc.sh 里 pauses 一步的命令，作用于每个测试集的全部 Talker 目录）
+. experiments/mist_w3po_v1/scripts/joint_lib.sh; A=$JO/v11f_analysis; RT1=joint_v8h6k_20261113T073658Z_s06000; mkdir -p $A/pauses
+for s in ami ali en; do
+  $PY -m experiments.mist_w3po_v1.evaluation.talker_block_pauses $(printf -- '--talker %s ' $SPD/jtest_b${s}_${RT1}__*/talker) \
+    > $A/pauses/block_pauses_$s.jsonl
+done
+# 锁定测试集（重构：alieval_postproc.sh 的 latu() 和 pauses 两步，去掉 quality）
+A=$JO/alieval_analysis; CW=$DD/windows_alieval_c2g06_chunk_v1/windows_dev_online.jsonl
+REF=data/diarist_alimeeting_refs_v1/windows_eval_ref_human.jsonl
+NB=jaev_b_joint_v8h6k_20261113T073658Z_s06000; NM=jaev_m_joint_v2p_20261113T120415Z_s03500_wbzm1; NM4=jaev_m4_joint_v2p_20261113T120415Z_s04000_wbzm1
+for rs in b:${NB}__t1c e2:${NB}__rlplem m:${NM}__rlplem m4:${NM4}__rlplem; do
+  row=${rs%%:*}; n=${rs#*:}
+  for k in 1 2; do
+    [ $k = 1 ] && r=$n || r=${n}_tts2
+    for mode in perword blockstart; do
+      mkdir -p $A/lat/$mode
+      env LATU_MODE=$mode CUDA_VISIBLE_DEVICES= $PY -m experiments.mist_w3po_v1.evaluation.lat_units_dump \
+        experiments.mist_w3po_v1.evaluation.on_refset --ref-win $REF --dr ali \
+        experiments.mist_w3po_v1.evaluation.speech_latency_lit --run $DEC/$r --talker $SPD/$r/talker --win $CW \
+        --out $A/lat/$mode/aev_${row}_s$k.json
+    done
+  done
+done
+mkdir -p $A/pauses
+$PY -m experiments.mist_w3po_v1.evaluation.talker_block_pauses $(printf -- '--talker %s ' $SPD/jaev_*/talker) > $A/pauses/block_pauses_aev.jsonl
+```
+
+`post_review_v10_analysis` 的延迟输入 `$JO/post_review_v10/lat/<模式>/<集合>_<系统>_s<种子>.json` 没有找到生成它的启动脚本（12.5 节）。它的文档字符串说参数和 `joint_lib.sh` 相同，所以按 8.3 节三个集合各自的命令，对系统 b（`__t1c`）、e2（`__rlplem`）、m0（`jtest_m<集合>_joint_v2p_20261113T120415Z_s03500__rlplem`）、m（同一前缀加 `_wbzm1em1__rlplem`）的两个种子各跑一遍、把 `--out` 换成上面的路径即可（重构；四个系统的 run 都在 bundle 里）。
+
+**C3. 打分和分析能做到哪一步：**
+
+| 步骤 | 路线 C | 说明 |
+|---|---|---|
+| 8.1 tcpBLEU、tcpASR-BLEU | 能 | 分数文件已在 bundle 里；`score_run` 不覆盖已有的 `score_<kind>.json`，要独立复算某个 run，在 8.1 节的命令后加 `--tag _re`，它会另写 `score_text_re.json`、`score_asr_re.json`（重构；`--tag` 是脚本已有的参数），再和原文件比较。tcpASR-BLEU 用的是已发布的转写，不重新识别 |
+| 8.2 cpASR-BLEU | 能 | 只读 `hyp_asr.jsonl` |
+| 8.3 延迟；8.4 语速、停顿 | 能 | C2 |
+| 8.4 UTMOS、SIM | 不能 | `talker_quality` 要 Talker 的 wav 和 GPU，`quality/` 输出也没有发布（12.1 节）。`post_review_v10_analysis`、`alieval_analysis` 缺这些文件时跳过 UTMOS/SIM，其余数字不受影响（两个脚本里 UTMOS 的重采样排在最后）；`factorial_test_v1.json` 本来就没有 UTMOS 项 |
+| 8.5 第二识别器 | 不能 | `v11_asr2.py` 要纯语音 wav；输出 `EO/v11_metrics/asr2/` 没有发布。`tab:metricsv11` 的这一列只能用 git 里的 `summary_v11_p14_deloop.json` 核对 |
+| 8.5 `v11_metrics run` | 能 | CPU |
+| 8.5 COMET | 要 GPU | `v11_comet.py` 默认在 `cuda:0` 上跑 `wmt22-comet-da`，输入是 `v11_metrics run` 的 scores |
+| 8.6 重叠研究 | 能 | 只出表：`cd paper/gstar_si_v8 && python scripts/make_tables_v8.py`（`after_v8.py` 的第三步），读 bundle 里的 `scores_ov2/`。从 `hyp.jsonl` 重算分数：见下 |
+| 8.7 DiariST 官方指标 | 能 | 要 DiariST 代码和 `s2st_baselines` 环境（`diarist_eval.py` 写死了这两个路径），CPU |
+| 8.8 CRF 的 CPU 检查 | 能 | `--cands` 用 `EO/speech/train16_crf_v2p_s3000_finalpost_c2g06/talker_cands/cands_*.jsonl`（En→Zh 是 `train16_en2zh_v2p_20261112T204539Z_s02000`，加 `--lang cmn --units char`），`--win` 用 6.7 节 (c) 的两个训练窗口 |
+| 8.9 `table1_analysis` | 能 | 先做 C2，再用 8.9 节重建的命令 |
+| 8.9 `v11_factorial_analysis` | 能 | 用 8.9 节还原的 `--rows`，并且**保留** `R6:__rlplemf`：它在 AMI Zh→En 和 AliMeeting 上的 run 在 bundle 里（En→Zh 的 R6 当时就没有跑，`factorial_test_v1.json` 里 en 的 R6 只有 run 名），保留后自助重采样的随机数顺序和作者的一致 |
+| 8.9 `v21_rate_analysis`、`v21_budget_analysis`、`v22_analysis` | 只能部分 | 固定偏移（F2–F10）、预算扫描（B01–B04）、quality-only（BON）这些对照 run 的 `EO/speech/<run>/` 不在 bundle 里，只有 `EO/decode/<run>/`（文本分数和 ASR-BLEU 有，延迟、语速、停顿没有），这三个分析跑不完整；`v21_rate_final.json`、`v21_budget_v1.json`、`v22_test{,_b}.json` 用 git 里的版本（12.1 节） |
+| 8.9 `post_review_v10_analysis` | 能（UTMOS 除外） | 延迟输入按 C2 末尾重建 |
+| 8.9 `alieval_analysis`、`alieval_paper_json` | 能（UTMOS 和文本 LAAL 除外） | 文本 LAAL 读 `EO/crf/t_eval/<文本run>/textlat_chunk_<文本run>.json`，没有发布，缺时这一项为空；`alieval_paper_json` 用 `soundfile` 统计 `data/alimeeting_eval_si_v1/session_audio/near_mix/*.wav` 的时长，要另外下载 `mist/alimeeting_session_audio`（1.72 GB）并解包 |
+| 8.9 `factorial_paper_json`；7.12 节的 `wallclock_paper_json` | 前者能；后者不能 | 计算时间回放和因果性检查要 GPU 重跑，`EO/v11_paper/wallclock.json` 在 git 里 |
+| 第 9 节表格、第 10 节 PDF | 能 | 生成链本身就是 CPU 脚本 |
+
+**从 `hyp.jsonl` 重算重叠研究的分数**（重构；两条命令是 `after_v8.py` 的第二、三步，合并分片的第一步因为 `hyp.jsonl` 已存在会跳过）。`rescore_existing.py` 对已有的输出文件直接跳过，所以解包时先排除 `scores_ov2/`，作者的分数另放一处用来比较；它还要旧的在线窗口，多下一个 `mist/online_v6_windows`（2.78 GB，只取窗口文件）：
+
+```bash
+hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_train --include "mist/online_v6_windows*"
+tar -xf hf_train/mist/online_v6_windows-00000.tar --wildcards '*.jsonl' '*.json'
+zstd -dc hf_train/mist/overlap_study-00000.tar.zst | tar -xf - --exclude='*/scores_ov2/*'
+mkdir -p ref_ov2 && zstd -dc hf_train/mist/overlap_study-00000.tar.zst | tar -xf - -C ref_ov2 --wildcards '*/scores_ov2/*'
+python reports/gstar_si_v8/rescore_existing.py --jobs 24
+cp -rn ref_ov2/eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/scores_ov2/. eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/scores_ov2/
+cd paper/gstar_si_v8 && python scripts/make_tables_v8.py
+```
+
+`rescore_existing.py` 只为 bundle 里有 `hyp.jsonl` 的 6 个系统重算（`tasks()` 跳过不存在的旧系统）；`cp -rn` 只把其余旧系统的作者分数补进来，不覆盖重算的结果。重算的文件可以和 `ref_ov2/` 下的同名文件直接比较（`<集合>_on_S2dl*.json`、`<集合>_on_<集合>_S2dlnosd*.json`）。这一步也能回答 12.5 节“`scores_ov2/` 是哪个脚本写的”的问题。
+
+**路线 C 做不到的**（都列在 12.1 节）：UTMOS、SIM、第二识别器（要 wav）；COMET（要 GPU，或者作者的 `comet/` 输出）；固定偏移、预算扫描、quality-only 对照的语音侧数字（这些 run 的 Talker 结果不在 bundle 里）；锁定测试集的文本 LAAL；计算时间回放和因果性检查。
 
 ---
 
@@ -334,6 +446,7 @@ RealSI、ACL 60/60 和 AliMeeting 只作测试集，任何时候都不能用于�
 | `EO/talker_crf/rows/{plem,bon}.pt.json`、`EO/talker_crf/rows_en2zh/*.pt.json`、`EO/talker_crf/v21_check1/{zh2en,en2zh}.json`、`EO/crf/sched_{v1,en2zh_v1}/summary.json` | CRF 训练行和 A′ 调度文件的统计（行本身在 HF bundle 里）。 |
 | `data/ami_multispk_si_v1/{meetings.json,zh_mix_v6/exclude.jsonl,tools/ami_verify_audio.py,tools/ami_coverage.py}`、`data/ami_multispk_si_v1/e2e_gstar_stream_bidir_v2/rows_train.jsonl.manifest.json`、`data/alimeeting_si_v1/meetings.json`、`data/diarist_alimeeting_refs_v1/SOURCE{,_dev}.md` | AMI 划分、v6 排除表、检查脚本、deadline Thinker 行文件的 manifest、AliMeeting 会议表、DiariST 参考的下载记录。 |
 | `paper/gstar_si_v14/scripts/*.py`、`paper/gstar_si_v22/build.out` | 表格生成链要导入的旧版本脚本；参考编译日志。 |
+| `EO/crf/train/{crf_v2p_20261110T075131Z,en2zh_v2p_20261112T204539Z}/args.json`、`EO/talker_crf/rows_budget/*.pt.json`、`EO/e8_xtranslator/level_gain_v1.json`、`docs/reproduce/artifacts/mist/paper/gstar_si_v8/scripts/*.py` | 2026-12-20 补进 git：A′ 实际生效的参数、预算扫描行的统计、X-Translator 增益（`e8_level_queue.py` 读这个路径）、重叠研究打分要导入的 20 个脚本（用 `cp -rn docs/reproduce/artifacts/mist/paper .` 放回原位）。 |
 
 ### 2.3 克隆里没有的：数据
 
@@ -346,10 +459,12 @@ RealSI、ACL 60/60 和 AliMeeting 只作测试集，任何时候都不能用于�
 | AMI 中文译文、译文的合成语音及其质检结果、中文重配音会议、diarizer 后验、全部行文件和参考窗口 | 来自仓库之外的一条内部流水线（5.2 节）和第 5 节的构建；现在都在 HF 数据集 `happyjason/simul-s2st-ami-zh`（R.1 节） | `$D/shards/target_ihm_en_zh/`、`$D/annotations/ihm_all/`、`$D/index/`、`$D/session_audio/zh_mix_v8/`、`$D/diar/`、`$D/e2e_*` |
 | AMI 逐句 16 kHz 源音频（`$D/shards/source_ihm`） | 没有上传；它只是 `edinburghcstr/ami` 的 `ihm` 配置转成 16 kHz 单声道，只在 5.4 节第 1 步切窗口音频时用到，而切好的窗口音频已在 HF bundle `mist/ami_window_audio` 里 | `$D/shards/source_ihm` |
 | 切好的窗口音频（训练行和 A′ 调度引用） | HF 数据集 `happyjason/simul-s2st-train-data` 的 bundle `mist/ami_window_audio` | `$D/{e2e_v0,e2e_gstar_v1,e2e_gstar_zh2en_v1}/audio/` |
-| 在线解码窗口（dev、test、train16、锁定测试集），带音频和后验 | 同一数据集的 bundle `mist/windows` | `EO/data/windows_*` |
+| 在线解码窗口（dev、test、train16、锁定测试集），带音频和后验 | 同一数据集的 bundle `mist/windows`；Zh→En dev 的 chunk 窗口在 `mist/windows_extra` | `EO/data/windows_*`、`EO/detector_v1/windows_chunk_v1/`、`EO/joint/windows_zh2en_chunk_dev5/` |
+| 重叠研究的旧在线窗口 | bundle `mist/online_v6_windows` | `data/online_v6_20261031/` |
 | 单说话人训练行的音频（UniST） | 原始来源是 Hugging Face 数据集 `cmots/UniST`（CC-BY-NC-4.0；仓库 `README.md` 里有链接）；行文件引用的 79,704 条已解码成 FLAC，在 bundle `shared/stage_a_source_subset` 里 | `data/processed/simul_uniss_subsecond_v1/pilot_15shard/`（行文件里是绝对路径，见 R.2 第 4 步） |
-| AliMeeting `Test_Ali`、`Eval_Ali` | OpenSLR 119 | `data/raw/alimeeting/Test_Ali`、`data/raw/alimeeting/Eval_Ali` |
-| AliMeeting 的人工英文参考（DiariST 发布） | DiariST 项目发布的 `test.txt`、`dev.txt`（CC BY-SA 4.0）。下载地址和 sha256 记录在 `data/diarist_alimeeting_refs_v1/SOURCE.md`、`SOURCE_dev.md`（这两个文件已在 git 里） | `data/diarist_alimeeting_refs_v1/` |
+| AliMeeting `Test_Ali`、`Eval_Ali`（原始数据） | OpenSLR 119；只在从头重建下一行的目录时需要 | `data/raw/alimeeting/Test_Ali`、`data/raw/alimeeting/Eval_Ali` |
+| 由 AliMeeting 构建的测试目录（会议表、`utts/`、后验、机器翻译参考及审计、参考窗口、会议音频） | bundle `mist/alimeeting_refs`（文本和后验）和 `mist/alimeeting_session_audio`（`session_audio/near_mix`）；构建步骤见 5.10、5.11 节 | `data/alimeeting_si_v1/`、`data/alimeeting_eval_si_v1/` |
+| AliMeeting 的人工英文参考（DiariST 发布）和对齐后的参考窗口 | DiariST 项目发布的 `test.txt`、`dev.txt`（CC BY-SA 4.0），下载地址和 sha256 记录在 `data/diarist_alimeeting_refs_v1/SOURCE.md`、`SOURCE_dev.md`（已在 git 里）；这两个文件和对齐结果 `windows_*_human.jsonl` 都在 bundle `mist/alimeeting_refs` 里 | `data/diarist_alimeeting_refs_v1/` |
 
 ### 2.4 克隆里没有的：模型
 
@@ -370,7 +485,7 @@ RealSI、ACL 60/60 和 AliMeeting 只作测试集，任何时候都不能用于�
 | SeamlessStreaming（约 7.5 GB） | 基线 | Hugging Face `facebook/seamless-streaming`，commit `82746da73c2927b962e53ad2f723babf1ae0e0b5` | `$J/models/seamless-streaming` |
 | X-Translator 的五个模型（约 23 GB） | 基线 | Hugging Face `NiuTrans/LMT-60-8B`（`c77b9bf3`）、`Qwen/Qwen3-ASR-1.7B`（`7278e1e7`）、`XRXRX/X-Voice`（`7f24fe77`，CC-BY-NC-4.0）、`charactr/vocos-mel-24khz`；ModelScope `iic/speech_campplus_sv_zh-cn_16k-common` | `$J/models/xtranslator/{LMT-60-8B,Qwen3-ASR-1.7B,X-Voice,vocos-mel-24khz,campplus}` |
 | Qwen2.5-1.5B-Instruct | AMI 英文参考的规范化 | Hugging Face `Qwen/Qwen2.5-1.5B-Instruct` | `$R/pretrained_models/Qwen2.5-1.5B-Instruct` |
-| Hy-MT2-30B-A3B-FP8 | AliMeeting 的机器翻译参考（只用于重叠研究和数据表） | 腾讯 Hy-MT2；作者没有记录公开 id | 路径写死在 `U/data_clean/translate_zh2en_refs.py` 的 `MODEL=`，指向一个内部共享文件系统，需要改 |
+| Hy-MT2-30B-A3B-FP8 | AliMeeting 的机器翻译参考（只用于重叠研究和数据表） | 腾讯 Hy-MT2；作者没有记录公开 id | 路径写死在 `U/data_clean/translate_zh2en_refs.py` 的 `MODEL=`，指向一个内部共享文件系统，需要改。它的输出 `refs.jsonl` 已在 bundle `mist/alimeeting_refs` 里，用发布的数据复现时不需要这个模型 |
 
 所有训练出来的检查点（Thinker、A′、PA Talker 等）不在克隆里，但已经放在 Hugging Face 模型仓库 `happyjason/simul-s2st-checkpoints`（R.1 节），包括基础 Talker T1c；也可以按第 6 节重新训练（T1c 的训练不在本指南里，见 12.4 节）。
 
@@ -387,7 +502,7 @@ RealSI、ACL 60/60 和 AliMeeting 只作测试集，任何时候都不能用于�
 
 ### 2.6 Hugging Face 上的权重和数据
 
-作者自训的模型、AMI 中文数据和训练数据分别在 `happyjason/simul-s2st-checkpoints`、`happyjason/simul-s2st-ami-zh`、`happyjason/simul-s2st-train-data` 三个仓库。内容、大小、下载和放置命令见开头的“复现路线（推荐）”（R.1–R.3 节）。合并后的 66 GB Thinker 没有上传，用 LoRA 和公开的 Qwen3-Omni 按 R.3 的 A3 重建。
+作者自训的模型、AMI 中文数据和训练数据分别在 `happyjason/simul-s2st-checkpoints`、`happyjason/simul-s2st-ami-zh`、`happyjason/simul-s2st-train-data` 三个仓库。内容、大小、下载和放置命令见开头的“复现路线（推荐）”（R.1–R.5 节）。合并后的 66 GB Thinker 没有上传，用 LoRA 和公开的 Qwen3-Omni 按 R.3 的 A3 重建。
 
 ---
 
@@ -672,7 +787,7 @@ python -m experiments.mist_w3po_v1.data.chunk_windows_set --set zh2en|ali --base
 python -m experiments.mist_w3po_v1.data.chunk_windows_en2zh --base-win <En→Zh 的窗口> --out <目录> [--dev5 <文件>]
 ```
 
-输出是 `EO/data/windows_test_c2g06_chunk_v1/{zh2en,ali}/windows_dev_online.jsonl`、`EO/data/windows_test_en2zh_c2g06_chunk_v1/windows_dev_online.jsonl` 和 `EO/data/windows_en2zh_c2g06_chunk_v1/`（文件名里的 `dev` 是历史遗留，内容是测试窗口）。Zh→En dev 的 chunk 窗口在 `EO/detector_v1/windows_chunk_v1`（4.6 MB），它的 dev5 子集在 `EO/joint/windows_zh2en_chunk_dev5`（0.7 MB）；这两个目录不在 HF bundle `mist/windows` 里（12.1 节），dev 的延迟（`tab:decompfull` 的 dev 列、7.6 节 dev 阶段的语速比较）要用。
+输出是 `EO/data/windows_test_c2g06_chunk_v1/{zh2en,ali}/windows_dev_online.jsonl`、`EO/data/windows_test_en2zh_c2g06_chunk_v1/windows_dev_online.jsonl` 和 `EO/data/windows_en2zh_c2g06_chunk_v1/`（文件名里的 `dev` 是历史遗留，内容是测试窗口）。Zh→En dev 的 chunk 窗口在 `EO/detector_v1/windows_chunk_v1`（4.6 MB），它的 dev5 子集在 `EO/joint/windows_zh2en_chunk_dev5`（0.7 MB）；这两个目录在 HF bundle `mist/windows_extra` 里（不在 `mist/windows` 里），dev 的延迟（`tab:decompfull` 的 dev 列、7.6 节 dev 阶段的语速比较）要用。
 
 解码和打分脚本通过 `M/scripts/joint_lib.sh` 第 22–39 行的变量找到这些文件：
 
@@ -685,7 +800,7 @@ python -m experiments.mist_w3po_v1.data.chunk_windows_en2zh --base-win <En→Zh 
 | `RT_ALI` | `data/diarist_alimeeting_refs_v1/windows_test_ref_human.jsonl` |
 | `RE_TEST` | `$D/e2e_gstar_v1/windows_test_ref.jsonl` |
 
-两个手工步骤没有脚本：Zh→En 的 dev5 窗口文件（1,092 个窗口）和它的 chunk 副本是按 5 个会议 id 过滤出来的，只有一个 README 记了这件事。
+两个手工步骤没有脚本：Zh→En 的 dev5 窗口文件（1,092 个窗口）和它的 chunk 副本是按 5 个会议 id 过滤出来的，只有一个 README 记了这件事（`EO/joint/windows_zh2en_chunk_dev5/README`，在 bundle `mist/windows_extra` 里）。
 
 ### 5.10 AliMeeting 测试集和参考
 
@@ -700,6 +815,7 @@ python3 reports/gstar_si_v9/align_diarist_refs.py
 
 - `ali_mt` 是 `translate_zh2en_refs --items data/alimeeting_si_v1/mt_items.jsonl --out data/alimeeting_si_v1/refs.jsonl`，用 Hy-MT2 贪心解码；模型路径写死，需要改（2.4 节）。
 - `ali_windows` 是 `build_alimeeting_test audit` 然后 `build_alimeeting_test windows`，写出 `data/alimeeting_si_v1/windows_test_ref.jsonl`（4,243 个窗口，7.49 小时）。这份机器翻译参考只用于重叠研究和数据表里 AliMeeting 的一行。
+- 这一节三步的全部产物（`data/alimeeting_si_v1` 去掉 `audio/` 和日志的部分、`data/diarist_alimeeting_refs_v1`）都在 bundle `mist/alimeeting_refs` 里，会议音频在 `mist/alimeeting_session_audio` 里，用发布的数据时不需要重做（R.2 第 3 步）；5.11 节的 `data/alimeeting_eval_si_v1` 同样在这两个 bundle 里。
 - 主表、消融和其他所有 AliMeeting 结果用的是人工参考：第 3 步读 `data/diarist_alimeeting_refs_v1/test.txt`，写 `windows_test_ref_human.jsonl`、`windows_test_fullref_human.jsonl` 和 `align_report.json`（16,358 条全部匹配；4,243 个窗口里有 9,730 条计分的话语）。
 
 ### 5.11 锁定测试集（`Eval_Ali` 的 8 场）
@@ -894,7 +1010,7 @@ CUDA_VISIBLE_DEVICES=$CARDS $PY -m torch.distributed.run --nproc_per_node $N --m
   --prefetch 1 --empty-cache 0 --tok-budget 32000 --mem-cap-gib 120 ${EXTRA}
 ```
 
-实际生效的全部参数记在 `EO/crf/train/<run>/args.json`（两个 run 的都已读过，不在 git 里，12.1 节），和下面的描述一致。`M/crf/train_crf_sft.py` 的默认值补全了其余设置：基座是 Zh→En 单方向同传 Thinker 的合并模型，调度文件是 `EO/crf/sched_v1`，种子 20261109，学习率 1e-4 到 1e-5，预热 50 步，每步 64 行，LoRA 32 / 64，后验扰动 0.2。Zh→En 用第 3000 步（`joint_lib.sh` 里的 `APRIME_CK`）。
+实际生效的全部参数记在 `EO/crf/train/<run>/args.json`（两个 run 的都已读过，2026-12-20 加入 git），和下面的描述一致。`M/crf/train_crf_sft.py` 的默认值补全了其余设置：基座是 Zh→En 单方向同传 Thinker 的合并模型，调度文件是 `EO/crf/sched_v1`，种子 20261109，学习率 1e-4 到 1e-5，预热 50 步，每步 64 行，LoRA 32 / 64，后验扰动 0.2。Zh→En 用第 3000 步（`joint_lib.sh` 里的 `APRIME_CK`）。
 
 En→Zh 的出处是 `M/scripts/en2zh_train_thinker.sh`，在 4 张卡上运行：
 
@@ -925,7 +1041,7 @@ A′ 的检查点（`CKPT = eval_outputs/mist_w3po_v1/crf/train/crf_v2p_20261110
 --cand-speeds 0,2 --cand-k 4 --dump-cands --cand-cover
 ```
 
-输出是 `SPD/train16_crf_v2p_s3000_finalpost_c2g06/talker_cands/cands_*.jsonl`（8 个文件，共 107 MB；旁边还有 `part_*.jsonl` 和每个候选的 wav，wav 共约 3.6 GB，`talker_rows` 不读 wav）。
+输出是 `SPD/train16_crf_v2p_s3000_finalpost_c2g06/talker_cands/cands_*.jsonl`（8 个文件，共 107 MB；旁边还有 `part_*.jsonl` 和每个候选的 wav，wav 共约 3.6 GB，`talker_rows` 不读 wav）。除 wav 外的这些文件、`talker_in/` 和 (a) 的解码 `$DEC/train16_crf_v2p_s3000_finalpost_c2g06/` 都在 bundle `mist/decode_outputs` 里，所以可以跳过 (a)(b) 直接做 (c)（R.4 的 B2 第 5 步）。
 
 `--stage sample` 的运行目录写死在同一脚本第 283 行（`SAMPLE_RUN = "logs/mist_w3po_v1/talker_crf_v1/sample"`，后面的 `precheck` 阶段读它），所以命令是（重建，按文档字符串的 `traindec` 形式换阶段名和目录）：
 
@@ -933,7 +1049,7 @@ A′ 的检查点（`CKPT = eval_outputs/mist_w3po_v1/crf/train/crf_v2p_20261110
 python experiments/mist_w3po_v1/scripts/talker_crf_orch.py --stage sample --run logs/mist_w3po_v1/talker_crf_v1/sample [--dry]
 ```
 
-这个阶段除了训练会议，还在 dev5 上采样一遍（给 v22 不用的 precheck 用），它的第一个作业 `dev5_hyp` 要读 A′ 在 Zh→En dev 上的解码 `$DEC/dev_crf_v2p_s3000_finalpost_s8_c2g06/hyp.jsonl`（第 184、263 行；4.6 MB，不在克隆和 HF 里，由 `M/scripts/c2_dev_orch.py --win <windows_zh2en_c2g06_v1 的 dev 窗口> --name dev_crf_v2p_s3000_finalpost_s8_c2g06 --talker-var c1+b1+s2 ...` 产生）。dev5 这条链失败不影响训练会议的 8 个采样作业（它们只依赖 `traindec` 的 `sprep`），但编排器最后会把它记成失败；要让它干净地结束，先把这个文件补上（12.1 节）。
+这个阶段除了训练会议，还在 dev5 上采样一遍（给 v22 不用的 precheck 用），它的第一个作业 `dev5_hyp` 要读 A′ 在 Zh→En dev 上的解码 `$DEC/dev_crf_v2p_s3000_finalpost_s8_c2g06/hyp.jsonl`（第 184、263 行；4.6 MB，在 bundle `mist/decode_outputs` 里，由 `M/scripts/c2_dev_orch.py --win <windows_zh2en_c2g06_v1 的 dev 窗口> --name dev_crf_v2p_s3000_finalpost_s8_c2g06 --talker-var c1+b1+s2 ...` 产生）。dev5 这条链失败不影响训练会议的 8 个采样作业（它们只依赖 `traindec` 的 `sprep`），但编排器最后会把它记成失败；要让它干净地结束，先从 bundle 解出这个文件。
 
 En→Zh 用 `M/scripts/en2zh_talker_orch.py`，两个阶段相同，命令改写成 En→Zh（`--thinker` 换成 En→Zh 单方向同传 Thinker，Talker 输入用 `--session ihm_mix --diar nemotron_lowlat --sep ''`，打分服务加 `--lang zh`），没有 dev5 部分。`sample` 阶段必须给 `--traindec-run`。作者的调用（`M/scripts/en2zh_after_select.sh` 第 134–140 行，其中 `E=logs/mist_w3po_v1/en2zh`、`TN=train16_en2zh_v2p_20261112T204539Z_s02000`、`PORT0` 默认 18900）：
 
@@ -945,7 +1061,7 @@ python experiments/mist_w3po_v1/scripts/en2zh_talker_orch.py --stage sample --ru
   --traindec-run logs/mist_w3po_v1/en2zh/traindec --scorer-port0 18900
 ```
 
-En→Zh 的候选是 `SPD/$TN/talker_cands/cands_*.jsonl`（8 个文件共 180 MB，wav 约 5.1 GB）。
+En→Zh 的候选是 `SPD/$TN/talker_cands/cands_*.jsonl`（8 个文件共 180 MB，wav 约 5.1 GB）；和 Zh→En 一样，除 wav 外的候选、`talker_in/` 和 `$DEC/$TN/` 都在 bundle `mist/decode_outputs` 里。
 
 作者是通过 `M/scripts/en2zh_after_select.sh`（`RUN=<A′ 的 run id> TALKER_CARDS=0,1,2,3 bash experiments/mist_w3po_v1/scripts/en2zh_after_select.sh`）一次跑完 En→Zh 的 (a)(b)(c) 和 6.8 节的训练的。这个脚本先等 `logs/mist_w3po_v1/en2zh/thinker_selection.json`（A′ 的检查点选择），还要做 dev 解码和占卡，那些文件不在克隆里，所以建议按这里拆开的步骤运行。
 
@@ -964,7 +1080,7 @@ $PY -m experiments.mist_w3po_v1.talker.talker_rows --mode plem --lang cmn --unit
   --out eval_outputs/mist_w3po_v1/talker_crf/rows_en2zh/plem_$TN.pt
 ```
 
-用来核对的统计（每个 `.pt` 旁边的 `.pt.json`，主设置和 quality-only 的已在 git 里，全部在 HF bundle `mist/talker_crf_rows` 里）：
+用来核对的统计（每个 `.pt` 旁边的 `.pt.json`，主设置、quality-only 和预算扫描的都已在 git 里，也都在 HF bundle `mist/talker_crf_rows` 里）：
 
 | 方向 | 流 | 块 | 训练行 | λ* | 预算（s） |
 |---|---|---|---|---|---|
@@ -1250,7 +1366,7 @@ python experiments/s2st_baselines_v1/xtranslator_multispk/gate_stats.py <输出.
 ```
 
 得到 AMI Zh→En 的 g = 1.8083（m_dev 0.0553），AMI En→Zh 的 g = 2.1567（m_dev 0.04637），AliMeeting 的 g = 1。
-`e8_level_queue.py` 第 77 行从 `EO/e8_xtranslator/level_gain_v1.json` 读增益；克隆里这个路径没有文件，要么重新算，要么把 `reports/mist_w3po_v1/e8_xtranslator_results/level_gain_v1.json` 拷过去。
+`e8_level_queue.py` 第 77 行从 `EO/e8_xtranslator/level_gain_v1.json` 读增益；这个文件已在 git 里（2026-12-20 加入，和 `reports/mist_w3po_v1/e8_xtranslator_results/level_gain_v1.json` 逐字节相同），也可以用上面的命令重新算。
 
 启动脚本：`bash experiments/s2st_baselines_v1/xtranslator_multispk/start_e8.sh`（不加增益，三个集合，run 名 `jtest_{ami,en,ali}_xtranslator_default`）和 `start_e8_level.sh`（加增益，两个 AMI 集合，run 名 `jtest_{ami,en}_xtranslator_level`）。
 主表用的是 `jtest_ami_xtranslator_level`、`jtest_en_xtranslator_level`、`jtest_ali_xtranslator_default`；两个 AMI 集合不加增益的结果在附录里。
@@ -1274,7 +1390,7 @@ python experiments/s2st_baselines_v1/xtranslator_multispk/gate_stats.py <输出.
 
 ### 7.11 重叠研究的解码
 
-重叠研究只比文本，用的是更早的解码器和更早的一批在线窗口（`data/online_v6_20261031/`，由 `reports/gstar_si_v6/build_online_windows.py --set en2zh|zh2en|ali --out <目录>` 构建，关窗静音是 1.0 s 而不是 0.6 s）。
+重叠研究只比文本，用的是更早的解码器和更早的一批在线窗口（`data/online_v6_20261031/`，由 `reports/gstar_si_v6/build_online_windows.py --set en2zh|zh2en|ali --out <目录>` 构建，关窗静音是 1.0 s 而不是 0.6 s）。作者的这批窗口在 bundle `mist/online_v6_windows` 里，六个系统的最终 `hyp.jsonl` 在 bundle `mist/overlap_study` 里；只想复核打分和表格时不必重新解码（R.5 节）。
 
 **说话人盲一侧。** 出处：作业文件 `reports/gstar_si_v8/jobs/b3b4c1_r.json`、`b3b4c1.json`，AliMeeting 的重跑在 `ali_nosd_s0_b16.json`、`ali_nosd_s1_resume.json`。例如：
 
@@ -1290,7 +1406,7 @@ CUDA_VISIBLE_DEVICES=$CVD PYTHONPATH=.:third_party/Megatron-LM $PY -m experiment
 
 **带说话人 token 一侧。** 用 6.3 节的两个单方向同传 Thinker，分两批解码：一部分会议在 `reports/gstar_si_v6/make_v6_jobs.py` 的队列里（模块 `gstar_si_stream_online_v6`），其余窗口在 `reports/gstar_si_v7/make_v7_jobs.py p1` 里（`--policy wait --window 1 --post-key lowlat --batch 32 --max-gib 34`），由 `reports/gstar_si_v7/after_v7.sh` 合并到 `eval_outputs/uniss_qwen3_omni_v1/gstar_v7_20261101/on_<集合>_S2dl_full/hyp.jsonl`。v6 那一批经过多次重启，最终结果出自哪一次没有查清（12.5 节）。
 
-**合并和打分**：`python reports/gstar_si_v8/after_v8.py`（8.6 节）。
+**合并和打分**：`python reports/gstar_si_v8/after_v8.py`（8.6 节）。v6 那一批到底用了哪一次尝试仍然没有查清，但发布的 `on_<集合>_S2dl_full/hyp.jsonl` 就是作者打分时用的合并结果（`scores_ov2/<集合>_on_S2dl.json` 里记录的 `hyp` 正是这个文件，文件时间也早于分数文件），所以从它开始打分不受这个问题影响。
 
 ### 7.12 因果性检查和计算时间回放
 
@@ -1429,6 +1545,8 @@ python reports/gstar_si_v8/after_v8.py
 
 `rescore_existing.py` 用 `sys.path.insert` 从 `paper/gstar_si_v8/scripts` 导入 `systems_v7`，`after_v8.py` 调用 `paper/gstar_si_v8/scripts/make_tables_v8.py`。`paper/gstar_si_v8` 在作者机器上是一个嵌套的 git 仓库，没有进主仓库；这 20 个脚本已原样放进补充文件，在仓库根目录运行 `cp -rn docs/reproduce/artifacts/mist/paper .` 放回原位即可，不需要改路径。
 
+不重新解码、只用发布的 `hyp.jsonl` 或 `scores_ov2/` 的做法见 R.5 节（C3 后面的“从 `hyp.jsonl` 重算重叠研究的分数”）；那里直接运行 `after_v8.py` 的后两步，因为 `after_v8.py` 把解释器写死成作者的 `uniss-eval` 路径。
+
 显著性由 `make_tables_v8.py` 计算：会议级符号翻转检验，10,000 次自助重采样（带一个解码噪声项），`default_rng(20261103)`，12 个对比做 Holm 校正。
 
 ### 8.7 DiariST 官方指标
@@ -1440,7 +1558,7 @@ python -m experiments.mist_w3po_v1.evaluation.diarist_eval extra --sub test --ke
 
 出处：模块的文档字符串和 `reports/mist_w3po_v1/diarist_eval_results.zh-CN.md` 第 5 节。`all` 用官方的 `generate_data_json.py` 生成参考、转换假设、原样运行官方的 `diarist/scoring/eval.py`。
 我们的输出按 DiariST 的 mini-session 切开：每个片段的会议时刻是窗口起点加片段起点，归到包含这个时刻的 mini-session（重叠处归后一个）。测试 195 个 mini-session，dev（即 `Eval_Ali` 的 8 场）76 个。
-输出是 `EO/diarist_eval/diarist_eval_v1.json`（已在 git 里）和 `diarist_eval_v1_extra_jtest_ali_xtranslator_default.json`（X-Translator 一行需要，不在 git 里）。DiariST 论文里已发表的几行数字写死在表格生成脚本的 `PUBLISHED` 里。
+输出是 `EO/diarist_eval/diarist_eval_v1.json`（已在 git 里）和 `diarist_eval_v1_extra_jtest_ali_xtranslator_default.json`（X-Translator 一行需要，也已在 git 里）。DiariST 论文里已发表的几行数字写死在表格生成脚本的 `PUBLISHED` 里。
 
 ### 8.8 播放队列 CRF 的 CPU 检查
 
@@ -1455,7 +1573,7 @@ python -m experiments.mist_w3po_v1.talker.grid_sensitivity --cands '<glob>' --wi
 python -m experiments.mist_w3po_v1.talker.v21_rate_structure --cands '<glob>' --win <训练窗口> --out <json> [--units char]
 ```
 
-已有的输出：`EO/talker_crf/v23_local/{precheck,grid}_{zh2en,en2zh}.json`（在 git 里）和 `EO/talker_crf/v21_check1/{zh2en,en2zh}.json`（不在 git 里）。
+已有的输出：`EO/talker_crf/v23_local/{precheck,grid}_{zh2en,en2zh}.json`（在 git 里）和 `EO/talker_crf/v21_check1/{zh2en,en2zh}.json`（也在 git 里）。这些检查读的候选文件在 bundle `mist/decode_outputs` 里（`EO/speech/<训练会议 run>/talker_cands/`，两个 run 名见 6.7 节），训练窗口在 `mist/windows` 里；不用 GPU 时按 R.5 的 C1 下载即可。
 
 ### 8.9 汇总分析和统计检验
 
@@ -1484,9 +1602,9 @@ python -m experiments.mist_w3po_v1.talker.v21_rate_structure --cands '<glob>' --
     --extra "cascade=Cascade:ami=jtest_ami_cascade$T,jtest_ami_cascade${T}_tts2;en=jtest_en_cascade$T,jtest_en_cascade${T}_tts2;ali=jtest_ali_cascade$T,jtest_ali_cascade${T}_tts2" \
     --extra "~xtraw=X-Translator (no gain):ami=jtest_ami_xtranslator_default;en=jtest_en_xtranslator_default"
   ```
-- `v11_factorial_analysis` 的 `--rows` 完整列表没有逐字记录，但 `factorial_test_v1.json` 里每一行都记了它读的两个 run，由此可以还原（重建）：`--sets ami ali en --rows R0:__t1c R1:__rlt1c R2:__rlc1s2 R3:__rlc1b1s2 'R3p:__rlc1b1s{N}' R4:__rlplemk1 R5:__rlplem R6:__rlplemf --shift-z 8 --shift-e 8 --out <新 json>`。`R6`（`__rlplemf`，一个 v22 不用的“限制停顿的 PA Talker”）不在 Holm 族里，它的 Talker 也没有发布；复现时去掉 `R6:__rlplemf`：各行的点估计和符号翻转检验的 p 值不变，只少了 `R6-R5` 这一个对比；但三个集合共用一个 `default_rng(20261114)`，少了 `R6-R5` 的自助重采样后，`ali`、`en` 两个集合的 95% 区间会有很小的差别。行名和后缀的对应见 8.3 节末尾。出处：模块文档字符串和 `reports/mist_w3po_v1/v11_p01_factorial_results.zh-CN.md`。
+- `v11_factorial_analysis` 的 `--rows` 完整列表没有逐字记录，但 `factorial_test_v1.json` 里每一行都记了它读的两个 run，由此可以还原（重建）：`--sets ami ali en --rows R0:__t1c R1:__rlt1c R2:__rlc1s2 R3:__rlc1b1s2 'R3p:__rlc1b1s{N}' R4:__rlplemk1 R5:__rlplem R6:__rlplemf --shift-z 8 --shift-e 8 --out <新 json>`。`R6`（`__rlplemf`，一个 v22 不用的“限制停顿的 PA Talker”）不在 Holm 族里，它的 Talker 也没有发布；复现时去掉 `R6:__rlplemf`：各行的点估计和符号翻转检验的 p 值不变，只少了 `R6-R5` 这一个对比；但三个集合共用一个 `default_rng(20261114)`，少了 `R6-R5` 的自助重采样后，`ali`、`en` 两个集合的 95% 区间会有很小的差别。走路线 C（R.5 节）时不用去掉：R6 在 AMI Zh→En 和 AliMeeting 上的解码和 Talker 结果都在 bundle `mist/decode_outputs` 里（En→Zh 的 R6 当时就没有跑），保留它，自助重采样的随机数顺序就和作者的相同。行名和后缀的对应见 8.3 节末尾。出处：模块文档字符串和 `reports/mist_w3po_v1/v11_p01_factorial_results.zh-CN.md`。
 - `v22_analysis` 的 `--crf` 参数指的是一个只在 dev 上试过、没有被采用的选择方式；`v22_run.sh` 里 `$CH` 是 dev 阶段的结论，没有胜出者时是 `none`。
-- `post_review_v10_analysis` 的文档字符串里还列了两个 v22 不用的系统（`m0`、`m`）；它需要这些系统的延迟文件才能原样运行（12.5 节）。
+- `post_review_v10_analysis` 的文档字符串里还列了两个 v22 不用的系统（`m0`、`m`）；它需要这些系统的延迟文件才能原样运行（12.5 节）。这两个系统的 run 在 bundle `mist/decode_outputs` 里，延迟文件可以按 R.5 的 C2 末尾在 CPU 上重建。
 - `alieval_analysis` 会导入 `paper/gstar_si_v10/scripts` 下的表格代码（已跟踪）。
 
 ---
@@ -1594,29 +1712,38 @@ v22 的 `main.tex` 实际 `\input` 的表和图如下。`generated/` 下还有�
 
 ## 12. 复现缺口
 
-这一节如实列出只凭克隆和 Hugging Face 上的三个仓库做不到的事。文件是否在 git 里都用 `git ls-files --error-unmatch <路径>` 逐个查过（2026-12-20），HF 上的内容按仓库文件列表和 `scripts/hf/` 下的打包脚本核对。
+这一节如实列出只凭克隆和 Hugging Face 上的三个仓库做不到的事。文件是否在 git 里都用 `git ls-files --error-unmatch <路径>` 逐个查过（2026-12-20），HF 上的内容按仓库文件列表、各 bundle 的 `.index.tsv` 和 `scripts/hf/` 下的打包脚本核对。
 
 ### 12.1 不在 git、也不在 Hugging Face 上的文件
 
-和指南一起加入 git 的小文件见 2.2 节；Hugging Face 三个仓库的内容见 R.1 节。下表是复现仍然需要、但两处都没有的文件，都在作者的磁盘或备份存储上，大小单位是字节。“建议”一列说明补到哪里最合适。
+和指南一起加入 git 的小文件见 2.2 节；Hugging Face 三个仓库的内容见 R.1 节。
+
+**2026-12-20 已补齐的缺口。** 下面这些文件以前列在本节，现在已经发布（HF bundle 的文件清单按各自的 `.index.tsv` 核对过，git 里的按 `git ls-files` 核对过）：
+
+| 以前的缺口 | 现在在哪里 |
+|---|---|
+| `data/alimeeting_si_v1/` 和 `data/alimeeting_eval_si_v1/` 的会议表、`utts/`、`diar/`、`post/`、`mt_items.jsonl`、Hy-MT2 参考 `refs.jsonl`、`refs_audit.json`、参考窗口、`windows_summary.json`（`Test_Ali` 的参考窗口按 Hy-MT2 的审计结果剔除话语，以前克隆者不能逐条重建） | bundle `mist/alimeeting_refs` |
+| 两个 AliMeeting 目录的会议音频 `session_audio/near_mix` | bundle `mist/alimeeting_session_audio` |
+| `data/diarist_alimeeting_refs_v1/`：DiariST 的 `test.txt`、`dev.txt`，`RT_ALI` 和锁定测试集的人工参考窗口，`align_report*.json` | bundle `mist/alimeeting_refs` |
+| Zh→En dev 的 chunk 窗口 `EO/detector_v1/windows_chunk_v1/` 和它的 dev5 子集 `EO/joint/windows_zh2en_chunk_dev5/`（含 `README`） | bundle `mist/windows_extra` |
+| 重叠研究的旧窗口 `data/online_v6_20261031/` | bundle `mist/online_v6_windows` |
+| 重叠研究 6 个系统的最终 `hyp.jsonl` 和 `gstar_v8_20261103/scores_ov2/` | bundle `mist/overlap_study` |
+| 训练会议的 Talker 输入和候选 `EO/speech/train16_*/{talker_in/,talker_cands/*.jsonl}`、A′ 在训练会议上的解码 `EO/decode/train16_*/`、`EO/decode/dev_crf_v2p_s3000_finalpost_s8_c2g06/hyp.jsonl` | bundle `mist/decode_outputs` |
+| （原来列为可选）论文各 run 的解码文本：`$DEC/` 和 `$SPD/` 下除音频外的全部文件 | bundle `mist/decode_outputs`；例外见下表第一行 |
+| `EO/crf/train/{crf_v2p_20261110T075131Z,en2zh_v2p_20261112T204539Z}/args.json`、`EO/talker_crf/rows_budget/*.pt.json`、`EO/e8_xtranslator/level_gain_v1.json` | git |
+| `paper/gstar_si_v8/scripts/*.py`（20 个） | git 的 `docs/reproduce/artifacts/mist/`，用 `cp -rn docs/reproduce/artifacts/mist/paper .` 放回 |
+
+**仍然缺的文件。** 下表的文件复现仍然需要（或者能省掉 GPU 和音频），但 git 和 HF 都没有。大小单位是字节或注明；“建议”一列说明补到哪里最合适。
 
 | 文件 | 大小 | 谁需要它 | 建议 |
 |---|---|---|---|
-| `data/alimeeting_si_v1/{refs.jsonl,refs_audit.json,mt_items.jsonl,windows_test_ref.jsonl,windows_summary.json}` 和 `utts/`（20 个）、`diar/`（80 个） | 2,317,025 / 874 / 1,344,591 / 5,445,844 / 124；2,927,306；18,618,278 | `Test_Ali` 的 Talker 输入准备（`diar/nemotron_lowlat`）、`align_diarist_refs.py`、重叠研究和数据表的机器翻译参考。`refs.jsonl` 由不公开路径上的 Hy-MT2 生成，参考窗口按它的审计结果剔除话语，所以克隆者不能逐条重建 | 加进 HF 数据集（AliMeeting 是 CC BY-SA 4.0）；`session_audio/near_mix`（1,241,063,816，可由 `build_alimeeting_test prep` 从公开数据重建）可选 |
-| `data/alimeeting_eval_si_v1/{refs.jsonl,refs_audit.json,mt_items.jsonl,windows_test_ref.jsonl,windows_summary.json,meetings.json}`、`utts/`、`diar/` | 955,224 / 238 / 514,832 / 1,948,509 / 100；1,152,469；7,246,161 | 锁定测试集的 Talker 输入准备和对齐 | 同上；`session_audio/`（483,813,128）可选 |
-| `data/diarist_alimeeting_refs_v1/{test.txt,dev.txt,windows_test_ref_human.jsonl,windows_test_fullref_human.jsonl,windows_eval_ref_human.jsonl,windows_eval_fullref_human.jsonl,align_report.json,align_report_eval.json}` | 2,087,281 / 756,831 / 6,190,825 / 3,854,066 / 2,055,670 / 1,453,720 / 199 / 209 | `RT_ALI`（主表、消融、DiariST 表的 AliMeeting 参考）和锁定测试集的参考。两个 `.txt` 可以从 DiariST 重新下载，但 `windows_test_ref_human.jsonl` 依赖上一行的参考窗口 | 加进 HF 数据集（CC BY-SA 4.0） |
-| `eval_outputs/mist_w3po_v1/detector_v1/windows_chunk_v1/`、`eval_outputs/mist_w3po_v1/joint/windows_zh2en_chunk_dev5/`（含唯一记录手工过滤的 `README`） | 4,602,312 / 736,956 | Zh→En dev 的 chunk 协议延迟（`WZ_DEVC`、`WZ_DEV5C`）：`tab:decompfull` 的 dev 列、7.6 节 dev 阶段 | 加进 bundle `mist/windows` |
-| `data/online_v6_20261031/`（重叠研究的旧窗口：En→Zh 3,387、Zh→En 3,365、AliMeeting 2,837 个，带音频和后验） | 2,784,900,000（备份上的 `data_tar/data/online_v6_20261031.tar`，2,820,157,440；索引 `data_tar_index/UniSS/data/online_v6_20261031.index.tsv`） | 7.11 节重叠研究的解码 | 加进 train-data（一个新 bundle） |
-| `eval_outputs/mist_w3po_v1/speech/train16_crf_v2p_s3000_finalpost_c2g06/{talker_in/,talker_cands/*.jsonl}`、`.../train16_en2zh_v2p_20261112T204539Z_s02000/{talker_in/,talker_cands/*.jsonl}` | 5,993,323 + 127,392,497；9,170,075 + 212,718,757（不含候选 wav，wav 不需要） | 不重新采样就重建 CRF 行（6.7 节 (c)、预算扫描行）；8.8 节的 CPU 检查（`local_teacher`、`grid_sensitivity`、`v21_rate_structure`，论文方法一节的几句话） | 加进 bundle `mist/talker_crf_rows` |
-| `eval_outputs/mist_w3po_v1/decode/train16_crf_v2p_s3000_finalpost_c2g06/`、`decode/train16_en2zh_v2p_20261112T204539Z_s02000/` | 15,025,668 / 24,997,019 | A′ 在训练会议上的文本（6.7 节 (a) 的输出） | 同上 |
-| `eval_outputs/mist_w3po_v1/decode/dev_crf_v2p_s3000_finalpost_s8_c2g06/hyp.jsonl` | 4,660,036 | `talker_crf_orch.py --stage sample` 的 `dev5_hyp` 作业（6.7 节 (b)） | 同上 |
-| `eval_outputs/uniss_qwen3_omni_v1/gstar_v7_20261101/on_{zh2en,en2zh,ali}_S2dl_full/hyp.jsonl`、`gstar_v8_20261103/runs/on_{zh2en,en2zh,ali}_S2dlnosd/hyp.jsonl`、`gstar_v8_20261103/scores_ov2/` | 6 个 hyp 共约 39 MB；`scores_ov2/` 约 16 MB | 不重新解码就重算 `tab:overlap`、`tab:reg8`；也绕开 12.5 节“v6 队列哪一次尝试”的问题 | 加进 train-data 或 git |
-| `eval_outputs/mist_w3po_v1/crf/train/{crf_v2p_20261110T075131Z,en2zh_v2p_20261112T204539Z}/args.json` | 871 / 1,002 | A′ 实际生效的全部参数（6.6 节） | 加进 git |
-| `paper/gstar_si_v8/scripts/*.py`（20 个） | 约 248,000 | 已放进 `docs/reproduce/artifacts/mist/`（`cp -rn docs/reproduce/artifacts/mist/paper .` 放回） | 已补 |
-| `eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_{zh2en,en2zh}_d0{1,2,4}.pt.json` | 每个约 400 | 6.7 节预算扫描行的核对数字（在 bundle `mist/talker_crf_rows` 里，但要下 6 GB 才能拿到） | 加进 git |
-| `eval_outputs/mist_w3po_v1/e8_xtranslator/level_gain_v1.json` | 1,603（git 里的副本 `reports/mist_w3po_v1/e8_xtranslator_results/level_gain_v1.json`） | `e8_level_queue.py` 第 77 行读这个路径 | 克隆后拷过去，或加进 git |
-| `data/ami_multispk_si_v1/tools/ami_download.sh` | 2,613 | 5.1 节；`ihmmix` 部分已抄在 R.2 第 2 步 | 去掉内部存储部分后再加进 git |
-| （可选）论文各 run 的解码结果，不含音频：`$DEC/` 下 `jtest_b*`、`jdev_b*`、`jaev_b_*`、三个基线的目录，`$SPD/` 下同名目录里除 wav 外的文件，`EO/joint/{v11f_analysis,table1_v14,alieval_analysis,post_review_v10}/lat/`、`EO/crf/t_eval/` | 约 1.8 GB + 8.2 GB + 若干 GB | 不用 GPU 就能从第 8 节开始重算全部表格 | 加进 train-data（新 bundle） |
+| `EO/speech/` 下 98 个对照 run 的非音频文件：三个测试集上固定偏移 `__rlc1q0s{2,3,4,6,8,10}`、预算扫描 `__rlplemk1b0{1,2,4}`、quality-only `__rlbonk1`、v22 不用的 `__rllocalk1` 的两个种子，以及两个 dev 集上的 `__rlc1q0s{2,3,4}`、`__rlplemk1b0{1,2,4}`、`__rlplemcrf{,2}` | 约 9.2 GB（不含音频；含音频约 1.1 TB）。作者本地磁盘上已经没有，只在备份存储里（每个 run 一个 tar，索引在作者机器的 `data_tar_index/UniSS/eval_outputs/mist_w3po_v1/speech/`）。同名的 `EO/decode/<run>/`（文本、ASR 转写和分数）已在 `mist/decode_outputs` 里 | 路线 C 重算 `tab:pacontrols`、`fig:crf` 和消融表两行对照的延迟、语速、停顿（`v21_rate_analysis`、`v21_budget_analysis`、`v22_analysis`）；路线 A 用发布的 Talker 重跑这些对照时不需要 | 从备份取出非音频成员，补进 `mist/decode_outputs` 或一个新的 zst bundle |
+| 分析的中间文件：`EO/joint/{v11f_analysis,alieval_analysis,post_review_v10}/quality/`（UTMOS、SIM）和各自的 `pauses/`；`EO/v11_metrics/{asr2,asr2_deloop,scores,scores_deloop,comet}/` | 72 MB + 6.7 MB + 37 MB；共约 58 KB；41 MB + 42 MB + 98 MB + 0.15 MB + 32 MB（作者本地磁盘上都在） | UTMOS、SIM、第二识别器要 wav，COMET 要 GPU；有了这些文件，路线 C 就能覆盖 `tab:speech`、`tab:metricsv11`、`tab:alieval` 的全部列 | 打成一个 zst bundle |
+| `EO/joint/post_review_v10/lat/`；（可选）`EO/joint/{v11f_analysis,table1_v14,alieval_analysis}/lat/`；`EO/crf/t_eval/*/textlat*.json` | 241 MB；3.8 GB + 238 MB + 28 MB；206 个文件共 0.3 MB | `post_review_v10/lat` 的生成脚本没有找到（12.5 节），R.5 的 C2 只能按文档字符串重建；其余 `lat/` 可在 CPU 上重算；`textlat_chunk_*.json` 是 `alieval_analysis` 的文本 LAAL | 至少补 `post_review_v10/lat` 和 `textlat*.json`，和上一行放进同一个 bundle |
+| `data/ami_multispk_si_v1/tools/ami_download.sh` | 2,613 | 5.1 节；`ihmmix` 部分已抄在 R.2 第 2 步 | 去掉内部存储部分后加进 git |
+| `logs/mist_w3po_v1/en2zh/{after_select.log,thinker_selection.json,talker_selection.json}` | — | En→Zh 检查点选择的记录（12.2 节） | 作者的磁盘上已经没有，无法补；R.3 的 A4 给了替代 |
+
+不需要补的：两个 AliMeeting 目录下的 `audio/`（参考窗口的切片音频，本指南查过的 v22 脚本都不读）；Talker 输出的 wav（体积太大；所有转写和块时间已经在 `mist/decode_outputs` 里）。
 
 ### 12.2 没有脚本或命令记录的步骤
 
@@ -1627,7 +1754,7 @@ v22 的 `main.tex` 实际 `\input` 的表和图如下。`generated/` 下还有�
 | `zh_mix_v6/exclude.jsonl` | v6 那一轮的 `mix` 和 `audit --write-exclude` 命令没有记录；文件已在 git 和 HF 里。 |
 | `si_thinker_selfdistill_v2` 行文件 | 只找到 `_v1` 的命令；它还依赖更早的单说话人解码结果。目录本身在 bundle `qabc/adapter_rows` 里，它引用的音频在 `shared/stage_a_source_subset` 里。 |
 | 第一代数据构建脚本 | 命令只有文档字符串里的示例；实际参数以各输出目录的 `summary.json` 为准（`e2e_*` 的 `summary.json` 在 HF 数据集里）。 |
-| Zh→En dev5 窗口及其 chunk 副本 | 手工按会议 id 过滤（`windows_zh2en_chunk_dev5/README`）。dev5 窗口在 bundle `mist/windows` 里；chunk 副本见 12.1 节。 |
+| Zh→En dev5 窗口及其 chunk 副本 | 手工按会议 id 过滤（`windows_zh2en_chunk_dev5/README`）。dev5 窗口在 bundle `mist/windows` 里，chunk 副本和 `README` 在 bundle `mist/windows_extra` 里。 |
 | deadline Thinker 行文件 | 实际执行的 shell 行没有记录；参数来自预注册文档和 manifest。文件本身在 HF 数据集里。 |
 | 预算扫描的行文件（`rows_budget/*.pt`） | 用 `talker_rows --drop` 手工建的，完整命令不在任何脚本里；6.7 节给了按 `.pt.json` 重建的命令，文件本身在 bundle `mist/talker_crf_rows` 里。 |
 | En→Zh 的检查点选择记录 | `logs/mist_w3po_v1/en2zh/{after_select.log,thinker_selection.json,talker_selection.json}` 不在克隆里，作者的本地磁盘上现在也没有。`joint_lib.sh` 的 `en2zh_talker()` 依赖第一个文件；R.3 的 A4 给了替代办法。选择本身（A′ 第 2000 步、Talker 第 400 步）无法从记录核对。 |
@@ -1647,7 +1774,7 @@ v22 的 `main.tex` 实际 `\input` 的表和图如下。`generated/` 下还有�
 ### 12.4 不公开或拿不到的模型和数据
 
 - **基础 Talker（`T1c`）的训练。** 权重已经放在 HF（`shared/talker_t1c`），所有语音实验可以从它开始。它是 UniSS 经过 R2 → T1b → T1c 三步微调得到的（入口 `U/scripts/run_e2.sh`、`U/scripts/run_si.sh`、`U/training/pretrain_si.py`），这条链属于 QABC 论文：`docs/reproduce/QABC_reproduction.zh-CN.md` 的 6.1–6.3 节和它的复现路线记录了命令，训练索引在 train-data 的 bundle `qabc/unist_talker_index` 里，编解码 token 读公开的 UniST parquet。本指南没有核对那条链能否完整重跑；重训得到的 T1c 和发布的不会逐比特相同，而 MIST 的全部语音数字（以及中文会议的重配音，5.5 节）都建立在发布的这一份上，所以复现 MIST 请用 HF 上的 T1c。
-- **Hy-MT2 等上游模型。** Hy-MT2 只在一个内部共享文件系统上，路径写死；上游流水线用的另外三个机器翻译模型和 VoxCPM2 合成也没有脚本。受影响的只有 AliMeeting 的机器翻译参考（12.1 节建议直接发布它的输出）和 AMI 上游数据（已在 HF 数据集里）。
+- **Hy-MT2 等上游模型。** Hy-MT2 只在一个内部共享文件系统上，路径写死；上游流水线用的另外三个机器翻译模型和 VoxCPM2 合成也没有脚本。受影响的只有 AliMeeting 的机器翻译参考和 AMI 上游数据；两者的产物都已发布（`refs.jsonl` 和审计在 bundle `mist/alimeeting_refs` 里，AMI 的在 HF 数据集 `simul-s2st-ami-zh` 里），所以复现只是不能重新生成它们，不影响使用。
 - **已发布的检查点。** 6 个 Thinker LoRA、deadline Thinker、2 个 A′、12 个 Talker 导出都在 `happyjason/simul-s2st-checkpoints`。没有发布的：合并后的 66 GB Thinker（R.3 的 A3 重建）、Talker 训练的 Megatron 检查点（只发布了导出）、En→Zh A′ 除第 2000 步以外的检查点和 En→Zh PA Talker 第 800 步的导出（选择过程用到，无法重看选择）、`R6`（`__rlplemf`）等 v22 不用的模型。
 - **AMI 和 AliMeeting 的原始音频**需要各自从公开渠道下载并遵守其许可；UniST 和 X-Voice 是 CC-BY-NC-4.0，HF 上从 UniST 派生的文件同样只能用于非商业研究。
 - **三个 HF 仓库目前都是 private**，公开之前克隆者无法下载。
@@ -1655,15 +1782,16 @@ v22 的 `main.tex` 实际 `\input` 的表和图如下。`generated/` 下还有�
 ### 12.5 没能核实的事
 
 - 产生 `table1_v1.json` 的完整命令行（8.9 节给的是按 JSON 里的 `systems` 重建的命令）。`v11_factorial_analysis` 的 `--rows` 已按 JSON 里的 run 名还原（8.9 节）。
-- `post_review_v10_analysis` 所需延迟文件（`EO/joint/post_review_v10/lat/...`）是哪个脚本生成的。它的文档字符串说输入由 `lat_units_dump` 按 `joint_lib.sh` 的参数生成，但没有找到对应的启动脚本；并且这个分析原样运行还需要两个 v22 不用的系统的文件。
-- 重叠研究里“带说话人 token”一侧的最终结果出自 v6 队列的哪一次尝试（有多次重启）；以及 `scores_ov2/` 下的文件是 `overlap_score.py` 直接写的还是 `rescore_existing.py` 重算的。12.1 节建议直接发布最终的 `hyp.jsonl`。
+- `post_review_v10_analysis` 所需延迟文件（`EO/joint/post_review_v10/lat/...`）是哪个脚本生成的。它的文档字符串说输入由 `lat_units_dump` 按 `joint_lib.sh` 的参数生成，但没有找到对应的启动脚本；并且这个分析原样运行还需要两个 v22 不用的系统（`m0`、`m`）的文件。这两个系统的解码和 Talker 结果在 bundle `mist/decode_outputs` 里，R.5 的 C2 末尾给了按文档字符串重建这些延迟文件的做法。
+- 重叠研究里“带说话人 token”一侧的最终结果出自 v6 队列的哪一次尝试（有多次重启）；以及 `scores_ov2/` 下的文件是 `overlap_score.py` 直接写的还是 `rescore_existing.py` 重算的。最终的 `hyp.jsonl` 和 `scores_ov2/` 现在都在 bundle `mist/overlap_study` 里，前一个问题不再影响复现；后一个问题可以按 R.5 节从 `hyp.jsonl` 重算后比较来回答，作者没有做这一步。
 - `e2e_gstar_stream_bidir_v1/rows_train.jsonl`（384,000 行）是否就是 v2 文件的前 384,000 行。
 - 各上游模型和代码的 commit、revision 没有到上游站点核对。
 - 因果性检查和计算时间回放的运行日志没有读到。
 - 11 月的训练和解码日志（`logs/multispk/`、`logs/mist_w3po_v1/joint/` 的大部分）只在作者的备份存储里；本指南引用的耗时和显存数字来自那里和 `LOG.zh-CN.md`，克隆者无法核对。
 - `tab:speech` 和 `tab:decompfull` 的每个数字出自哪个结果文件（第 9 节只追到了生成器一级）。
-- 重跑 `table1_analysis` 等分析脚本能否逐字节重现已有的 JSON。
-- 路线 A、B 的命令没有在一台干净的机器上从头跑过；`hf download` 的 `--include` 写法、路径替换和链接脚本只做过阅读核对。
+- 重跑 `table1_analysis`、`post_review_v10_analysis`、`alieval_analysis` 等分析脚本（路线 A 或 C）能否逐字节重现 git 里已有的 JSON。
+- 路线 A、B、C 的命令没有在一台干净的机器上从头跑过；`hf download` 的 `--include` 写法、路径替换、链接脚本和路线 C 里标“重构”的命令只做过阅读核对（`tar --wildcards` 只取窗口文件的写法在一个小 tar 上试过）。HF bundle 的成员清单按 `.index.tsv` 核对，没有下载回来解包检查。
+- `make_tables_v8.py` 在“6 个系统的重算分数加作者其余分数”的目录上能否完整运行（R.5 节）。
 - 用 HF 上的 Thinker LoRA 合并出的模型和作者磁盘上的合并模型是否逐字节相同（合并是确定性的 CPU 运算，预期相同，但没有比对）。
 
 ### 12.6 论文或文档和脚本、日志不一致的地方
