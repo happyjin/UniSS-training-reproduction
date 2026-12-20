@@ -198,5 +198,235 @@
     ]
    }
   ]
+ },
+ {
+  "name": "qabc/decode_outputs",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/full_iter0001500",
+     "eval_outputs/uniss_qwen3_omni_v1/qabc_v10",
+     "eval_outputs/uniss_qwen3_omni_v1/si_v4",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_v1",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_swbayes_v1",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_full_thinker_op_v3_20261023T213631Z_iter200",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_la2dense_v1",
+     "eval_outputs/uniss_qwen3_omni_v1/acl6060_dev_v1",
+     "eval_outputs/uniss_qwen3_omni_v1/acl6060_dev_v1_w15",
+     "eval_outputs/uniss_qwen3_omni_v1/acl6060_dev_v1_newserver15",
+     "eval_outputs/uniss_qwen3_omni_v1/acl6060_dev_v1_la2low",
+     "eval_outputs/uniss_qwen3_omni_v1/acl6060_dev_v2_thinker_op_v3s1_20261025T143042Z",
+     "eval_outputs/uniss_qwen3_omni_v1/acl6060_dev_v2_thinker_op_v3s2_20261025T143042Z",
+     "eval_outputs/uniss_qwen3_omni_v1/qabc_v19_results",
+     "eval_outputs/uniss_qwen3_omni_v1/bayesrisk_v1",
+     "eval_outputs/uniss_qwen3_omni_v1/v2_ca_latency",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_offline_check"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3",
+     "*.npy",
+     "*.pt"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mist/alimeeting_refs",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "data/alimeeting_si_v1",
+     "data/alimeeting_eval_si_v1",
+     "data/diarist_alimeeting_refs_v1"
+    ],
+    "exclude": [
+     "data/alimeeting_*/audio/*",
+     "data/alimeeting_*/session_audio/*",
+     "*.log"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mist/alimeeting_session_audio",
+  "sources": [
+   {
+    "paths": [
+     "data/alimeeting_si_v1/session_audio",
+     "data/alimeeting_eval_si_v1/session_audio"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mist/windows_extra",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/mist_w3po_v1/detector_v1/windows_chunk_v1",
+     "eval_outputs/mist_w3po_v1/joint/windows_zh2en_chunk_dev5"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mist/overlap_study",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v7_20261101/on_zh2en_S2dl_full/hyp.jsonl",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v7_20261101/on_en2zh_S2dl_full/hyp.jsonl",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v7_20261101/on_ali_S2dl_full/hyp.jsonl",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/runs/on_zh2en_S2dlnosd/hyp.jsonl",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/runs/on_en2zh_S2dlnosd/hyp.jsonl",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/runs/on_ali_S2dlnosd/hyp.jsonl",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/scores_ov2"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mist/online_v6_windows",
+  "sources": [
+   {
+    "tars": [
+     "data/online_v6_20261031.tar"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "mist/decode_outputs",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/mist_w3po_v1/decode",
+     "eval_outputs/mist_w3po_v1/speech"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3",
+     "*.npy",
+     "*.pt"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sst_hsmm/dev_audio",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/mist_w3po_v1/wave1_K2K3K5/data",
+     "eval_outputs/mist_w3po_v1/wave2_S1/data"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sst_hsmm/test_robust_scoring",
+  "sources": [
+   {
+    "tars": [
+     "eval_outputs/mist_w3po_v1/test_robust.tar"
+    ],
+    "include": [
+     "eval_outputs/mist_w3po_v1/test_robust/data/*",
+     "eval_outputs/mist_w3po_v1/test_robust/UE_abs/data/*",
+     "eval_outputs/mist_w3po_v1/test_robust/B/metrics/*",
+     "eval_outputs/mist_w3po_v1/test_robust/B/thinker_*",
+     "eval_outputs/mist_w3po_v1/test_robust/UE/thinker_*/blocks_*_w1.jsonl",
+     "eval_outputs/mist_w3po_v1/test_robust/UE_mbr/metrics/*",
+     "eval_outputs/mist_w3po_v1/test_robust/UE_abs/metrics/*",
+     "eval_outputs/mist_w3po_v1/test_robust/B/b/talker_*/results.jsonl",
+     "eval_outputs/mist_w3po_v1/test_robust/B/b/talker_*/asr_speech.jsonl",
+     "eval_outputs/mist_w3po_v1/test_robust/B/b/talker_*/wav/*",
+     "eval_outputs/mist_w3po_v1/test_robust/B/b/talker_*/src/*",
+     "eval_outputs/mist_w3po_v1/test_robust/UE_mbr/mbr/talker_*/results.jsonl",
+     "eval_outputs/mist_w3po_v1/test_robust/UE_mbr/mbr/talker_*/asr_speech.jsonl",
+     "eval_outputs/mist_w3po_v1/test_robust/UE_mbr/mbr/talker_*/wav/*",
+     "eval_outputs/mist_w3po_v1/test_robust/UE_mbr/mbr/talker_*/src/*"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sst_hsmm/v2_test_outputs",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/sst_hsmm_v1/p3v2base",
+     "eval_outputs/sst_hsmm_v1/p3v2bla2",
+     "eval_outputs/sst_hsmm_v1/p3v2cf",
+     "eval_outputs/sst_hsmm_v1/p3v2cf85",
+     "eval_outputs/sst_hsmm_v1/p3v2cf95",
+     "eval_outputs/sst_hsmm_v1/p3v2disc",
+     "eval_outputs/sst_hsmm_v1/p3v2gj",
+     "eval_outputs/sst_hsmm_v1/p3v2gru",
+     "eval_outputs/sst_hsmm_v1/p3v2gs",
+     "eval_outputs/sst_hsmm_v1/p3v2hk1",
+     "eval_outputs/sst_hsmm_v1/p3v2hk2",
+     "eval_outputs/sst_hsmm_v1/p3v2hk3",
+     "eval_outputs/sst_hsmm_v1/p3v2hysc",
+     "eval_outputs/sst_hsmm_v1/p3v2hystd",
+     "eval_outputs/sst_hsmm_v1/p3v2la2",
+     "eval_outputs/sst_hsmm_v1/p3v2la3",
+     "eval_outputs/sst_hsmm_v1/p3v2lacv",
+     "eval_outputs/sst_hsmm_v1/p3v2lat",
+     "eval_outputs/sst_hsmm_v1/p3v2lr",
+     "eval_outputs/sst_hsmm_v1/p3v2mlp",
+     "eval_outputs/sst_hsmm_v1/p3v2nc",
+     "eval_outputs/sst_hsmm_v1/p3v2ncv",
+     "eval_outputs/sst_hsmm_v1/p3v2nr",
+     "eval_outputs/sst_hsmm_v1/p3v2nt",
+     "eval_outputs/sst_hsmm_v1/p3v2nv",
+     "eval_outputs/sst_hsmm_v1/p3v2off",
+     "eval_outputs/sst_hsmm_v1/p3v2orc",
+     "eval_outputs/sst_hsmm_v1/p3v2t85",
+     "eval_outputs/sst_hsmm_v1/p3v2taf",
+     "eval_outputs/sst_hsmm_v1/p3v2una"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3",
+     "*.npy",
+     "*.pt"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sst_hsmm/analysis_inputs",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/sst_hsmm_v1/ext",
+     "eval_outputs/sst_hsmm_v1/v2fit/cf",
+     "eval_outputs/sst_hsmm_v1/v2fit/cfb",
+     "eval_outputs/sst_hsmm_v1/v2fit/seqs.pkl",
+     "eval_outputs/sst_hsmm_v1/v2fit/seqs_cf.pkl",
+     "eval_outputs/sst_hsmm_v1/v2stats/onpol.json",
+     "eval_outputs/sst_hsmm_v1/v2stats/ca_latency.json",
+     "eval_outputs/sst_hsmm_v1/v2stats/zero.json",
+     "eval_outputs/sst_hsmm_v1/pfb0/dev"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3"
+    ]
+   }
+  ]
  }
 ]

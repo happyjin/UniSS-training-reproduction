@@ -10,6 +10,7 @@ script can be re-run after an interruption (an unfinished bundle restarts and ov
 Spec entries (JSON list), each {"name": "...", "sources": [...]} with sources of three kinds:
   {"paths": ["rel/dir", "rel/file", ...], "exclude": ["glob", ...]}   files under the repo (followed through
         symlinks) or, when missing locally, under the read-only backup mirror
+  bundle key "compress": "zst" writes <name>-NNNNN.tar.zst instead of plain tar
   {"list": "rel/file.txt"}                                            one repo-relative file path per line
   {"tars": ["rel/to/data_tar/x/shard-*.tar"], "include": ["glob"], "exclude": ["glob"]}
         members streamed out of existing backup tars (no extraction to disk)
@@ -21,6 +22,7 @@ import json
 import os
 import sys
 import tarfile
+import subprocess
 import io
 from concurrent.futures import ThreadPoolExecutor
 from collections import deque
@@ -95,18 +97,31 @@ def iter_files(src):
 
 
 class ShardWriter:
-    def __init__(self, stage, name, max_bytes):
-        self.stage, self.name, self.max = stage, name, max_bytes
-        self.k, self.cur, self.size, self.index = -1, None, 0, []
+    def __init__(self, stage, name, max_bytes, compress=None):
+        self.stage, self.name, self.max, self.compress = stage, name, max_bytes, compress
+        self.k, self.cur, self.size, self.index, self.proc = -1, None, 0, [], None
         self._next()
 
-    def _next(self):
+    def _close_shard(self):
         if self.cur:
             self.cur.close()
+        if self.proc:
+            self.proc.stdin.close()
+            if self.proc.wait() != 0:
+                sys.exit(f"zstd failed on {self.path}")
+            self.proc = None
+
+    def _next(self):
+        self._close_shard()
         self.k += 1
-        self.path = os.path.join(self.stage, f"{self.name}-{self.k:05d}.tar")
+        ext = ".tar.zst" if self.compress == "zst" else ".tar"
+        self.path = os.path.join(self.stage, f"{self.name}-{self.k:05d}{ext}")
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        self.cur = tarfile.open(self.path, "w", format=tarfile.PAX_FORMAT)
+        if self.compress == "zst":   # text-heavy bundles: stream through zstd (size limit counts uncompressed bytes)
+            self.proc = subprocess.Popen(["zstd", "-q", "-f", "-T8", "-10", "-o", self.path], stdin=subprocess.PIPE)
+            self.cur = tarfile.open(fileobj=self.proc.stdin, mode="w|", format=tarfile.PAX_FORMAT)
+        else:
+            self.cur = tarfile.open(self.path, "w", format=tarfile.PAX_FORMAT)
         self.size = 0
 
     def add(self, rel, size, fileobj, mtime=0):
@@ -119,7 +134,7 @@ class ShardWriter:
         self.index.append((rel, os.path.basename(self.path), size))
 
     def close(self):
-        self.cur.close()
+        self._close_shard()
         with open(os.path.join(self.stage, f"{self.name}.index.tsv"), "w") as f:
             f.write("path\tshard\tsize\n")
             for r in self.index:
@@ -140,7 +155,7 @@ def pack(bundle, stage, max_bytes, workers):
     if os.path.exists(done):
         print("skip (done)", bundle["name"], flush=True)
         return
-    w, seen, n, total = ShardWriter(stage, bundle["name"], max_bytes), set(), 0, 0
+    w, seen, n, total = ShardWriter(stage, bundle["name"], max_bytes, bundle.get("compress")), set(), 0, 0
     pool = ThreadPoolExecutor(max_workers=workers)
     pending = deque()   # (rel, future-or-None, path) in input order
 
