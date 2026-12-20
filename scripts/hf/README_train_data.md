@@ -20,6 +20,7 @@ Every member is stored under its path relative to the root of the code repositor
 ```bash
 cd UniSS
 for t in /path/to/download/<bundle>-*.tar; do tar -xf "$t"; done
+for t in /path/to/download/<bundle>-*.tar.zst; do zstd -dc "$t" | tar -xf -; done   # text-heavy bundles are zstd-compressed
 ```
 
 Each bundle has a `<bundle>.index.tsv` listing every member, its shard and its size. Rows files contain absolute
@@ -42,11 +43,22 @@ checkout, e.g. `sed -i "s#/opt/dlami/nvme/jasonleeeli/projects/UniSS#$PWD#g" <ro
 | `sst_hsmm/verifier_p4_premixed` | SST-HSMM | The 16,000 pre-mixed verifier training samples (the mixing statistics behind them are not released, so they are shipped instead). |
 | `sst_hsmm/voice_filter_data` | SST-HSMM | Embeddings and rollouts the voice filter is trained on. |
 | `sst_hsmm/test_dev_bench` | SST-HSMM | The built OBSI test and dev benches (clean / id2 / ood1 mixtures, background pools from MUSAN, FSD50K, ESC-50, FMA, DEMAND), OOD single-speaker slices, RealSI noisy segments, OOD raw sources. `bench/meta/stats.json` is not included. |
+| `qabc/decode_outputs` (zst) | QABC | Text outputs (hypotheses, ASR transcripts, metrics, logs; no audio) of every decode the paper's tables and figures are computed from, so the analysis scripts run without a GPU. |
+| `mist/alimeeting_refs` (zst) | MIST | AliMeeting test/eval references, MT items and audit, utterance lists, diarization outputs, posteriors, reference windows, and the DiariST human reference windows (CC BY-SA 4.0). |
+| `mist/alimeeting_session_audio` | MIST | Near-field mixed session audio of the AliMeeting test and eval meetings used by the windows. |
+| `mist/windows_extra` (zst) | MIST | The detector chunk windows and the Zh→En dev chunk windows. |
+| `mist/overlap_study` (zst) | MIST | Decodes and scores of the overlap study (gstar v7/v8 online runs). |
+| `mist/online_v6_windows` | MIST | Online windows of the overlap study (En→Zh, Zh→En, AliMeeting). |
+| `mist/decode_outputs` (zst) | MIST | Text outputs of all MIST decodes and Talker runs (hypotheses, Talker inputs and candidates, ASR, metrics; no audio), incl. the train-16 decodes the CRF rows are built from. |
+| `sst_hsmm/dev_audio` | SST-HSMM | The cvdev clean/noisy audio and manifests (wave1_K2K3K5, wave2_S1) used for dev selection and appendix B. |
+| `sst_hsmm/test_robust_scoring` | SST-HSMM | Test items and the B / UE / UE_mbr / UE_abs outputs the scorers and playback simulator read (with the Talker wavs). |
+| `sst_hsmm/v2_test_outputs` (zst) | SST-HSMM | Text outputs of the 30 p3v2* test runs (playback, metrics, blocks, Talker results; no audio). |
+| `sst_hsmm/analysis_inputs` (zst) | SST-HSMM | External-system per-item scores, counterfactual fit inputs (v2fit cf/cfb, seqs), v2stats and the pfb0 dev blocks. |
 
 Public test sets are not included; download them from their sources: RealSI (CC BY 4.0, audio fetched by its own
 script), ACL 60/60, AliMeeting, AMI, CVSS-T / Common Voice. The guides list the exact versions.
 
 ## Licence
 
-Derived from UniST (CC BY-NC 4.0), AMI (CC BY 4.0), RealSI (CC BY 4.0), CoVoST 2 / Common Voice, MUSAN, FSD50K,
+Derived from UniST (CC BY-NC 4.0), AMI (CC BY 4.0), AliMeeting / DiariST references (CC BY-SA 4.0), RealSI (CC BY 4.0), CoVoST 2 / Common Voice, MUSAN, FSD50K,
 ESC-50, FMA and DEMAND; each part keeps its source licence. Research use only.
