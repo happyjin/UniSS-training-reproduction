@@ -42,6 +42,9 @@ put $EU/si_t1c_20261021T181440Z/autoext/export_1500 shared/talker_t1c
 
 # QABC: five adapter LoRAs (step 200), prior head
 put $CK/thinker_op_v3_20261023T213631Z/iter_0000200  qabc/thinker_lora/op_v3_s0/iter_0000200
+put $CK/thinker_op_v3_20261023T213631Z/iter_0000400  qabc/thinker_lora/op_v3_s0/iter_0000400   # dev checkpoint selection / 4-ckpt ablation
+put $CK/thinker_op_v3_20261023T213631Z/iter_0000600  qabc/thinker_lora/op_v3_s0/iter_0000600   # dev checkpoint selection / 4-ckpt ablation
+put $CK/thinker_op_v3_20261023T213631Z/iter_0000800  qabc/thinker_lora/op_v3_s0/iter_0000800   # dev checkpoint selection / 4-ckpt ablation
 put $CK/thinker_op_v3s1_20261025T143042Z/iter_0000200 qabc/thinker_lora/op_v3_s1/iter_0000200
 put $CK/thinker_op_v3s2_20261025T143042Z/iter_0000200 qabc/thinker_lora/op_v3_s2/iter_0000200
 put $CK/thinker_op_v3s3_20261031/iter_0000200          qabc/thinker_lora/op_v3_s3/iter_0000200

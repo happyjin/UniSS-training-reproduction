@@ -28,6 +28,7 @@ put each directory back at that path, or pass its location through the script ar
 |---|---|---|---|
 | `shared/talker_t1c/` | 3.5 GB | Base streaming Talker T1c (full model). Used by all speech results of all three papers. | `eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500/` |
 | `qabc/thinker_lora/op_v3_s{0..4}/iter_0000200/` | 18 MB each | QABC adapter LoRAs, seeds 0–4 (step 200). Merge into the Thinker with the guide's merge command (QABC §6.5). | `checkpoints/uniss_qwen3_omni_v1/thinker_op_v3*/iter_0000200/` |
+| `qabc/thinker_lora/op_v3_s0/iter_0000{400,600,800}/` | 18 MB each | Later checkpoints of seed 0, for the dev checkpoint selection (QABC §6.6) and the "4 ckpts" ablation row. | `checkpoints/uniss_qwen3_omni_v1/thinker_op_v3_20261023T213631Z/iter_0000{400,600,800}/` |
 | `qabc/prior_head/head_cons_all.pt` | 0.2 MB | Prior head used by the TTB policy. | `data/unist_simul_thinker_v1/p1/heads/` |
 | `mist/thinker_lora/thinker_gstar_*/iter_*/` | 66 MB each | MIST Thinker LoRAs (Megatron distributed checkpoints, last step of each run): offline, offline with speaker tokens zeroed, single-direction En→Zh / Zh→En, speaker-blind En→Zh / Zh→En. | `checkpoints/uniss_qwen3_omni_v1/<run>/` |
 | `mist/thinker_lora/joint_v8h6k_20261113T073658Z/iter_0006000/` | 0.46 GB | Deadline Thinker (text of MIST and baseline B), step 6000, includes optimizer state. | `checkpoints/mist_w3po_v1/<run>/` |

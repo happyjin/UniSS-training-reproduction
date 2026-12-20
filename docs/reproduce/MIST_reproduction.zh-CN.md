@@ -1427,7 +1427,7 @@ python reports/gstar_si_v8/after_v8.py
 它合并 7.11 节的分片，然后调用 `reports/gstar_si_v8/rescore_existing.py`。后者对每个系统运行 `overlap_score.score(dr, W, H, RW, U, online=True, split=..., relabel=k.endswith("nosd"))`：说话人盲的系统在打分前做因果重标，带说话人 token 的系统不重标。输出是 `eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/scores_ov2/<集合>_on_S2dl.json` 和 `<集合>_on_<集合>_S2dlnosd.json`。
 参考：AMI 用 `$D/e2e_gstar[_zh2en]_v1/windows_test_ref.jsonl`，AliMeeting 用机器翻译的 `data/alimeeting_si_v1/windows_test_ref.jsonl`。
 
-克隆里有一个路径问题：`rescore_existing.py` 用 `sys.path.insert` 从 `paper/gstar_si_v8/scripts` 导入 `systems_v7`，`after_v8.py` 调用 `paper/gstar_si_v8/scripts/make_tables_v8.py`，而这个目录不在 git 里。已跟踪的等价文件在 `paper/gstar_si_v11/scripts/`（`systems_v7.py` 相同，`make_tables_v8.py` 是更晚的版本），需要把这两处指过去（12.1 节）。
+`rescore_existing.py` 用 `sys.path.insert` 从 `paper/gstar_si_v8/scripts` 导入 `systems_v7`，`after_v8.py` 调用 `paper/gstar_si_v8/scripts/make_tables_v8.py`。`paper/gstar_si_v8` 在作者机器上是一个嵌套的 git 仓库，没有进主仓库；这 20 个脚本已原样放进补充文件，在仓库根目录运行 `cp -rn docs/reproduce/artifacts/mist/paper .` 放回原位即可，不需要改路径。
 
 显著性由 `make_tables_v8.py` 计算：会议级符号翻转检验，10,000 次自助重采样（带一个解码噪声项），`default_rng(20261103)`，12 个对比做 Holm 校正。
 
@@ -1612,7 +1612,7 @@ v22 的 `main.tex` 实际 `\input` 的表和图如下。`generated/` 下还有�
 | `eval_outputs/mist_w3po_v1/decode/dev_crf_v2p_s3000_finalpost_s8_c2g06/hyp.jsonl` | 4,660,036 | `talker_crf_orch.py --stage sample` 的 `dev5_hyp` 作业（6.7 节 (b)） | 同上 |
 | `eval_outputs/uniss_qwen3_omni_v1/gstar_v7_20261101/on_{zh2en,en2zh,ali}_S2dl_full/hyp.jsonl`、`gstar_v8_20261103/runs/on_{zh2en,en2zh,ali}_S2dlnosd/hyp.jsonl`、`gstar_v8_20261103/scores_ov2/` | 6 个 hyp 共约 39 MB；`scores_ov2/` 约 16 MB | 不重新解码就重算 `tab:overlap`、`tab:reg8`；也绕开 12.5 节“v6 队列哪一次尝试”的问题 | 加进 train-data 或 git |
 | `eval_outputs/mist_w3po_v1/crf/train/{crf_v2p_20261110T075131Z,en2zh_v2p_20261112T204539Z}/args.json` | 871 / 1,002 | A′ 实际生效的全部参数（6.6 节） | 加进 git |
-| `paper/gstar_si_v8/scripts/*.py`（19 个，如 `make_tables_v8.py` 29,402、`systems_v7.py` 2,520） | 共约 248,000 | `reports/gstar_si_v8/rescore_existing.py` 第 16 行和 `after_v8.py` 写死了这个目录。`systems_v7.py` 和 `paper/gstar_si_v14/scripts/` 下已跟踪的同名文件相同，但两个 `make_tables_v8.py` 不同 | 加进 git |
+| `paper/gstar_si_v8/scripts/*.py`（20 个） | 约 248,000 | 已放进 `docs/reproduce/artifacts/mist/`（`cp -rn docs/reproduce/artifacts/mist/paper .` 放回） | 已补 |
 | `eval_outputs/mist_w3po_v1/talker_crf/rows_budget/plem_{zh2en,en2zh}_d0{1,2,4}.pt.json` | 每个约 400 | 6.7 节预算扫描行的核对数字（在 bundle `mist/talker_crf_rows` 里，但要下 6 GB 才能拿到） | 加进 git |
 | `eval_outputs/mist_w3po_v1/e8_xtranslator/level_gain_v1.json` | 1,603（git 里的副本 `reports/mist_w3po_v1/e8_xtranslator_results/level_gain_v1.json`） | `e8_level_queue.py` 第 77 行读这个路径 | 克隆后拷过去，或加进 git |
 | `data/ami_multispk_si_v1/tools/ami_download.sh` | 2,613 | 5.1 节；`ihmmix` 部分已抄在 R.2 第 2 步 | 去掉内部存储部分后再加进 git |
