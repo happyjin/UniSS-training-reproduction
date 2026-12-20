@@ -13,7 +13,7 @@
 
 目录：R 复现路线（推荐）；0 记号与术语；1 论文检验什么；2 克隆后有什么、缺什么；3 环境与硬件；4 写死的绝对路径；5 数据；6 训练；7 解码与推理；8 打分与统计；9 表图对应表；10 编译 PDF；11 核对数字；12 复现缺口。
 
-先读“R 复现路线”和第 12 节。只有 `git clone` 是不够的；加上 `docs/reproduce/artifacts/qabc/`（随仓库）、作者的两个 Hugging Face 仓库（`happyjason/simul-s2st-checkpoints` 权重、`happyjason/simul-s2st-train-data` 训练数据）和公开的模型与测试集，可以走下面的路线 A（用发布的权重）或路线 B（从发布的训练数据重训）。两条路线都不能逐位重现论文数字（12.4），也有少数几项仍然复现不了（12.0）。
+先读“R 复现路线”和第 12 节。只有 `git clone` 是不够的；加上 `docs/reproduce/artifacts/qabc/`（随仓库）、作者的两个 Hugging Face 仓库（`happyjason/simul-s2st-checkpoints` 权重、`happyjason/simul-s2st-train-data` 训练数据）和公开的模型与测试集，可以走下面的路线 A（用发布的权重）或路线 B（从发布的训练数据重训）；只想核对分析和出表的，走路线 C（下载发布的解码输出，不用 GPU，只重算分析脚本）。路线 A、B 都不能逐位重现论文数字（12.4）；路线 C 的输入就是作者的解码输出，重算的结果应和作者的一致；也有少数几项三条路线都复现不了（R.5、12.0）。
 
 ---
 
@@ -28,15 +28,17 @@
 | 代码、作业生成器、作业表、基线脚本、论文 LaTeX、外部基线的结果 JSON | `git clone` | — |
 | 分析与制表脚本（`paper/bayes_simul_s2st_v11/scripts`、`v4/scripts`）、`v11/generated`、dev/ACL/CVSS 的句子表、先验头、`tab:crossing` 和目标偏移的输入转储、基线快照、X-Translator/Hy-SimulMT 的安装脚本 | 仓库里的 `docs/reproduce/artifacts/qabc/`（2.5 节） | 按原相对路径放回（R.1 第 2 步） |
 | Talker T1c、五个适配器 LoRA（第 200 步）、TTB 先验头 | HF 模型仓库 `happyjason/simul-s2st-checkpoints` 的 `shared/talker_t1c`、`qabc/thinker_lora/op_v3_s{0..4}/iter_0000200`、`qabc/prior_head`（2.6 节） | R.2 第 1 步 |
+| s0 的第 400/600/800 步 LoRA（6.6 节选存档、`tab:ablation` 的“4 ckpts”行） | 同一模型仓库的 `qabc/thinker_lora/op_v3_s0/iter_0000{400,600,800}`（各 18 MB） | R.2 第 1 步（可选） |
 | 适配器和 dev 句子引用的 79,704 条 UniST 源语音 FLAC | HF 数据集 `happyjason/simul-s2st-train-data` 的 bundle `shared/stage_a_source_subset` | `tar -xf` 到 `$R` 后在 `data/processed/simul_uniss_subsecond_v1/pilot_15shard/stage_a_source/parts/...` |
 | Talker 的训练索引（`audio_index_clean_v1`、`unist_simul_v1`、`unist_simul_train_v1`、`unist_simul_train_v2`） | 同一数据集的 bundle `qabc/unist_talker_index`（约 3.0 GB） | `tar -xf` 后在 `data/` 下原位 |
-| 适配器训练行（`si_thinker_oracle_prefix_v1`，含 `rows_train.jsonl`、`rows_val.jsonl`、dev 句子表、`choice.json`）、第二个共识标签适配器的训练行（`si_thinker_selfdistill_v2`）、抽出的 2×20,000 句（`unist_simul_thinker_v1/items_*.jsonl`） | 同一数据集的 bundle `qabc/adapter_rows`（约 0.24 GB） | `tar -xf` 后在 `data/` 下原位 |
+| 适配器训练行（`si_thinker_oracle_prefix_v1`，含 `rows_train.jsonl`、`rows_val.jsonl`、dev 句子表、`choice.json`，以及 6.6 节四个存档和冻结 Thinker 的 dev 解码输出 `dev_eval_thinker_op_v3_20261023T213631Z/{iter*,off_*}`）、第二个共识标签适配器的训练行（`si_thinker_selfdistill_v2`）、抽出的 2×20,000 句（`unist_simul_thinker_v1/items_*.jsonl`） | 同一数据集的 bundle `qabc/adapter_rows`（约 0.24 GB） | `tar -xf` 后在 `data/` 下原位 |
+| 论文表图用到的全部解码输出的文本部分（文本块、`results.jsonl`、只对语音段的 ASR 转写 `asr_speech.jsonl`、`metrics.json`、ACL 的 `seg/*.seg.json`、规则回放和校准转储、计算时间的 `*.score.json`、日志；不含 wav/flac/mp3/npy/pt） | 同一数据集的 bundle `qabc/decode_outputs`（zstd 压缩，1 个分片，压缩后 0.24 GB，解开 6.92 GB，16,343 个文件） | `zstd -dc … \| tar -xf -` 后在 `eval_outputs/uniss_qwen3_omni_v1/` 下原位（目录清单见 R.4） |
 | Qwen3-Omni-30B-A3B-Instruct、UniSS、UniST 的 codec parquet、Whisper、Paraformer、AutoPCP 等 | 公开发布（2.3 节） | 2.3 节“脚本期望的位置” |
 | RealSI、ACL 60/60 dev、CVSS-T zh↔en 测试、Common Voice v4 zh-CN | 公开发布（5.3–5.5 节） | 5.3–5.5 节 |
 
-HF 数据集里每个 bundle 是若干个不超过 10 GB 的 tar 分片 `<bundle>-NNNNN.tar`，外加一个 `<bundle>.index.tsv`（每个成员的路径、所在分片、大小）。tar 成员是相对仓库根目录的路径，所以在 `$R` 里直接 `tar -xf`（出处：`scripts/hf/pack_bundles.py`、`scripts/hf/README_train_data.md`）。两个 HF 仓库现在是 private，公开前下载需要作者授权的账号。
+HF 数据集里每个 bundle 是若干个不超过 10 GB 的分片，外加一个 `<bundle>.index.tsv`（每个成员的路径、所在分片、大小）。以音频为主的 bundle 是普通 tar 分片 `<bundle>-NNNNN.tar`；以文本为主的 bundle 是 zstd 压缩的 `<bundle>-NNNNN.tar.zst`（本论文用到的 bundle 里只有 `qabc/decode_outputs` 是这种，`shared/stage_a_source_subset`、`qabc/unist_talker_index`、`qabc/adapter_rows` 仍是 `.tar`）。tar 成员是相对仓库根目录的路径，所以在 `$R` 里解包：`.tar` 用 `tar -xf <分片>`，`.tar.zst` 用 `zstd -dc <分片> | tar -xf -`（需要装 `zstd` 命令行工具；出处：`scripts/hf/pack_bundles.py`、`scripts/hf/README_train_data.md`）。`hf download --include` 的模式写成 `<bundle>*`，就同时匹配 `.tar`、`.tar.zst` 和 `.index.tsv`。数据集的上传已在 2026-12-20 完成并逐文件核对大小（共 202.08 GB，含另外两篇论文的 bundle）。两个 HF 仓库现在是 private，公开前下载需要作者授权的账号。
 
-### R.1 两条路线共用的准备
+### R.1 共用的准备（路线 C 只用其中一部分，见 R.4 第 1 步）
 
 1. **克隆，放好第三方代码。** Megatron-LM 只有路线 B（训练）需要；路线 A 的 LoRA 合并也在它的 `PYTHONPATH` 下跑（R.2 第 2 步），所以一并准备：
 
@@ -84,7 +86,7 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的 tar 分片 `<bundle
    sed -i "s#$OLDC#$CVSS_ROOT#g" data/cvss_t/si_items_v1/items_*.jsonl
    ```
 
-   `data/unist_simul_v1/rows/*.parquet` 里也有绝对路径（`source_audio`、`target_audio`），sed 改不了；它们只在 5.2 第 1 步重新抽句时用到，两条路线都不需要。
+   `data/unist_simul_v1/rows/*.parquet` 里也有绝对路径（`source_audio`、`target_audio`），sed 改不了；它们只在 5.2 第 1 步重新抽句时用到，三条路线都不需要。
 
 ### R.2 路线 A：用发布的权重复现解码、打分、出表和 PDF
 
@@ -99,8 +101,13 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的 tar 分片 `<bundle
      case $k in 0) RID=thinker_op_v3_20261023T213631Z;; 1|2) RID=thinker_op_v3s${k}_20261025T143042Z;; *) RID=thinker_op_v3s${k}_20261031;; esac
      mkdir -p $C/$RID && ln -s "$PWD/hf_ckpt/qabc/thinker_lora/op_v3_s$k/iter_0000200" $C/$RID/iter_0000200
    done
+   for s in 400 600 800; do   # 可选：s0 的后几个存档，只有 6.6 节选存档和 tab:ablation 的“4 ckpts”行要用
+     ln -s "$PWD/hf_ckpt/qabc/thinker_lora/op_v3_s0/iter_0000$s" $C/thinker_op_v3_20261023T213631Z/iter_0000$s
+   done
    cmp hf_ckpt/qabc/prior_head/head_cons_all.pt data/unist_simul_thinker_v1/p1/heads/head_cons_all.pt   # 应相同（R.1 第 2 步已放好）
    ```
+
+   （`--include "qabc/*"` 已经包括 `op_v3_s0/iter_0000{400,600,800}`，共多 54 MB；不要它们就加 `--exclude "qabc/thinker_lora/op_v3_s0/iter_0000[468]00/*"`，重构。）
 
 2. **把五个 LoRA 合并进 Qwen3-Omni**，得到 vLLM 用的 adapted Thinker（每个约 66 GB；出处：`run_thinker_sd.sh` 末尾的合并步骤，6.5 节）。合并目录名必须和作业生成器里写死的一致（`make_v10_jobs.py` 的 `M`）：
 
@@ -116,6 +123,15 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的 tar 分片 `<bundle
 
    核对：每次合并打印 `"adapted": 64`，`delta_norm_mean` 约 0.59–0.60（11.1 节）。
 
+   只有要重跑 6.6 节的 dev 解码或 `tab:ablation` 的“4 ckpts”行时，才另外合并 s0 的第 400/600/800 步（同一条合并命令，换 `--checkpoint-dir`；合并目录名 `thinker_merged_i<s>` 是本指南给的，作者当时的目录名没有记录，6.6、7.3 节的命令用 `--thinker` 显式指向它，名字不影响结果；重构）：
+
+   ```bash
+   for s in 400 600 800; do CUDA_VISIBLE_DEVICES='' PYTHONPATH=.:third_party/Megatron-LM $PYQ experiments/uniss_qwen3_omni_v1/training/merge_thinker_sd.py \
+     --checkpoint-dir $C/thinker_op_v3_20261023T213631Z/iter_0000$s --rank 32 --alpha 64 --out $O/thinker_op_v3_20261023T213631Z/thinker_merged_i$s; done
+   ```
+
+   6.6 节的选择本身不必重新解码：四个存档和冻结 Thinker 的 dev 解码输出在 `qabc/adapter_rows` 里，`si_dev_select` 可以直接在 CPU 上重算（R.4 第 6 步）。
+
 3. **准备测试集的音频**：RealSI 放到 `data/raw/realsi/RealSI_data/data/{en2zh,zh2en}/{json,wav}`（5.3 节）。ACL 60/60 的句子表、参考和报告表已由补充文件放好，只需重新切出音频片段（5.4 节第 (1)(3) 步，不要再跑第 (2) 步，它会撞上已有的 `refs.jsonl`）：
 
    ```bash
@@ -128,7 +144,7 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的 tar 分片 `<bundle
 
    CVSS-T 按 5.5 节第 1–4 步做出 `canonical_16k/cvss_t_zh_en_test`；句子表 `data/cvss_t/si_items_v1` 已由补充文件放好，第 5、6 步可以跳过。
 
-4. **文本侧解码**（Thinker）。公共前缀见 3.3 节（`--tp 2 --gpu-mem 0.3` 是 143 GB 显存的 H200 上的值；80 GB 的卡要把 `--gpu-mem` 调到大约 0.6–0.7）。论文每个数字对应哪些运行，见 7.3、7.5、7.7–7.10 节。作者的主曲线有一半是早期单卡跑的（7 节开头），重新复现建议全部用后期形式。
+4. **文本侧解码**（Thinker）。公共前缀见 3.3 节（`--tp 2 --gpu-mem 0.3` 是 143 GB 显存的 H200 上的值；80 GB 的卡要把 `--gpu-mem` 调到大约 0.6–0.7）。论文每个数字对应哪些运行，见 7.3、7.5、7.7–7.10 节。作者的主曲线有一半是早期单卡跑的（7 节开头），重新复现建议全部用后期形式。作者自己的解码输出（第 4、5 步产生的那些文件）已经发布在 `qabc/decode_outputs` 里；只想核对分析的话，第 3–5 步可以整个跳过，走路线 C（R.4）。下面要求的目录和文件名，也就是 `qabc/decode_outputs` 解开后的布局，可以拿它对照自己的输出。
 
    **输出目录和文件名必须是分析脚本认的那些**：`paper/bayes_simul_s2st_v11/scripts/` 里的脚本按写死的目录和后缀找输入，不扫描别的地方。主要的几处：
 
@@ -190,7 +206,7 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的 tar 分片 `<bundle
 
 6. **打分和统计**：ASR-BLEU、segment LAAL、StreamLAAL 的定义见 8.2–8.3 节；ACL 的 StreamLAAL 用 7.5 节的 `si_streamlaal score`。`tab:range`、`tab:queue` 用 8.5 节的 `si_budget_bootstrap`、`si_paired_bootstrap` 命令（按你的 run 目录改 `--family`、`--a`/`--b`）。
 
-7. **分析脚本和表**：按 8.6 节的顺序跑 `paper/bayes_simul_s2st_v11/scripts/` 下的脚本，结果写进 `paper/bayes_simul_s2st_v11/generated/`。注意三点：(a) `collect_results.py` 要读三个已经丢失的自助法日志（12.3），原样会失败；补充文件里的 `generated/results.json` 是作者那次运行的输出。(b) `collect_results.py` 的 ACL 点和 `tab:range`、`tab:queue` 的检验结果读的是入库的 `reports/uniss_si_v4/scratch_inputs_v7/` 里作者当时的输出（`p64_scores.jsonl`、`p62final_fixed_*.jsonl`、`p67_lowlat_*.jsonl`、`p64_compare2.jsonl` 等），不读你新跑的结果；要让它用新结果，就把第 4 步 ACL 的 `streamlaal.jsonl` 和第 6 步 8.5 节命令的输出按同名文件放进这个目录（它们是同一条命令的输出，格式相同；这是本指南的建议，重构）。(c) 没有任何脚本写 v19 的 tex（第 9 节），复现的终点是把新的 `generated/*.json` 和 v19 tex 里的数字逐项比较（第 9 节的对照表、第 11 节的目标值）。外部基线不必重跑：结果 JSON 已入库（`reports/s2st_baselines_v1/*_results/`，拷到 `paper/baselines_results/` 的做法见 12.1 B）。
+7. **分析脚本和表**：按 8.6 节的顺序（更细、按读写依赖排好的顺序见 R.4 第 4 步）跑 `paper/bayes_simul_s2st_v11/scripts/` 下的脚本，结果写进 `paper/bayes_simul_s2st_v11/generated/`。注意三点：(a) `collect_results.py` 要读三个已经丢失的自助法日志，`v2_extras.py` 要读同样丢失的 `p71_pair_rate.log`（12.3），原样都会失败；按 R.4 第 3 步用 `si_paired_bootstrap` 在你的语音 run 上把它们重新写出来（重构）即可。补充文件里的 `generated/results.json` 是作者那次运行的输出。(b) `collect_results.py` 的 ACL 点和 `tab:range`、`tab:queue` 的检验结果读的是入库的 `reports/uniss_si_v4/scratch_inputs_v7/` 里作者当时的输出（`p64_scores.jsonl`、`p62final_fixed_*.jsonl`、`p67_lowlat_*.jsonl`、`p64_compare2.jsonl` 等），不读你新跑的结果；要让它用新结果，就把第 4 步 ACL 的 `streamlaal.jsonl` 和第 6 步 8.5 节命令的输出按同名文件放进这个目录（它们是同一条命令的输出，格式相同；这是本指南的建议，重构）。(c) 没有任何脚本写 v19 的 tex（第 9 节），复现的终点是把新的 `generated/*.json` 和 v19 tex 里的数字逐项比较（第 9 节的对照表、第 11 节的目标值）。外部基线不必重跑：结果 JSON 已入库（`reports/s2st_baselines_v1/*_results/`，拷到 `paper/baselines_results/` 的做法见 12.1 B）。
 
 8. **编译 PDF**（第 10 节）：
 
@@ -206,11 +222,16 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的 tar 分片 `<bundle
 
    ```bash
    hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data \
-     --include "shared/stage_a_source_subset*" "qabc/unist_talker_index*" "qabc/adapter_rows*"
+     --include "shared/stage_a_source_subset*" "qabc/unist_talker_index*" "qabc/adapter_rows*"   # 结尾的 * 同时匹配 .tar、.tar.zst、.index.tsv
    for t in hf_data/shared/stage_a_source_subset-*.tar hf_data/qabc/unist_talker_index-*.tar hf_data/qabc/adapter_rows-*.tar; do
      tar -xf "$t"                                 # 在 $R 里执行；成员路径相对仓库根目录
    done
+   for t in hf_data/shared/*.tar.zst hf_data/qabc/*.tar.zst; do
+     [ -e "$t" ] && zstd -dc "$t" | tar -xf -     # zstd 压缩的 bundle；这三个 bundle 现在都是 .tar，没有匹配时什么也不做
+   done
    ```
+
+   路线 B 不需要 `qabc/decode_outputs`；想拿作者的解码输出和自己重训后的结果对照，就按 R.4 第 2 步另外下载。
 
    然后再跑一遍 R.1 第 6 步，把 `rows_*.jsonl`、`items_*.jsonl`、`dev_items_*.jsonl` 里的音频前缀改成你的 `$R`。核对：`data/si_thinker_oracle_prefix_v1/rows_train.jsonl` 235,265 行、`rows_val.jsonl` 4,735 行；每行的 `audio` 都应是存在的文件。
 
@@ -247,10 +268,133 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的 tar 分片 `<bundle
 
 7. **之后走路线 A 的第 3–8 步。** 路线 A 的第 1、2 步不用做：你自己训练的 T1c 导出、五个 LoRA 存档和合并模型已经在原路径上（第 3、5 步）。
 
-### R.4 两条路线都覆盖不到的地方
+### R.4 路线 C：只重算分析（不用 GPU）
 
-- 论文数字不能逐位重现（vLLM 跨机器不确定、早期和后期两种服务方式混在一条曲线里、代码在 10-26 首次提交之前就地改过等，12.4 节）；作者自己在两台服务器之间重跑，ACL 的 BLEU 差 0.2–0.4。
-- `tab:calib` 的全部输出已丢失，只能按 8.5 节重跑 5.2 第 4 步的两次滚动采样再算；`tab:queue` 的三个原始自助法日志已丢失（数值在 `generated/results.json`）。
+适用于：想核对论文的每个数是怎样从解码输出算出来的，但不重新解码、不重新合成语音。HF 数据集的 bundle `qabc/decode_outputs` 收了论文表图用到的解码输出的文本部分。`paper/bayes_simul_s2st_v11/scripts/` 里的分析脚本只读这些文本（文本块、`results.jsonl`、`asr_speech.jsonl`、`*.seg.json`、转储、`*.score.json`），不打开 wav，也不需要 GPU（已逐个查过脚本里的读文件和导入：只有 `v11_offline.py` 真正用 `torch` 计算，在 CPU 上跑 mBERT；取 RealSI 参考的 `si_infer.realsi_items` 所在模块在导入时会加载 `torch`、`soundfile`，装 CPU 版即可）。输入就是作者的解码输出，自助法的种子是固定的，所以重算的数字应当和补充文件里作者那次的 `generated/*.json` 相同；整条路线没有在干净环境里跑过（12.5）。
+
+1. **准备。** 做 R.1 第 2 步（放回补充文件：分析脚本 `paper/bayes_simul_s2st_v11/scripts`、`v4/scripts`，作者那次的 `generated/`，ACL、CVSS、dev 的句子表和参考都在里面）。R.1 第 3 步只需要 `uniss-eval` 环境（下文的 `python`/`python3` 都指它，即 `$PYE`；要有 `sacrebleu`、`numpy`、`torch`、`soundfile`，`v11_offline.py` 还要 `transformers`）。Megatron、公开模型、测试集音频、R.1 第 6 步的路径改写都不需要（`results.jsonl` 里的 wav 绝对路径只是字符串，脚本不打开）。另外要两样东西：
+   - **RealSI 的标注 json**：RealSI 的参考译文和句子时长由 `si_infer.realsi_items` 从 `data/raw/realsi/RealSI_data/data/<d>/json/*.json` 读出，不需要音频。按 5.3 节从 GitHub `byteresearchcla/RealSI` 取标注，只放 json（下面的写法是本指南给的，重构；放好后用 5.3 节的 md5 表核对版本）：
+
+     ```bash
+     git clone https://github.com/byteresearchcla/RealSI .tmp/RealSI
+     for d in en2zh zh2en; do mkdir -p data/raw/realsi/RealSI_data/data/$d/json
+       cp .tmp/RealSI/data/$d/*.json data/raw/realsi/RealSI_data/data/$d/json/; done
+     ```
+
+   - **`bert-base-multilingual-cased`**：只有 `v11_offline.py` 的 `irrev` 部分用到；按第 4 节改 `v11_offline.py` 第 45 行的 `MBERT`。
+
+2. **下载并解开解码输出**（解包写法出自 `scripts/hf/README_train_data.md`；`--include` 是本指南给的，重构）：
+
+   ```bash
+   hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data \
+     --include "qabc/decode_outputs*" "qabc/adapter_rows*"        # adapter_rows 只有第 6 步用到，可以不要
+   for t in hf_data/qabc/decode_outputs-*.tar.zst; do zstd -dc "$t" | tar -xf -; done      # 在 $R 里执行
+   for t in hf_data/qabc/adapter_rows-*.tar; do tar -xf "$t"; done
+   tail -n +2 hf_data/qabc/decode_outputs.index.tsv | wc -l          # 16343
+   ```
+
+   解开后的目录（都在 `O` = `eval_outputs/uniss_qwen3_omni_v1/` 下；按 `decode_outputs.index.tsv` 统计）：
+
+   | 目录 | 内容 | 谁读 |
+   |---|---|---|
+   | `si_t1c_20261021T181440Z/full_iter0001500`（3.8 GB，8,470 个文件） | 早期语音 run `system_<名字>_m<窗口>/realsi_<d>/`：`results.jsonl`、`results_speechonly.jsonl`、`asr_speech.jsonl`、`metrics.json`、日志（也有论文之外的探索 run） | `collect_results.py`、`realsi_speech.py`、`tiers.py`、`v10_decomp.py`、`v10_talk.py`、8.5 节的两种自助法 |
+   | `si_v4`（1.0 GB） | 后期文本 `realsi_grid_{s0,s0qb,s1,bma3,a2}`、`realsi_la2_s0bw`、`realsi_la2qg`、`realsi_la2low`、`realsi_off_*`、`cvss_off_{base,s0}`、dev 上的 `dev_*`、`devsp_*`；语音 `speech/`（s0 补的 8 个窗口、s1 的 `v7s1-*`、LA2 的低延迟点、离线和 CVSS）；`cvss_table1/`（A.PCP、SIM-O 的逐句结果） | `realsi_text.py`、`c1_points.py`、`offline.py`、`cvss_table.py`、`v10_devgate.py`、`v11_offline.py` 等 |
+   | `qabc_v10`（1.7 GB） | s2–s4 的 RealSI 文本、s1–s4 和二值门控的 ACL（`acl_*`）、s1–s4 和规则对照的语音 `speech/`、`dev_rules/`（含 `dump/`、`frozen_labels/`）、`realsi_rules/`（含 `dump/`）、`devspeech/` | `v10_seeds.py`、`v10_calib.py`、`v10_devgate.py`、`v11_offline.py` |
+   | `realsi_thinker_stream_{v1,la2dense_v1,swbayes_v1,full_thinker_op_v3_20261023T213631Z_iter200}` | 早期 RealSI 文本块 | `realsi_text.py`、`v10_seeds.py`、`v10_cluster.py` 等 |
+   | `acl6060_dev_v1`、`acl6060_dev_v1_w15`、`acl6060_dev_v1_newserver15`、`acl6060_dev_v1_la2low`、`acl6060_dev_v2_thinker_op_v3s{1,2}_20261025T143042Z` | ACL 文本块和打好分的 `seg/*.seg.json` | `acl_sensitivity.py`、`v7_extras.py`、`tiers.py`、`v10_seeds.py`、`v10_cluster.py` |
+   | `qabc_v19_results/speech` | `tab:adapted-la2` 的语音 run（7.6 节） | `reports/qabc_v19/la2bw_endpoints.py` |
+   | `bayesrisk_v1/dev_collect2/dump`、`v2_ca_latency`、`realsi_thinker_offline_check` | `tab:crossing` 的转储（和补充文件里的相同）、每次读入的计算时间（`*.timing.jsonl`、`*.score.json`）、冻结 Thinker 的整句解码 | `v6_extras.py`、`v2_extras.py`、`offline.py`、`v11_offline.py` |
+
+3. **补回两处丢失的自助法日志**（不补的话 `collect_results.py`、`v2_extras.py` 会因为打不开文件而退出；12.3）。两个脚本都只按行解析：`==` 开头的行是标签，下一行是 `si_paired_bootstrap` 打印的 JSON；标签必须和作者的写法一致（`generated/results.json` 的 `tests.paired_scheme1` 和 `generated/v2_extras.json` 的 `rate` 里能看到）。比较的 run 按 8.5 节；循环、标签的拼法和文件安排是本指南给的（重构）。2026-12-20 在作者磁盘上的同一批 run 上试过其中 4 对（`tab:queue` 的 En→Zh m0.5 bm1、Zh→En m1 b1；`tab:rate` 的 En→Zh ×0.75、Zh→En ×1），输出和 `results.json`、`v2_extras.json` 里的数逐位相同：
+
+   ```bash
+   SCR=reports/uniss_si_v4/scratch_inputs_v7; E=eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/full_iter0001500
+   pb() { PYTHONPATH=. $PYE -m experiments.uniss_qwen3_omni_v1.evaluation.si_paired_bootstrap "$@"; }
+   # tab:queue：QABC_Δ（op4b）对 QABC（swb-q），三个 talker 种子；10 对全部写进第一个日志，另外两个留空
+   { for d in en2zh zh2en; do z=$([ $d = zh2en ] && echo -zh)
+       for wb in 0.5:bm1 0.5:b0 0.5:b1 1:b0 1:b1; do w=${wb%%:*}; b=${wb##*:}
+         A="op4b-$b$z op4b-$b$z-seed1 op4b-$b$z-seed2"
+         [ $d$b = en2zhbm1 ] && A="op4b-bm1-seed1 op4b-bm1-r2 op4b-bm1-seed2r2"     # En→Zh 的 b0 = −1 用重跑的目录（8.5 节）
+         args=; for n in $A; do args="$args --a $E/system_${n}_m$w/realsi_$d"; done
+         for n in swb-q-$b$z swb-q-$b$z-seed1 swb-q-$b$z-seed2; do args="$args --b $E/system_${n}_m$w/realsi_$d"; done
+         echo "== $d m$w $b: plain vs queue-aware (3 seeds each)"; pb $args
+       done; done; } > $SCR/p55_boot_fixed.log
+   mkdir -p $SCR/p56_logs && : > $SCR/p56_logs/bootstrap.log && : > $SCR/p66_boot_bm1.log
+   # tab:rate：Δ = 0.5 s、b0 = 0、talker 种子 0；plain（op4b-b0）对 r×0.75 / r×1（swb-q-b0）/ r×1.25
+   { for d in en2zh zh2en; do z=$([ $d = zh2en ] && echo -zh)
+       for x in 0.75:v2r0.75-b0 1:swb-q-b0 1.25:v2r1.25-b0; do
+         echo "== $d rate x${x%%:*}: plain vs SDR"
+         pb --a $E/system_op4b-b0${z}_m0.5/realsi_$d --b $E/system_${x##*:}${z}_m0.5/realsi_$d
+       done; done; } > $SCR/p71_pair_rate.log
+   ```
+
+   用到的 60 + 8 个 run 目录的 `results.jsonl`、`asr_speech.jsonl` 都在 bundle 里（按 index 核对过）。`tab:rate` 当时比较的是哪几对没有记录，上面是按表题（Δ = 0.5 s、b0 = 0、一个 talker 种子）、7.4 节的 run 名和 `v2_extras.json` 里 `seeds: [1, 1]` 推出来的，试过的两对和作者的数一致。
+
+4. **按读写依赖跑分析脚本**（每一行的用法出自脚本的文档字符串；文档字符串没有用法行的 `make_tables.py`、`v3_extras.py`、`v5_extras.py`、`v6_extras.py` 照 8.6 节写成 `python3 <脚本>`）。和 8.6 节的顺序相比有两处调整，都是按脚本读的文件推出来的：`acl_sensitivity.py` 读 `generated/v7_extras.json`，所以放在 `v7_extras.py` 之后；`realsi_text_c1.json` 由 v4 的 `realsi_text.py` 产生，作者当时是手工拷过去的（`v6_extras.py` 第 292 行的说明），这里把拷贝写成命令（重构）：
+
+   ```bash
+   S=paper/bayes_simul_s2st_v11/scripts; G=paper/bayes_simul_s2st_v11/generated; O=eval_outputs/uniss_qwen3_omni_v1
+   PYTHONPATH=. python $S/collect_results.py           # → results.json、paper/bayes_simul_s2st_v11/data/*.dat
+   python3 $S/make_tables.py
+   python3 $S/v2_extras.py                              # 读第 3 步的 p71_pair_rate.log
+   PYTHONPATH=. python $S/offline.py
+   PYTHONPATH=. python $S/realsi_text.py
+   PYTHONPATH=. python $S/realsi_speech.py
+   mkdir -p paper/bayes_simul_s2st_v4/generated && PYTHONPATH=. python paper/bayes_simul_s2st_v4/scripts/realsi_text.py \
+     && cp paper/bayes_simul_s2st_v4/generated/realsi_text.json $G/realsi_text_c1.json
+   PYTHONPATH=. python $S/c1_points.py
+   python3 $S/v3_extras.py                              # 读入库的 reports/uniss_m2_*；内容不在 v19 里，v7_extras.py 要它的输出
+   python3 $S/v5_extras.py
+   python3 $S/v6_extras.py
+   PYTHONPATH=. python $S/v7_extras.py
+   PYTHONPATH=. python $S/acl_sensitivity.py
+   PYTHONPATH=. python $S/tiers.py                      # 读 seed_selection.json：select_seed.py 跑不了（见下），用补充文件里的
+   PYTHONPATH=. python $S/cvss_table.py
+   PYTHONPATH=. python $S/v10_seeds.py
+   PYTHONPATH=. python $S/v10_cluster.py
+   PYTHONPATH=. python $S/v10_calib.py dev $O/qabc_v10/dev_rules/dump --frozen $O/qabc_v10/dev_rules/frozen_labels   # 重构
+   PYTHONPATH=. python $S/v10_calib.py realsi $O/qabc_v10/realsi_rules/dump                                          # 重构
+   PYTHONPATH=. python $S/v10_decomp.py
+   PYTHONPATH=. python $S/v10_talk.py
+   PYTHONPATH=. python $S/v10_devgate.py
+   PYTHONPATH=. python $S/v10_tables.py
+   PYTHONPATH=. python $S/v11_offline.py                # 读 v10_talk.json、两种规则转储和冻结标签
+   python $S/v11_tables.py
+   ```
+
+   `v10_calib.py` 当时的两次调用没有保存（8.5 节）；上面的参数按它的文档字符串和作者输出的内容定：`v10_calib_dev.json` 有 `label_disagreement` 和 `frozen` 一栏，`v10_calib_realsi.json` 没有，所以 dev 带 `--frozen`、RealSI 不带；`--glob` 用默认的 `blocks_*_qrp5*.jsonl`。
+
+5. **`tab:adapted-la2`**：`la2bw_endpoints.py` 把语音目录写死成内存盘 `/dev/shm/qabc_v19_la2bw_b/speech`。bundle 里的 `qabc_v19_results/speech` 就是那个目录的文本拷贝（目录结构相同），链回去即可（重构；也可以照 7.6 节改脚本第 20 行）：
+
+   ```bash
+   mkdir -p /dev/shm/qabc_v19_la2bw_b && ln -s "$PWD/eval_outputs/uniss_qwen3_omni_v1/qabc_v19_results/speech" /dev/shm/qabc_v19_la2bw_b/speech
+   PYTHONPATH=. python reports/qabc_v19/la2bw_endpoints.py     # → reports/qabc_v19/la2bw_endpoints.json（入库，可直接对照）
+   ```
+
+6. **6.6 节的 dev 选存档**（要第 2 步的 `qabc/adapter_rows`）：用 6.6 节的 `si_dev_select` 命令，只把 `--out` 换成一个新文件（换输出文件是重构），再和 bundle 里的 `choice.json` 比较。2026-12-20 在作者磁盘上的同一批文件上重跑过，输出和 `choice.json` 完全相同（选第 200 步）。
+
+7. **核对。** 第 4 步会覆盖 R.1 第 2 步放回的 `generated/*.json`；作者那次的原件仍在 `docs/reproduce/artifacts/qabc/` 里，逐个比较（重构）：
+
+   ```bash
+   for f in paper/bayes_simul_s2st_v11/generated/*.json; do cmp -s "$f" "docs/reproduce/artifacts/qabc/$f" || echo "不同：$f"; done
+   ```
+
+   字节不同时再按键比较数值：有些脚本按目录遍历的顺序写键，顺序不同不算差异。之后按第 9 节的对照表、第 11 节的目标值和 v19 的 tex 逐项核对，PDF 照 R.2 第 8 步编译。
+
+8. **（可选）重算入库的中间打分。** 这些文件已经入库在 `reports/uniss_si_v4/scratch_inputs_v7/`，第 4 步直接读；它们的输入也都在 bundle 里，可以不用 GPU 重算后和入库的比较（输出写到新文件名，不要覆盖入库的）：`tab:range` 的 `p62final_fixed_<d>.jsonl`、`p67_lowlat_<d>.jsonl`（8.5 节的 `si_budget_bootstrap` 命令，`E` 同上）；ACL 的 `p64_scores.jsonl`（7.5 节的 `si_streamlaal score`，`--dump` 指向一个新目录，免得覆盖 bundle 里的 `seg/`）；四个早期文本目录的 `p70_text/*.txt`（8.5 节末尾的 `si_text_eval`）；正文的 word-level LAAL（8.3 节的 `laal_defs.py`，单说话人部分只读本论文的语音 run）。
+
+**路线 C 做不到的**（需要音频、GPU，或输入没有发布）：
+
+- 重新做 ASR、重新合成：`asr_speech.jsonl` 是作者那次的转写，重新识别要有 wav（路线 A 第 5 步）。同理，CVSS 的 A.PCP、SIM-O（`cvss_table1_metrics.py` 读 wav）、`si_extra_metrics` 和 `si_ca_latency time`（GPU）、`frozen_labels.py`（GPU）都不能重跑；它们的输出在 bundle 里，下游脚本直接用。
+- `select_seed.py`：spontaneous dev 的参考 `data/si_spont_v1/dev_*_ref.jsonl` 没有发布（5.6 节），bundle 里有 `si_v4/devsp_*` 的解码输出，但没有参考打不了分；用补充文件里的 `generated/seed_selection.json`。
+- 文本块不在 bundle 里的运行（12.3 第 6 条）：“4 ckpts”的 RealSI 文本（s0 的第 400/600/800 步存档现在在 HF 上，可以合并后按 7.3 节重新解码，但要 GPU，走路线 A）、两个共识标签适配器（存档已丢失）、RealSI 的 oracle（`realsi_thinker_stream_bayeslr_v1`）、TTB / Hold 0.5 s / Vote 2 s / 速率敏感性的早期文本目录（`realsi_thinker_stream_{virtual_v1,v2base,v2abl}`）。这些系统在表里的文本数（`tab:ablation`、`tab:rate` 由 `v2_extras.py` 读入；`tab:oracle` 是手写的，第 9 节）来自入库的 `p70_text/*.txt` 汇总，所以照样能出表、能核对，只是不能从文本块重算这些汇总；这些系统的语音 run（`vr-t0.5`、`hold`、`v2r*` 等）在 bundle 里。
+- `tab:calib`：全部输出已丢失（R.5）。
+
+### R.5 三条路线都覆盖不到的地方
+
+- 路线 A、B 的论文数字不能逐位重现（vLLM 跨机器不确定、早期和后期两种服务方式混在一条曲线里、代码在 10-26 首次提交之前就地改过等，12.4 节）；作者自己在两台服务器之间重跑，ACL 的 BLEU 差 0.2–0.4。路线 C 用的是作者的解码输出，没有这个问题，但它只验证“从解码输出到表”这一段。
+- `tab:calib` 的全部输出已丢失，只能按 8.5 节重跑 5.2 第 4 步的两次滚动采样再算。`tab:queue` 的三个原始自助法日志和 `tab:rate` 的 `p71_pair_rate.log` 已丢失，但输入的语音 run 都在 `qabc/decode_outputs` 里，按 R.4 第 3 步可以不用 GPU 重新生成（重构；试过的几对和作者的数逐位相同）。
+- “4 ckpts”消融行：s0 的第 400/600/800 步存档已经发布，但它们当时的 RealSI 文本块已丢失，只剩 `p70_text/*.txt` 汇总；要重算就得用 GPU 重新解码（R.2 第 1–2 步 + 7.3 节）。两个共识标签适配器的存档和第一个的训练行都已丢失。
 - spontaneous dev（`data/si_spont_v1`，只用于给延迟档表挑适配器种子）的语料来自需申请的 GigaSpeech 和 WenetSpeech，HF 上没有；要按 5.6 节自己重建，参考译文的 Hy-MT2 模型路径是作者单位内部的。
 - 5.1 节的 UniST 清洗和对齐链条（重建 `stage_a_source` 全部 150 万条、a45/a68、清洗索引）只有部分命令；路线 B 直接用发布的结果，不重跑这条链。
 - 外部基线（SeamlessStreaming、X-Translator、Hy-SimulMT + Qwen3-TTS、Qwen3-Omni 自带 Talker）有入库的结果 JSON；重跑要按 7.11 节，部分采样没有固定种子。
@@ -403,7 +547,7 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的 tar 分片 `<bundle
 | UniSS | Hugging Face `cmots/UniSS`：`bash scripts/download_hf_assets.sh uniss` 或 `python download_weight.py` | `pretrained_models/UniSS`（Talker 的分词器和 BiCodec 前端，`U/evaluation/si_infer.py` 第 913 行） | Talker 的底座和前端 |
 | UniSS（只含 LM 权重的副本） | 同上，`snapshot_download("cmots/UniSS", local_dir="pretrained_models/UniSS_full", allow_patterns=["*.json","*.txt","*.safetensors","merges.txt","vocab.json"])`（出处：作者会话命令历史） | `pretrained_models/UniSS_full`（`U/scripts/run_si.sh` 的 `ANCHOR_PATH`、`run_e2.sh` 的初始化） | R2 的初始化、T1b/T1c 的锚点 |
 | Talker T1c | HF 模型仓库 `happyjason/simul-s2st-checkpoints` 的 `shared/talker_t1c`（3.5 GB，2.6 节）；或按 6.1–6.3 重新训练。 | `O/si_t1c_20261021T181440Z/autoext/export_1500/uniss` | 所有语音实验 |
-| 5 个 adapted Thinker（合并后的模型，各 66 GB）和它们的 LoRA 检查点（s0 69 MB，其余各 18 MB） | LoRA（第 200 步）在 HF 模型仓库的 `qabc/thinker_lora/op_v3_s{0..4}/iter_0000200`；合并模型没有上传，按 R.2 第 2 步从 LoRA 重建。s0 的第 400/600/800 步没有上传（12.0）。或按 6.5 重新训练。 | `O/thinker_op_v3_20261023T213631Z/thinker_merged_i200`、`O/thinker_op_v3s{1,2}_20261025T143042Z/thinker_merged`、`O/thinker_op_v3s{3,4}_20261031/thinker_merged_i200`；LoRA 在 `checkpoints/uniss_qwen3_omni_v1/thinker_op_v3*` | QABC、QABC_Δ |
+| 5 个 adapted Thinker（合并后的模型，各 66 GB）和它们的 LoRA 检查点（s0 69 MB，其余各 18 MB） | LoRA（第 200 步）在 HF 模型仓库的 `qabc/thinker_lora/op_v3_s{0..4}/iter_0000200`；合并模型没有上传，按 R.2 第 2 步从 LoRA 重建。s0 的第 400/600/800 步也在 HF 上（`qabc/thinker_lora/op_v3_s0/iter_0000{400,600,800}`）。或按 6.5 重新训练。 | `O/thinker_op_v3_20261023T213631Z/thinker_merged_i200`、`O/thinker_op_v3s{1,2}_20261025T143042Z/thinker_merged`、`O/thinker_op_v3s{3,4}_20261031/thinker_merged_i200`；LoRA 在 `checkpoints/uniss_qwen3_omni_v1/thinker_op_v3*` | QABC、QABC_Δ |
 | TTB 的先验头 `head_cons_all.pt`（167,560 字节） | 补充文件 `docs/reproduce/artifacts/qabc/data/unist_simul_thinker_v1/p1/heads/` 和 HF 模型仓库的 `qabc/prior_head`；或按 6.4 重新训练（初始化没有固定种子）。 | `data/unist_simul_thinker_v1/p1/heads/head_cons_all.pt` | TTB；适配器训练数据的滚动采样 |
 | Whisper-large-v3 | Hugging Face `openai/whisper-large-v3`（`evaluation/asr_transcribe.py` 的默认 `--whisper-model`） | HF 缓存 | 英文 ASR |
 | Paraformer-zh | ModelScope `iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch`（默认 `--paraformer-model`） | ModelScope 缓存 | 中文 ASR |
@@ -429,7 +573,7 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的 tar 分片 `<bundle
 
 ### 2.4 一句话结论
 
-克隆得到的是：全部模型与解码代码、作业生成器、基线脚本、论文源文件和少量结果 JSON；补充文件（2.5 节）补上了分析脚本和小数据。Talker、适配器 LoRA 和先验头在作者的 HF 模型仓库里，Talker 和适配器的训练数据在作者的 HF 数据集里（2.6 节）。公开模型、UniST 的 codec parquet、测试集和第三方代码要另外准备。
+克隆得到的是：全部模型与解码代码、作业生成器、基线脚本、论文源文件和少量结果 JSON；补充文件（2.5 节）补上了分析脚本和小数据。Talker、适配器 LoRA 和先验头在作者的 HF 模型仓库里，Talker 和适配器的训练数据、论文全部解码输出的文本部分在作者的 HF 数据集里（2.6 节）。公开模型、UniST 的 codec parquet、测试集和第三方代码要另外准备。
 
 ### 2.5 随仓库补充的文件（写完本文后加入）
 
@@ -462,7 +606,13 @@ pip install -U "huggingface_hub>=0.36"
 hf download happyjason/simul-s2st-checkpoints --local-dir hf_ckpt --include "shared/*" "qabc/*"
 hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data \
   --include "shared/stage_a_source_subset*" "qabc/unist_talker_index*" "qabc/adapter_rows*"     # 只有路线 B 需要
+hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data \
+  --include "qabc/decode_outputs*"                                                              # 路线 C；0.24 GB，解开 6.92 GB
+for t in hf_data/shared/*.tar hf_data/qabc/*.tar; do [ -e "$t" ] && tar -xf "$t"; done        # 在 $R 里执行
+for t in hf_data/shared/*.tar.zst hf_data/qabc/*.tar.zst; do [ -e "$t" ] && zstd -dc "$t" | tar -xf -; done
 ```
+
+（`--include` 和两个解包循环是本指南按 `scripts/hf/README_train_data.md` 写的，重构。）
 
 本论文用到的内容：
 
@@ -470,12 +620,14 @@ hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_
 |---|---|---|---|
 | 模型 `shared/talker_t1c/`（3.5 GB） | Talker T1c 的导出（`uniss/`、`added.pt`） | `eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500/` | 6.3 |
 | 模型 `qabc/thinker_lora/op_v3_s{0..4}/iter_0000200/`（各 18 MB，Megatron 分布式存档） | 五个适配器的第 200 步 LoRA | `checkpoints/uniss_qwen3_omni_v1/<RUN_ID>/iter_0000200/`（RUN_ID 见 6.5 节的表） | 6.5 |
+| 模型 `qabc/thinker_lora/op_v3_s0/iter_0000{400,600,800}/`（各 18 MB） | s0 后面三个存档 | `checkpoints/uniss_qwen3_omni_v1/thinker_op_v3_20261023T213631Z/iter_0000{400,600,800}/` | 6.6、`tab:ablation` 的“4 ckpts”行 |
 | 模型 `qabc/prior_head/head_cons_all.pt` | TTB 的先验头（和补充文件里的是同一个文件） | `data/unist_simul_thinker_v1/p1/heads/` | 6.4 |
 | 数据集 `shared/stage_a_source_subset-*.tar` | 三篇论文训练行引用的 79,704 条 UniST 源语音（16 kHz FLAC，150 万条中的子集；清单 `scripts/hf/lists/stage_a_source_subset.txt`）。本论文的 `items_*.jsonl`（40,000 句）、`rows_train.jsonl`、`rows_val.jsonl`、dev 句子表和 `si_thinker_selfdistill_v2/rows_train.jsonl` 引用的音频全部在内（已逐行核对） | `data/processed/simul_uniss_subsecond_v1/pilot_15shard/stage_a_source/parts/train-NNNNN/source_audio/` | 5.1 第 3 步、5.2 |
 | 数据集 `qabc/unist_talker_index-*.tar`（约 3.0 GB） | `data/unist_clean_v1/audio_index_clean_v1`、`data/unist_simul_v1`、`data/unist_simul_train_v1`、`data/unist_simul_train_v2` | 原位 | 5.1 第 5–7 步、6.1–6.3 |
-| 数据集 `qabc/adapter_rows-*.tar`（约 0.24 GB） | `data/si_thinker_oracle_prefix_v1`（训练行、验证行、dev 句子表、README、`dev_eval_*/choice.json`）、`data/si_thinker_selfdistill_v2`（训练行、验证行）、`data/unist_simul_thinker_v1`（2×20,000 句） | 原位 | 5.2、6.5–6.7 |
+| 数据集 `qabc/adapter_rows-*.tar`（约 0.24 GB） | `data/si_thinker_oracle_prefix_v1`（训练行、验证行、dev 句子表、README、`dev_eval_*/choice.json` 以及 6.6 节的 dev 解码输出 `dev_eval_*/{iter*,off_*}`）、`data/si_thinker_selfdistill_v2`（训练行、验证行）、`data/unist_simul_thinker_v1`（2×20,000 句） | 原位 | 5.2、6.5–6.7 |
+| 数据集 `qabc/decode_outputs-00000.tar.zst`（zstd，0.24 GB，解开 6.92 GB，16,343 个文件） | 论文表图用到的全部解码输出的文本部分（文本块、`results.jsonl`、`asr_speech.jsonl`、`metrics.json`、`seg/*.seg.json`、转储、`*.score.json`、日志；不含 wav/flac/mp3/npy/pt），来自 `O/` 下的 `si_t1c_20261021T181440Z/full_iter0001500`、`qabc_v10`、`si_v4`、`realsi_thinker_stream_{v1,swbayes_v1,la2dense_v1,full_thinker_op_v3_20261023T213631Z_iter200}`、`acl6060_dev_v1{,_w15,_newserver15,_la2low}`、`acl6060_dev_v2_thinker_op_v3s{1,2}_20261025T143042Z`、`qabc_v19_results`、`bayesrisk_v1`、`v2_ca_latency`、`realsi_thinker_offline_check` | 原位（`eval_outputs/uniss_qwen3_omni_v1/`） | R.4、7–9 |
 
-使用方法见 R.2 第 1 步（权重）和 R.3 第 1 步（训练数据）。合并后的 66 GB Thinker 没有上传，按 R.2 第 2 步用 LoRA 和公开的 Qwen3-Omni 重建。s0 的第 400/600/800 步存档（6.6 节选存档、`tab:ablation` 的“4 ckpts”行要用）没有上传，见 12.0。
+使用方法见 R.2 第 1 步（权重）、R.3 第 1 步（训练数据）和 R.4 第 2 步（解码输出）。合并后的 66 GB Thinker 没有上传，按 R.2 第 2 步用 LoRA 和公开的 Qwen3-Omni 重建。
 
 ---
 
@@ -1127,7 +1279,7 @@ PYTHONPATH=. $PYE -m experiments.uniss_qwen3_omni_v1.evaluation.si_dev_select --
   --base-offline $DEVO/off_base: --out $DEVO/choice.json
 ```
 
-规则（`si_dev_select.py` 的文档字符串）：对每个候选，算它的“文本 BLEU–文本 LAAL”曲线在固定延迟预算（1.5、2.0、2.5、3.0、3.5 s 里所有候选都能达到的那些；实际是 1.5 s 和 2.0 s）处的 BLEU（点与点之间线性插值），对预算和方向取平均，高者胜；任一方向的整句 BLEU 比冻结 Thinker 低 0.5 以上的存档不允许入选。结果（`$DEVO/choice.json`，在作者磁盘上，未入库）：第 200 步 44.08，第 400 步 43.49，第 600 步 43.47，第 800 步 43.67；整句 BLEU 冻结 Thinker 56.31 / 37.03。选第 200 步。s1–s4 直接用第 200 步，不再选。
+规则（`si_dev_select.py` 的文档字符串）：对每个候选，算它的“文本 BLEU–文本 LAAL”曲线在固定延迟预算（1.5、2.0、2.5、3.0、3.5 s 里所有候选都能达到的那些；实际是 1.5 s 和 2.0 s）处的 BLEU（点与点之间线性插值），对预算和方向取平均，高者胜；任一方向的整句 BLEU 比冻结 Thinker 低 0.5 以上的存档不允许入选。结果（`$DEVO/choice.json`；它和四个存档、冻结 Thinker 的 dev 解码输出 `$DEVO/{iter200,iter400,iter600,iter800,off_*}` 一起在 HF bundle `qabc/adapter_rows` 里，所以这一步的选择可以不用 GPU 直接重算，见 R.4 第 6 步；要从解码开始重跑，s0 的第 400/600/800 步存档在 HF 模型仓库里，R.2 第 1–2 步）：第 200 步 44.08，第 400 步 43.49，第 600 步 43.47，第 800 步 43.67；整句 BLEU 冻结 Thinker 56.31 / 37.03。选第 200 步。s1–s4 直接用第 200 步，不再选。
 
 ### 6.7 “共识标签”适配器（只用于 `tab:ablation`）
 
@@ -1373,7 +1525,7 @@ bash reports/qabc_v19/start_la2bw.sh "<Talker 卡号>" "<ASR 卡号>"           
 PYTHONPATH=. python reports/qabc_v19/la2bw_endpoints.py                               # → reports/qabc_v19/la2bw_endpoints.json
 ```
 
-注意两点。第一，`make_la2bw_tasks.py` 把输出目录写死为 `/dev/shm/qabc_v19_la2bw_b`（内存盘），工作进程 `talker_worker_shm.py` 以 `--gpu-mem 0.10` 启动 Talker；要改输出位置得同时改 `make_la2bw_tasks.py` 和 `la2bw_endpoints.py`。第二，`la2bw_endpoints.py` 导入 `V11S` 下的 `realsi_speech.py` 和 `endpoints.py`（未入库，12.1）。En→Zh 的 0.5 s 窗口超出 Talker 的上下文长度，三个 talker 种子都没有结果，所以那条曲线是 14 个窗口。作者那次运行的文本结果（每个 run 的 `results.jsonl`、`asr_speech.jsonl`，不含 wav）后来从内存盘拷到了 `O/qabc_v19_results/speech/system_v19la2bw*`（135 MB，作者磁盘上，未发布；`O/qabc_v19_index/qabc_v19_la2bw_b.index.tsv` 是 wav 打包的索引）。要用这份拷贝重算，把 `la2bw_endpoints.py` 第 20 行的 `/dev/shm/qabc_v19_la2bw_b/speech` 和 `/dev/shm` 换成 `eval_outputs/uniss_qwen3_omni_v1/qabc_v19_results/speech` 和 `eval_outputs/uniss_qwen3_omni_v1/qabc_v19_results`（本指南的建议，重构）。
+注意两点。第一，`make_la2bw_tasks.py` 把输出目录写死为 `/dev/shm/qabc_v19_la2bw_b`（内存盘），工作进程 `talker_worker_shm.py` 以 `--gpu-mem 0.10` 启动 Talker；要改输出位置得同时改 `make_la2bw_tasks.py` 和 `la2bw_endpoints.py`。第二，`la2bw_endpoints.py` 导入 `V11S` 下的 `realsi_speech.py` 和 `endpoints.py`（未入库，12.1）。En→Zh 的 0.5 s 窗口超出 Talker 的上下文长度，三个 talker 种子都没有结果，所以那条曲线是 14 个窗口。作者那次运行的文本结果（每个 run 的 `results.jsonl`、`asr_speech.jsonl`，不含 wav）后来从内存盘拷到了 `O/qabc_v19_results/speech/system_v19la2bw*`（约 140 MB，261 个文件；现在在 HF bundle `qabc/decode_outputs` 里；`O/qabc_v19_index/qabc_v19_la2bw_b.index.tsv` 是 wav 打包的索引，wav 没有发布）。要用这份拷贝重算，把 `la2bw_endpoints.py` 第 20 行的 `/dev/shm/qabc_v19_la2bw_b/speech` 和 `/dev/shm` 换成 `eval_outputs/uniss_qwen3_omni_v1/qabc_v19_results/speech` 和 `eval_outputs/uniss_qwen3_omni_v1/qabc_v19_results`（本指南的建议，重构），或者照 R.4 第 5 步把目录链到 `/dev/shm/qabc_v19_la2bw_b/speech`。
 
 ### 7.7 部署规则的回放与校准转储（`tab:v10-calib`、目标偏移、精确阈值对照）
 
@@ -1446,7 +1598,7 @@ PYTHONPATH=. $PYE -m experiments.uniss_qwen3_omni_v1.evaluation.si_ca_latency sc
   --timing $CA/<名字>_<d>_w<w>.timing.jsonl --run <对应的语音 run> --out $CA/<名字>_<d>_w<w>.score.json
 ```
 
-`<kind 参数>`：LA2 用 `--kind greedy`（1 s 窗口）；TTB 用 `--kind head --head H --tau 0.5 --virtual-ms 500`（1 s）；QABC_Δ 和 QABC 用 `--kind selfwait --thinker M0 --wait-bias 1`（1 s）；Vote 用 `--kind vote --n 8`（0.5 s）。单卡，`--gpu-mem` 默认 0.85。`score` 之前要先对那个语音 run 跑 `si_extra_metrics --run <run> --gpu $GPU0`。结果是 10 个 `*.score.json`（在作者磁盘上）。
+`<kind 参数>`：LA2 用 `--kind greedy`（1 s 窗口）；TTB 用 `--kind head --head H --tau 0.5 --virtual-ms 500`（1 s）；QABC_Δ 和 QABC 用 `--kind selfwait --thinker M0 --wait-bias 1`（1 s）；Vote 用 `--kind vote --n 8`（0.5 s）。单卡，`--gpu-mem` 默认 0.85。`score` 之前要先对那个语音 run 跑 `si_extra_metrics --run <run> --gpu $GPU0`。结果是 10 个 `*.score.json`，连同 10 个 `*.timing.jsonl` 在 HF bundle `qabc/decode_outputs` 的 `O/v2_ca_latency/` 里（`time` 一步要 GPU，`score` 一步只读文件）。
 
 ### 7.11 外部基线
 
@@ -1678,7 +1830,7 @@ PYTHONPATH=. python paper/bayes_simul_s2st_v11/scripts/v10_cluster.py
 # 然后是出表的脚本：v5_extras.py、v6_extras.py、v7_extras.py、tiers.py、cvss_table.py、v10_tables.py、v11_tables.py
 ```
 
-每一行的用法都出自对应脚本的文档字符串（把其中的版本号换成 v11）；`make_tables.py`、出表脚本的调用行文档字符串里没有给全，按 `python3 <脚本>` 写出。这个整体顺序是按脚本之间读写的文件推出来的，作者没有留下一条龙的驱动脚本（12.2）。`c1_points.py` 和 `realsi_speech_v4count.py` 还导入 `paper/bayes_simul_s2st_v4/scripts/` 里的模块。
+每一行的用法都出自对应脚本的文档字符串（把其中的版本号换成 v11）；`make_tables.py`、出表脚本的调用行文档字符串里没有给全，按 `python3 <脚本>` 写出。这个整体顺序是按脚本之间读写的文件推出来的，作者没有留下一条龙的驱动脚本（12.2）。`c1_points.py` 和 `realsi_speech_v4count.py` 还导入 `paper/bayes_simul_s2st_v4/scripts/` 里的模块。上面的顺序有一处和读写关系不符：`acl_sensitivity.py` 读 `generated/v7_extras.json`，应放在 `v7_extras.py` 之后（否则读到的是旧文件）。按依赖排好的完整顺序、两个丢失日志的补法和 `realsi_text_c1.json` 的生成，见 R.4 第 3–4 步；那里的命令用发布的解码输出就能跑，不需要 GPU。
 
 ---
 
@@ -1810,10 +1962,13 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 
 ### 12.0 现状：补充文件和 HF 仓库覆盖了什么，还缺什么
 
-**已经覆盖**（路线 A、B 用到的）：
+**已经覆盖**（路线 A、B、C 用到的；最后一次更新 2026-12-20，HF 数据集上传完成并逐文件核对之后）：
 
 | 原来的缺口（12.1/12.3） | 现在在哪里 |
 |---|---|
+| s0 的第 400/600/800 步存档（6.6 节选存档、`tab:ablation` 的“4 ckpts”行） | HF 模型仓库的 `qabc/thinker_lora/op_v3_s0/iter_0000{400,600,800}/`（各 18 MB；R.2 第 1 步）。6.6 节的 dev 解码输出也在 `qabc/adapter_rows` 里，选择本身不用 GPU 就能重算，重跑过，结果和 `choice.json` 相同（R.4 第 6 步） |
+| 论文全部解码输出的文本部分（原来列在下面“仍然缺的”表里） | HF 数据集的 `qabc/decode_outputs`（zstd，1 个分片，0.24 GB，解开 6.92 GB，16,343 个文件；目录清单见 R.4 第 2 步）。分析脚本因此不用 GPU 就能全部重跑（路线 C，R.4） |
+| `tab:queue` 的三个自助法日志、`tab:rate` 的 `p71_pair_rate.log`（12.3 第 1、7 条） | 原件仍然丢失，但它们的输入 run 都在 `qabc/decode_outputs` 里；按 R.4 第 3 步可以重新写出来（重构；试过的 4 对和作者的数逐位相同） |
 | `experiments/uniss_omni_s2st_v1/data/` 的三个文件；`paper/bayes_simul_s2st_v12_baselines`…`v18`；`paper/baselines_results/*` | git（2.5 节） |
 | 分析与制表脚本 `paper/bayes_simul_s2st_v11/scripts`、`v4/scripts`；`v11/generated`（含 `results.json`）；基线快照 `paper_base_v12/v13`、`qwen3omni_native_cvss/summary.json`；X-Translator、Hy-SimulMT 的安装脚本；dev/ACL/CVSS/X-Translator 的句子表；`tab:crossing` 和目标偏移的输入转储；`choice.json` | 补充文件 `docs/reproduce/artifacts/qabc/`（2.5 节） |
 | Talker T1c、五个适配器的第 200 步 LoRA、TTB 先验头 | HF 模型仓库 `happyjason/simul-s2st-checkpoints`（2.6 节） |
@@ -1824,17 +1979,16 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 | 先验头的验证 AUC（12.3 第 3 条） | 补充文件里的 `head_cons_all.train.log`：6 个 epoch 的 `val_auc` 是 0.9438、0.9444、0.9446、0.9448、0.9450、0.9453（`val_n` 1,013,443），和论文的 0.945 一致 |
 | word-level LAAL 的计算脚本（12.5） | 找到了：`eval_outputs/mist_w3po_v1/speech_laal_v1/analysis_20261112/laal_defs.py`，已在 git 里（8.3 节） |
 
-**仍然缺的、可以补进 git 或 HF 的文件**（都在作者磁盘或备份里；补上之后对应的复现步骤就完整了）：
+**仍然缺的、可以补进 git 或 HF 的文件**（都在作者磁盘或备份里；补上之后对应的复现步骤就完整了。原来列在这里的 s0 第 400/600/800 步存档和解码输出已经发布，见上表）：
 
 | 文件 | 大小 | 位置 | 补上之后能复现什么 |
 |---|---|---|---|
-| `checkpoints/uniss_qwen3_omni_v1/thinker_op_v3_20261023T213631Z/iter_0000{400,600,800}` | 各 18 MB | 作者磁盘、备份 | 6.6 节在 dev 上选存档，`tab:ablation` 的“4 ckpts”行（不用重训 s0）。建议放进 HF 模型仓库的 `qabc/thinker_lora/op_v3_s0/` |
-| 论文全部解码输出的文本部分（每个 run 的 `blocks_*.jsonl`、`results.jsonl`、`results_speechonly.jsonl`、`asr_speech.jsonl`、`metrics.json`、`seg/*.seg.json`，不含 wav）：`O/realsi_thinker_stream_{v1,la2dense_v1,swbayes_v1,full_thinker_op_v3_20261023T213631Z_iter200}`、`O/acl6060_dev_v1{,_w15,_newserver15,_la2low}`、`O/acl6060_dev_v2_thinker_op_v3s{1,2}_20261025T143042Z`、`O/si_t1c_20261021T181440Z/full_iter0001500`、`O/si_v4`、`O/qabc_v10`、`O/qabc_v19_results`、`O/v2_ca_latency`、`O/realsi_thinker_offline_check` | 按 `*.json`/`*.jsonl`/`*.txt` 统计约 6.8 GB（其中 `full_iter0001500` 3.8 GB、`qabc_v10` 1.7 GB、`si_v4` 1.0 GB、其余约 0.3 GB；没有逐个挑掉和论文无关的子目录） | 作者磁盘、备份 | 不跑任何 GPU 解码就能按 8.6 节重跑全部分析脚本、重新算 v19 的每一个数（`collect_results.py` 仍缺三个自助法日志，`tab:calib` 仍缺）。这是最值得补的一项，适合做成 HF 数据集的一个 bundle（例如 `qabc/decode_outputs`）。`results.jsonl` 里的 wav 路径是绝对路径，分析脚本不读 wav |
 | `data/si_spont_v1/{dev_en2zh.jsonl,dev_zh2en.jsonl,dev_en2zh_ref.jsonl,dev_zh2en_ref.jsonl,audit.json}` 和 `data/si_spont_v1/audio/{en_dev,zh_dev}/` | 约 0.46 MB；63.8 MB（262 个 wav）+ 76.3 MB（400 个 wav） | 只在备份里 | 延迟档表挑适配器种子的 spontaneous dev（5.6 节、`select_seed.py`）。音频取自 GigaSpeech 测试集和 WenetSpeech DEV，二者都要申请才能下载，能否再分发要先看它们的许可 |
 
 **补不上的**（原件已丢失，只能重跑或无法核对）：
 
-- `tab:calib` 的全部输出（`rows_v1.npz`、`table_v1.json`、训练日志）；5.2 节第 2、4 步的滚动采样转储；三个自助法日志（`tab:queue` 的数值留在 `generated/results.json`）；R2 和 T1b 的导出；第一个共识标签适配器的训练行；两个共识标签适配器的存档；共识标签适配器和“4 ckpts”的 RealSI 文本块（只剩入库的汇总 `p70_text/*.txt`）。详见 12.3。
+- `tab:calib` 的全部输出（`rows_v1.npz`、`table_v1.json`、训练日志）；5.2 节第 2、4 步的滚动采样转储；三个自助法日志和 `p71_pair_rate.log` 的原件（可以按 R.4 第 3 步从发布的解码输出重新生成，重构）；R2 和 T1b 的导出；第一个共识标签适配器的训练行；两个共识标签适配器的存档；共识标签适配器和“4 ckpts”的 RealSI 文本块（只剩入库的汇总 `p70_text/*.txt`；“4 ckpts”的存档已经发布，可以用 GPU 重新解码）。详见 12.3。
+- 解码输出里没有的几个早期文本目录：`O/realsi_thinker_stream_{virtual_v1,v2base,v2abl,bayeslr_v1,sd1,sd2}`、`..._thinker_op_v3_20261023T213631Z_i{200,400,600,800}`（TTB、Hold 0.5 s、Vote 2 s、速率敏感性、oracle、共识标签、“4 ckpts”的 RealSI 文本块），以及 12.3 第 6 条说的 s1/s2 早期 RealSI 文本。它们只在较早的一份备份里或已经丢失；分析脚本读的是入库的汇总 `p70_text/*.txt`，所以路线 C 照样能出表，只是不能从文本块重算这些汇总。这些系统的语音 run 在 `qabc/decode_outputs` 里。
 - 5.1 节第 2–6 步的中间数据（`audio_index_full`、a45/a68、`meta`、`asr`、`scores.parquet` 等）。路线 B 直接用它们的最终产物（`qabc/unist_talker_index`），不需要它们；但从 UniST 原始 parquet 重建 Talker 训练索引的那条链只有部分命令（5.1 节）。
 - 早期临时脚本（`pNN_jobs.py`、`sys_runs_dirs.sh` 等）；本指南已经按会话命令历史给出它们生成的命令（12.2）。
 
@@ -1891,7 +2045,7 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 | spontaneous dev `data/si_spont_v1` | 3.8 GB | 备份 |
 | 全部解码输出（文本块、语音 run、ASR 转写） | 很大 | 本地或备份；六个早期文本目录只在较早的一份备份里 |
 
-只发布五个 LoRA 存档（共约 141 MB）加 T1c 的导出（3.5 GB），别人就可以跳过第 5.1、5.2、6 节，从第 7 节开始复现；合并模型可以用 6.5 节的合并命令从 LoRA 存档重建。（现状：T1c、五个第 200 步 LoRA、先验头、Talker 训练索引、适配器训练行和它们引用的源语音已经发布在 HF 上，见 2.6、12.0；RealSI 是公开数据，见 5.3。）
+只发布五个 LoRA 存档（共约 141 MB）加 T1c 的导出（3.5 GB），别人就可以跳过第 5.1、5.2、6 节，从第 7 节开始复现；合并模型可以用 6.5 节的合并命令从 LoRA 存档重建。（现状：T1c、五个第 200 步 LoRA、s0 的第 400/600/800 步 LoRA、先验头、Talker 训练索引、适配器训练行和它们引用的源语音、全部解码输出的文本部分（`qabc/decode_outputs`，不含 wav）已经发布在 HF 上，见 2.6、12.0；RealSI 是公开数据，见 5.3。解码输出里的 wav 没有发布，六个早期文本目录也不在里面。）
 
 ### 12.2 手工步骤（没有脚本）
 
@@ -1906,13 +2060,13 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 
 ### 12.3 只在作者磁盘或备份里、且无法重新生成原件的东西
 
-1. **三个自助法日志**（`p55_boot_fixed.log`、`p56_logs/bootstrap.log`、`p66_boot_bm1.log`）哪里都找不到。`V11S/collect_results.py` 要读它们来填 `tab:queue`，所以这个脚本现在原样重跑会失败。数值留在未入库的 `paper/bayes_simul_s2st_v11/generated/results.json` 里，和 v19 的表逐项一致。按 8.5 节的命令可以重新算（但要先有那些语音 run）。
+1. **三个自助法日志**（`p55_boot_fixed.log`、`p56_logs/bootstrap.log`、`p66_boot_bm1.log`）哪里都找不到。`V11S/collect_results.py` 要读它们来填 `tab:queue`，所以这个脚本现在原样重跑会失败。数值留在 `paper/bayes_simul_s2st_v11/generated/results.json` 里（现在随补充文件入库），和 v19 的表逐项一致。（现状：所需的 60 个语音 run 的 `results.jsonl`、`asr_speech.jsonl` 都在 HF bundle `qabc/decode_outputs` 里，按 R.4 第 3 步用 8.5 节的 `si_paired_bootstrap` 可以不用 GPU 重新写出这三个日志，重构；试过的两对和 `results.json` 逐位相同。）
 2. **`tab:calib` 的全部输出**（`rows_v1.npz`、`table_v1.json`、训练日志）已丢失；“61k 条留出读入”和表里的 NLL/ECE/AUC 数字无法核对。重跑需要先重跑 5.2 节的两次滚动采样。
 3. ~~先验头训练日志里的验证 AUC~~ 已解决：日志随补充文件入库，最后一个 epoch 的 `val_auc` 是 0.9453，和论文的 0.945 一致（12.0）。
 4. **R2 和 T1b 的导出**（T1c 的初始化和教师）哪里都没有了，重训 T1c 必须先重训 R2 和 T1b。
 5. **5.1 节第 2–6 步的中间数据**和 **5.2 节的滚动采样转储**都没有了。
-6. **六个早期文本目录**（TTB、oracle、Vote 2 s、速率敏感性、s1/s2 的 RealSI 文本）只在较早的一份备份里；共识标签适配器和“4 ckpts”的 RealSI 文本块哪里都没有，只剩入库的汇总 `p70_text/*.txt`。
-7. `p79_acl_w5_scores.jsonl`、`p73_acl_scores_s{1,2}.jsonl`、`p71_pair_rate.log` 等早期打分输出没有保留。
+6. **六个早期文本目录**（TTB、oracle、Vote 2 s、速率敏感性、s1/s2 的 RealSI 文本）只在较早的一份备份里；共识标签适配器和“4 ckpts”的 RealSI 文本块哪里都没有，只剩入库的汇总 `p70_text/*.txt`（“4 ckpts”用的 s0 第 400/600/800 步存档现在在 HF 上，可以用 GPU 重新解码；这些目录都不在 `qabc/decode_outputs` 里）。
+7. `p79_acl_w5_scores.jsonl`、`p73_acl_scores_s{1,2}.jsonl`、`p71_pair_rate.log` 等早期打分输出没有保留。其中 `p71_pair_rate.log` 被 `V11S/v2_extras.py` 第 152 行读取（`tab:rate`），缺了它这个脚本原样会失败；它的输入 run 在 `qabc/decode_outputs` 里，按 R.4 第 3 步可以重新写出（重构；当时比较的是哪几对是推断的，试过的两对和 `generated/v2_extras.json` 逐位相同）。
 
 ### 12.4 不能逐位重现的原因
 
@@ -1937,7 +2091,8 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 - ~~word-level LAAL 的计算脚本~~ 已找到，在 git 里（8.3 节）。
 - s1–s4 语音工作进程当时用的 `--gpu-mem` 值；各文本解码作业的墙钟时间。
 - spontaneous dev 和测试集有没有重叠的审计（备份里的 `data/si_spont_v1/audit.json` 只记录了过滤掉多少条、保留多少条和用了哪 8 个 GigaSpeech 分片，不是重叠审计）。
-- 路线 A、B 里标“（重构）”的命令（R 节）：作者没有按那个形式跑过，没有在干净环境里试过。
+- 路线 A、B、C 里标“（重构）”的命令（R 节）：作者没有按那个形式跑过，没有在干净环境里试过（R.4 第 3 步的自助法只试过 4 对，第 6 步的 dev 选存档重跑过一次，都是在作者磁盘上的同一批文件上，不是在解开的 bundle 上）。
+- 路线 C 的第 4 步整条在解开的 bundle 上跑通、并和补充文件里的 `generated/*.json` 逐个一致，没有实际验证；`v10_calib.py` 的两条命令是按输出内容推出来的。
 - `tab:range` 的 `p71_range_base_*` 文件最终出自哪一次运行（当时同名输出被重跑过一次）。
 - 补充材料 CSV 里的“TTB + queue risk”几行（内部族名 `HeadRisk`，run 名 `q-t0.35`、`q-t0.5-zh`；TTB 加 `--queue-rate`）：它们不出现在 PDF 的任何表和图里；RealSI 上的解码命令没有恢复，ACL 上的命令是 `--windows 0.5,1,2 --policy head --head H --taus 0.35,0.5 --agree-beta 4 --virtual-ms 500 --queue-rate 0.191 --look-units 3`。
 - 整条流程能否在干净的克隆上跑通。
@@ -1959,7 +2114,7 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 | 论文：Talker 的步数是固定的（“fixed step”），测试集不用于任何选择 | 第 1500 步对第 2000 步的取舍，是让 Talker 朗读 RealSI 的参考译文后按事先写好的规则定的（6.3 节；依据是当时的会话命令历史和日志里的一行决定记录）。这一步不涉及任何提交策略，但它确实用到了 RealSI 的音频和参考译文。 |
 | 论文：QABC 每次读入 57–59 ms | 这个范围合并了 QABC_Δ（57.4 / 58.6）和 QABC（59.2 / 58.2）两行。 |
 | 论文没有提到的设置 | TTB 的所有运行用了 `--look-units 3`；先验头的训练数据包含 γ = 0.6 和 0.8 两套投票转储；`tab:oracle` 的 RealSI QABC 两格用的是不同的（窗口，b0）。 |
-| `docs/migration/new_server_run_guide.zh-CN.md` §3.4：s0 用 `EXIT_INTERVAL=200`、`MERGED=.../thinker_merged_i200` 训练 | s0 没有设 `EXIT_INTERVAL`，跑满 800 步；自动合并的是第 800 步，第 200 步是另外合并的。按文档的命令得不到第 400/600/800 步的存档，6.6 节的选择和 `tab:ablation` 的“4 ckpts”行就无法复现。 |
+| `docs/migration/new_server_run_guide.zh-CN.md` §3.4：s0 用 `EXIT_INTERVAL=200`、`MERGED=.../thinker_merged_i200` 训练 | s0 没有设 `EXIT_INTERVAL`，跑满 800 步；自动合并的是第 800 步，第 200 步是另外合并的。按文档的命令得不到第 400/600/800 步的存档，6.6 节的选择和 `tab:ablation` 的“4 ckpts”行就无法复现（现在这三个存档已经发布在 HF 上，不用按那份文档重训，R.2 第 1 步）。 |
 | 同一文档：滚动采样的转储“可不拷” | 它们现在已经丢失，适配器的训练行因此不能从原始转储重建。 |
 | 合并目录的命名 | s0、s3、s4 是 `thinker_merged_i200`，s1、s2 是 `thinker_merged`；五个都是第 200 步。 |
 | `reports/qabc_v10/train_seeds.sh` 的注释：s3、s4 用 s0 的配方 | s4 的每卡微批是 16（全局批相同，累积 2 步）。 |
