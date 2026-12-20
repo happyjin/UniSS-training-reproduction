@@ -1,0 +1,14 @@
+# recovered 2026-12-20 from the author's Claude session transcript 88583ca0 (tool output at 2026-10-23T13:19:15Z, P38 = p38_prior_fit.sh; and 14:29:30Z for the oracle-units line)
+{"files": 16, "rows": 3167900, "reads": 408406, "train": 2558034, "val": 609866, "with_virtual": 1354870, "pos": 0.476, "out": "data/si_bayes_lr_v1/rows_v1.npz"}
+{"out": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/data/unist_simul_thinker_v1/p1/heads/prior_oracle_noagree_v1_20261023T131754Z.pt", "tensors": ["mean", "net.0.bias", "net.0.weight", "net.2.bias", "net.2.weight", "net.4.bias", "net.4.weight", "std"], "val_auc": 0.84}
+COMMIT_HEAD_DONE /opt/dlami/nvme/jasonleeeli/projects/UniSS/data/unist_simul_thinker_v1/p1/heads/prior_oracle_noagree_v1_20261023T131754Z.pt
+{"posterior": "old_beta4", "nll": 1.4748, "ece": 0.2422, "auc": 0.7718, "units_at_risk": {"0.05": null, "0.1": null, "0.2": 2.314}}
+{"posterior": "prior_only", "nll": 0.4928, "ece": 0.0073, "auc": 0.838, "units_at_risk": {"0.05": 1.225, "0.1": 1.925, "0.2": 2.895}}
+{"posterior": "post_count", "nll": 0.5241, "ece": 0.0726, "auc": 0.8374, "units_at_risk": {"0.05": 1.304, "0.1": 1.963, "0.2": 2.995}}
+{"posterior": "post_fit", "nll": 0.4872, "ece": 0.0217, "auc": 0.8441, "units_at_risk": {"0.05": 1.323, "0.1": 2.0, "0.2": 2.995}}
+{"mean_w_by_channel_state": {"real|bin0|agree": 0.267, "real|bin0|contradict": -0.085, "real|bin0|beyond": -0.039, "real|bin1|agree": 0.563, "real|bin1|contradict": -0.012, "real|bin1|beyond": -0.006, "real|bin2|agree": 0.454, "real|bin2|contradict": 0.104, "real|bin2|beyond": 0.095, "real|bin3|agree": 0.803, "real|bin3|contradict": 0.166, "real|bin3|beyond": 0.268, "250|bin0|agree": 0.23, "250|bin0|contradict": -0.202, "250|bin0|beyond": -0.09, "250|bin1|agree": 0.329, "250|bin1|contradict": -0.257, "250|bin1|beyond": -0.124, "250|bin2|agree": 0.335, "250|bin2|contradict": -0.259, "250|bin2|beyond": -0.334, "250|bin3|agree": 0.531, "250|bin3|contradict": -0.267, "250|bin3|beyond": -0.227, "500|bin0|agree": 0.266, "500|bin0|contradict": -0.085, "500|bin0|beyond": -0.039, "500|bin1|agree": 0.416, "500|bin1|contradict": -0.117, "500|bin1|beyond": -0.146, "500|bin2|agree": 0.41, "500|bin2|contradict": -0.154, "500|bin2|beyond": -0.307, "500|bin3|agree": 0.663, "500|bin3|contradict": -0.273, "500|bin3|beyond": -0.239, "1000|bin0|agree": 0.296, "1000|bin0|contradict": 0.071, "1000|bin0|beyond": 0.018, "1000|bin1|agree": 0.57, "1000|bin1|contradict": -0.014, "1000|bin1|beyond": -0.013, "1000|bin2|agree": 0.382, "1000|bin2|contradict": 0.012, "1000|bin2|beyond": -0.078, "1000|bin3|agree": 0.543, "1000|bin3|contradict": -0.023, "1000|bin3|beyond": 0.051}}
+saved data/si_bayes_lr_v1/table_v1.json
+P38_DONE 15:19
+reads 408406 oracle-stable units/read mean 4.28 (en2zh 5.02, zh2en 3.58); draft units mean 8.58
+old_beta4 {'0.05': None, '0.1': None, '0.2': 2.314}
+post_fit {'0.05': 1.323, '0.1': 2.0, '0.2': 2.995}

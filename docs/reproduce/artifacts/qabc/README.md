@@ -7,3 +7,7 @@
 ```bash
 cp -rn docs/reproduce/artifacts/qabc/eval_outputs docs/reproduce/artifacts/qabc/data docs/reproduce/artifacts/qabc/paper docs/reproduce/artifacts/qabc/logs .
 ```
+
+## recovered/
+
+Two tool outputs recovered on 2026-12-20 from the author's Claude session transcript (2026-10-23), because the run directories behind them are lost: the `si_bayes_lr` fit output behind `tab:calib` (plus the oracle-units line), and the `si_text_eval` summary of the RealSI oracle run behind two cells of `tab:oracle`. They are records to check the paper against, not inputs to any script; nothing needs to be restored from this folder.

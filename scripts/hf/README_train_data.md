@@ -53,6 +53,7 @@ checkout, e.g. `sed -i "s#/opt/dlami/nvme/jasonleeeli/projects/UniSS#$PWD#g" <ro
 | `mist/control_speech_text` (zst) | MIST | Text outputs of the 98 control speech runs (fixed offsets, budget sweep, BON, local, CRF variants), read from the backup tars. |
 | `mist/analysis_intermediates` (zst) | MIST | Latency, pause and quality (UTMOS/SIM) intermediates, second-recognizer and COMET scores, text-latency (`crf/t_eval`) outputs. |
 | `mist/v8_appendix_inputs` (zst) | MIST | Non-audio outputs of the v8 appendix studies (`gstar_v8_20261103/{b5,b6,b7,b8,c2,latency}`) that `make_tables_v8.py` reads for the `v8:*` macros. |
+| `mist/provenance_extras` (zst) | MIST | Inputs of frozen macros and uncompiled tables (`v6:caus`, the rest of `macros_v10.tex`, `v8:lag:ali`), so every generated file regenerates byte-identical. |
 | `sst_hsmm/dev_audio` | SST-HSMM | The cvdev clean/noisy audio and manifests (wave1_K2K3K5, wave2_S1) used for dev selection and appendix B. |
 | `sst_hsmm/test_robust_scoring` | SST-HSMM | Test items and the B / UE / UE_mbr / UE_abs outputs the scorers and playback simulator read (with the Talker wavs). |
 | `sst_hsmm/v2_test_outputs` (zst) | SST-HSMM | Text outputs of the 30 p3v2* test runs (playback, metrics, blocks, Talker results; no audio). |

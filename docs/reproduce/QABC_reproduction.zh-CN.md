@@ -435,17 +435,19 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的分片，外加一�
 
 8. **（可选）重算入库的中间打分。** 这些文件已经入库在 `reports/uniss_si_v4/scratch_inputs_v7/`，第 4 步直接读；它们的输入也都在 bundle 里，可以不用 GPU 重算后和入库的比较（输出写到新文件名，不要覆盖入库的）：`tab:range` 的 `p62final_fixed_<d>.jsonl`、`p67_lowlat_<d>.jsonl`（8.5 节的 `si_budget_bootstrap` 命令，`E` 同上）；ACL 的 `p64_scores.jsonl`（7.5 节的 `si_streamlaal score`，`--dump` 指向一个新目录，免得覆盖 bundle 里的 `seg/`）；四个早期文本目录的 `p70_text/*.txt`（8.5 节末尾的 `si_text_eval`）；正文的 word-level LAAL（8.3 节的 `laal_defs.py`，单说话人部分只读本论文的语音 run）。
 
+9. **从重算的表到 v19 的 PDF。** v19 编译进 PDF 的文件里，只有 `data/*.dat` 和 `generated/tab_crossing.tex` 是 `V11S` 的脚本直接写的（上面第 4 步已重算）；外部基线的 `.dat`、`figures/curves.tex` 和 v14–v17 的 `body_*.tex` 由 `SB/fill_paper_v1*.py` 写，`tables/*.tex`、`generated/app_*.tex`、`figures/queue_effect.tex` 和附录里的表是手写的。逐个文件的来源、重跑填表链的命令、手写文件和重算结果的逐数核对，以及 `tab:calib`、`tab:oracle` 两处只在作者会话记录里留下的数，见 9.1 节（2026-12-20 在干净克隆上全部跑过：填表链 54 个输出逐字节相同，手写文件的数字全部能在重算的表或 json 里找到，PDF 文字和入库的相同）。
+
 **路线 C 做不到的**（需要音频、GPU，或输入没有发布）：
 
 - 重新做 ASR、重新合成：`asr_speech.jsonl` 是作者那次的转写，重新识别要有 wav（路线 A 第 5 步）。同理，CVSS 的 A.PCP、SIM-O（`cvss_table1_metrics.py` 读 wav）、`si_extra_metrics` 和 `si_ca_latency time`（GPU）、`frozen_labels.py`（GPU）都不能重跑；它们的输出在 bundle 里，下游脚本直接用。
 - `select_seed.py`：spontaneous dev 的参考 `data/si_spont_v1/dev_*_ref.jsonl` 没有发布（5.6 节），bundle 里有 `si_v4/devsp_*` 的解码输出，但没有参考打不了分；用补充文件里的 `generated/seed_selection.json`。
 - 文本块不在 bundle 里的运行（12.3 第 6 条）：“4 ckpts”的 RealSI 文本（s0 的第 400/600/800 步存档现在在 HF 上，可以合并后按 7.3 节重新解码，但要 GPU，走路线 A）、两个共识标签适配器（存档已丢失）、RealSI 的 oracle（`realsi_thinker_stream_bayeslr_v1`）、TTB / Hold 0.5 s / Vote 2 s / 速率敏感性的早期文本目录（`realsi_thinker_stream_{virtual_v1,v2base,v2abl}`）。这些系统在表里的文本数（`tab:ablation`、`tab:rate` 由 `v2_extras.py` 读入；`tab:oracle` 是手写的，第 9 节）来自入库的 `p70_text/*.txt` 汇总，所以照样能出表、能核对，只是不能从文本块重算这些汇总；这些系统的语音 run（`vr-t0.5`、`hold`、`v2r*` 等）在 bundle 里。
-- `tab:calib`：全部输出已丢失（R.5）。
+- `tab:calib`：原始输出（`rows_v1.npz`、`table_v1.json`）已丢失，不能重算；表里的数字只能和作者会话记录里保存的打印结果对照（9.1 节，R.5）。
 
 ### R.5 三条路线都覆盖不到的地方
 
 - 路线 A、B 的论文数字不能逐位重现（vLLM 跨机器不确定、早期和后期两种服务方式混在一条曲线里、代码在 10-26 首次提交之前就地改过等，12.4 节）；作者自己在两台服务器之间重跑，ACL 的 BLEU 差 0.2–0.4。路线 C 用的是作者的解码输出，没有这个问题，但它只验证“从解码输出到表”这一段。
-- `tab:calib` 的全部输出已丢失，只能按 8.5 节重跑 5.2 第 4 步的两次滚动采样再算。`tab:queue` 的三个原始自助法日志和 `tab:rate` 的 `p71_pair_rate.log` 已丢失，但输入的语音 run 都在 `qabc/decode_outputs` 里，按 R.4 第 3 步可以不用 GPU 重新生成（重构；试过的几对和作者的数逐位相同）。
+- `tab:calib` 的原始输出已丢失（作者会话记录里只留下 `si_bayes_lr fit` 打印的四行结果，和表一致，9.1 节），要重算只能按 8.5 节重跑 5.2 第 4 步的两次滚动采样。`tab:queue` 的三个原始自助法日志和 `tab:rate` 的 `p71_pair_rate.log` 已丢失，但输入的语音 run 都在 `qabc/decode_outputs` 里，按 R.4 第 3 步可以不用 GPU 重新生成（重构；试过的几对和作者的数逐位相同）。
 - “4 ckpts”消融行：s0 的第 400/600/800 步存档已经发布，但它们当时的 RealSI 文本块已丢失，只剩 `p70_text/*.txt` 汇总；要重算就得用 GPU 重新解码（R.2 第 1–2 步 + 7.3 节）。两个共识标签适配器的存档和第一个的训练行都已丢失。
 - spontaneous dev（`data/si_spont_v1`，只用于给延迟档表挑适配器种子）的语料来自需申请的 GigaSpeech 和 WenetSpeech，HF 上没有；要按 5.6 节自己重建，参考译文的 Hy-MT2 模型路径是作者单位内部的。
 - 5.1 节的 UniST 清洗和对齐链条（重建 `stage_a_source` 全部 150 万条、a45/a68、清洗索引）只有部分命令；路线 B 直接用发布的结果，不重跑这条链。
@@ -1888,7 +1890,7 @@ PYTHONPATH=. python paper/bayes_simul_s2st_v11/scripts/v10_cluster.py
 
 ## 9. 表和图 → 脚本 → 结果文件
 
-v19 没有自己的 `scripts/` 目录。它的表有三种来源：(A) 由 `V11S` 的脚本生成到旧版本目录、再逐版拷贝到 v19 的 `generated/`；(B) 由 `SB/fill_paper_v1*.py` 从 (A) 的表和外部基线结果生成；(C) 在 v18/v19 里手工写的 `tables/*.tex` 和附录里的表，数字是从 (A)(B) 的表里抄的。**没有任何入库脚本写 v19 目录。** 所以“重新生成 v19 的表”目前做不到一键完成；能做的是重新算出下面“结果文件”一列里的数，再和 tex 里的数字核对。
+v19 没有自己的 `scripts/` 目录。它的表有三种来源：(A) 由 `V11S` 的脚本生成到旧版本目录、再逐版拷贝到 v19 的 `generated/`；(B) 由 `SB/fill_paper_v1*.py` 从 (A) 的表和外部基线结果生成；(C) 在 v18/v19 里手工写的 `tables/*.tex` 和附录里的表，数字是从 (A)(B) 的表里抄的。**没有任何入库脚本写 v19 目录。** 所以“重新生成 v19 的表”目前做不到一键完成；能做的是重新算出下面“结果文件”一列里的数，再和 tex 里的数字核对。逐个编译进 PDF 的文件、写它的脚本、重跑命令和 2026-12-20 干净克隆里的核对结果见 9.1 节。
 
 路径约定：`G11` = `paper/bayes_simul_s2st_v11/generated`（未入库）；`SI7` = `reports/uniss_si_v4/scratch_inputs_v7`（入库）；`P19` = `paper/bayes_simul_s2st_v19`。
 
@@ -1904,13 +1906,13 @@ v19 没有自己的 `scripts/` 目录。它的表有三种来源：(A) 由 `V11S
 | `tab:crossing`；`P19/generated/tab_crossing.tex` | 短视规则对全局最优 | 7.8 节；`V11S/v6_extras.py` 的 `crossing()` | `O/bayesrisk_v1/dev_collect2/dump/*.jsonl`；`G11/v6_extras.json` | 生成后在 v18 手工改过表题 |
 | `tab:scope`；`P19/generated/app_scope.tex` | 方法适用范围（文字表） | 无实验 | — | 手写 |
 | `tab:omnitalker`；`P19/generated/app_omnitalker.tex` | 换成 Qwen3-Omni 自带 Talker | 7.11 节；`SB/qabc_omnitalker/score.py`；`fill_paper_v13.py` | `reports/s2st_baselines_v1/qabc_omnitalker_results/summary.json` | 生成后在 v18 手工改过 |
-| `tab:oracle`；`P19/sections/appendix_v18.tex` | oracle 提交 | 7.3、7.5 节的 oracle 和 LA2/QABC 文本运行；`si_text_eval`、`si_streamlaal score` | `SI7/p70_text/realsi_thinker_stream_v1.txt`、`..._swbayes_v1.txt`；`SI7/p64_scores.jsonl`；RealSI 的 oracle 行来自 `O/realsi_thinker_stream_bayeslr_v1`（只在作者较早的备份里） | 手写。各格用的运行点：RealSI “Whole utterance” = LA2 的 6 s 窗口；oracle = 0.5 s 窗口；LA2 = 0.75 s 窗口；QABC = En→Zh `w0.5 b1`、Zh→En `w1 b0`；ACL：LA2 4 s 窗口（最佳点）、oracle 1 s、LA2 0.75 s、QABC `w1 b1` |
-| `tab:calib`；`appendix_v18.tex` | 测试时后验的校准 | 8.5 节的 `si_bayes_lr` | 全部丢失 | 手写；无法核对 |
+| `tab:oracle`；`P19/sections/appendix_v18.tex` | oracle 提交 | 7.3、7.5 节的 oracle 和 LA2/QABC 文本运行；`si_text_eval`、`si_streamlaal score` | `SI7/p70_text/realsi_thinker_stream_v1.txt`、`..._swbayes_v1.txt`；`SI7/p64_scores.jsonl`；RealSI 的 oracle 行来自 `O/realsi_thinker_stream_bayeslr_v1`：这个目录在现在的磁盘和 S3 备份里都找不到，但它的 `si_text_eval` 汇总保存在作者的会话记录里（2026-10-23 14:29 UTC，P41 的输出；`w0.5_oraclecommit`：En→Zh 31.88 @ 1.63 s，Zh→En 24.42 @ 1.93 s，和表一致；9.1 节） | 手写。各格用的运行点：RealSI “Whole utterance” = LA2 的 6 s 窗口；oracle = 0.5 s 窗口；LA2 = 0.75 s 窗口；QABC = En→Zh `w0.5 b1`、Zh→En `w1 b0`；ACL：LA2 4 s 窗口（最佳点）、oracle 1 s、LA2 0.75 s、QABC `w1 b1` |
+| `tab:calib`；`appendix_v18.tex` | 测试时后验的校准 | 8.5 节的 `si_bayes_lr` | `rows_v1.npz`、`table_v1.json` 已丢失；`si_bayes_lr fit` 打印的结果保存在作者的会话记录里（2026-10-23 13:19 UTC，P38 的输出，见 9.1 节） | 手写；和会话记录里的打印结果逐格一致，但不能重算 |
 | `tab:v10-calib`；`P19/generated/app_calib.tex` | 策略自己的读入上的校准 | 7.7 节；`V11S/v10_calib.py` | `G11/v10_calib_dev.json`、`G11/v10_calib_realsi.json` | 由 `V11S/v10_tables.py` 的 `tab_v10_calib.tex` 在 v18 手工删减而来 |
 | `tab:ablation`；`appendix_v18.tex` | 整句标签对共识标签 | 6.7、7.3 节；`si_text_eval`；`V11S/v2_extras.py` | `SI7/p70_text/realsi_thinker_stream_{sd1,sd2}.txt`、`..._thinker_op_v3_20261023T213631Z_i{200,400,600,800}.txt`、`..._full_..._iter200.txt`；`G11/v2_extras.json` | 手写，数字来自 `generated/body_ablation.tex`（`fill_paper_v17_body.py` 在这里算均值和标准差） |
-| `tab:timeaxes`；`P19/generated/app_timeaxes.tex` | 三条时间轴上的 E1 | `V11S/v10_decomp.py`（语音、“听到时”的文本）、`V11S/realsi_text.py`（提交时的文本） | `G11/v10_decomp.json`、`G11/realsi_text.json` | 由 `V11S/v11_tables.py` 的 `tab_v11_axes.tex` 在 v18 手工改写 |
+| `tab:timeaxes`；`P19/generated/app_timeaxes.tex` | 三条时间轴上的 E1 | `V11S/v10_decomp.py`（语音、“听到时”的文本）、`V11S/realsi_text.py`（提交时的文本） | `G11/v10_decomp.json`、`G11/realsi_text.json`；`V11S/v11_offline.py` 的 `axes()` 把三条轴汇总进 `G11/v11_offline.json` 的 `axes`（表里的区间是其中的 `E1_ci`） | 由 `V11S/v11_tables.py` 的 `tab_v11_axes.tex` 在 v18 手工改写，区间从 `v11_offline.json` 抄 |
 | `tab:queue`；`appendix_v18.tex` | QABC − QABC_Δ，同设置 | 8.5 节的 `si_paired_bootstrap`；`V11S/collect_results.py` → `V11S/v6_extras.py` | `G11/results.json` 的 `tests.paired_scheme1`（原始日志已丢） | 手写，数字来自 `generated/body_queue.tex` |
-| `tab:rate`；`appendix_v18.tex` | 速率 r 的敏感性 | 7.3、7.4 节的 `v2r*` 运行；`V11S/v2_extras.py` | `G11/v2_extras.json` | 手写，数字来自 `generated/body_rate.tex`（`fill_paper_v14_body.py`） |
+| `tab:rate`；`appendix_v18.tex` | 速率 r 的敏感性 | 7.3、7.4 节的 `v2r*` 运行；`V11S/v2_extras.py` | `G11/v2_extras.json` | 手写，数字和 `G11/tab_v2_rate.tex`（`V11S/v2_extras.py` 写）、`body_ablation.tex` 的速率两行一致。`generated/body_rate.tex` 没有生成脚本（`fill_paper_v1*_body.py` 都不写它），也不编译 |
 | `tab:v10-robust`；`P19/generated/app_robust.tex` | 留一场讲话、换网格 | `V11S/v10_cluster.py` | `G11/v10_cluster.json` | 由 `V11S/v10_tables.py` 的 `tab_v10_robust.tex` 在 v18 手工删减而来 |
 | `tab:train-hparams`、`tab:infer-hparams`、`alg:qabc`；`P19/sections/appendix_train.tex` | 超参表和算法框 | 无实验；数字来自启动脚本、TensorBoard 和日志 | 第 6、7 节 | 手写 |
 | 补充材料 `P19/supplementary/{realsi,acl6060}_operating_points.csv` | 全部运行点 | `SB/export_v14_supplement.py`（从 v13 的 `tab_appendix_full`、`tab_appendix_acl` 转出） | `G11/results.json` | 逐版拷贝 |
@@ -1938,7 +1940,81 @@ $PYV experiments/s2st_baselines_v1/export_v14_supplement.py
 $PYV experiments/s2st_baselines_v1/export_v16_supplement.py --force
 ```
 
-这些脚本读写的 `paper/bayes_simul_s2st_v12_baselines` … `v17` 目录，以及 `eval_outputs/s2st_baselines_v1/paper_base_v12`、`paper_base_v13` 快照都不在克隆里，所以从克隆不能重跑（12.1）。
+这些脚本读写的 `paper/bayes_simul_s2st_v12_baselines` … `v18` 目录现在都在 git 里，`eval_outputs/s2st_baselines_v1/paper_base_v12`、`paper_base_v13` 快照和 `qwen3omni_native_cvss/summary.json` 在补充文件里（R.1 第 2 步放回），`paper/baselines_results/` 在 git 里，所以可以从克隆重跑；2026-12-20 在干净克隆上重跑的结果是全部逐字节相同（9.1 节）。`check_paper_v13.py` 要读 v13 编译出的 `main.log`，先编译 v13 才能跑，它只是检查，不写文件。
+
+### 9.1 生成文件的来源（编译进 PDF 的每个文件）
+
+`main.tex` 实际读入的文件按编译日志定（tectonic 的 `main.log` 里每个打开的文件都有记录；`\iffalse`、注释掉的 `\input` 不会出现），清单见第 10 节。`generated/` 下其余 50 多个 `tab_*.tex`、`body_*.tex` 都不编译，不影响 PDF。下表逐个列出编译进 PDF 的、带实验数字的文件；“干净克隆”一列是 2026-12-20 在只有 git、补充文件和 HF bundle 的克隆里实跑的结果（路径缩写同第 9 节，`SB` = `experiments/s2st_baselines_v1`）。
+
+| 编译的文件 | 谁写的 | 读什么 | 干净克隆 |
+|---|---|---|---|
+| `data/realsi_<d>_{LA2,AmortRisk,AmortRisk-b0,AmortRisk-bm1,Omni}.dat`、`data/acl_{LA2,AmortRisk}.dat`、`data/acl_omni_Omni_Talker_{beam4,greedy}.dat`（目录里另有不画的 `Head`、`Amort`） | `V11S/collect_results.py`（R.4 第 4 步），写进 `paper/bayes_simul_s2st_v11/data/` | `qabc/decode_outputs` 里的语音 run 和 ACL 分数；SimulS2ST-Omni 的引用数：RealSI 写死在脚本的 `OMNI_SENT`，ACL 读 `SI7/omni_acl6060_points.json` | 重算的 `.dat` 和 `P19/data/` 的逐字节相同（v19 的是逐版拷贝） |
+| `data/realsi_<d>_{SeamlessStreaming,HySimulMT}.dat` | `SB/fill_paper_v12.py`，写进 `paper/bayes_simul_s2st_v12_baselines/data/` | `paper/baselines_results/{seamless,hysimulmt}/*.json` | 逐字节相同 |
+| `data/realsi_<d>_{XTranslator,HySimulMTQwen3TTS}.dat` | `SB/fill_paper_v13.py`，写进 `paper/bayes_simul_s2st_v13_baselines/data/` | `paper/baselines_results/{xtranslator,hysimulmt_qwen3tts}/*.json` | 逐字节相同 |
+| `data/realsi_<d>_LiveInterpret.dat` | 手写（各一个点） | 引用 SimulS2ST-Omni 论文（`he2026simuls2st`）报告的 29.09 @ 3.12 s、22.19 @ 3.79 s | 和 `tab:tiers` 表题里的引用数相同 |
+| `figures/curves.tex` | `SB/fill_paper_v13.py` 写出 v13 的版本（重跑逐字节相同），之后在 v14–v18 手工改过样式、去掉 TTB、QABC_Δ、Hy-SimulMT + Talker 三条线、加箭头和表题 | 上面的 `.dat`；正文数字只有 LiveInterpret 的引用点 | 曲线数据全部可重算 |
+| `figures/queue_effect.tex` | 手写，坐标写在 tex 里 | (a) `G11/tab_queue.tex`：y = 增益，误差棒 = 区间上下端减增益，x = QABC 的 segment LAAL ∓ 0.02 s；(b) `G11/tab_v2_rate.tex` 的增益 | 10 个点和 6 个速率点逐个和重算的两张表核对过，全部一致 |
+| `figures/{motivation,pipeline,threshold}.tex` | 手写示意图 | 不含测量值（`threshold` 按式 (threshold) 画，`motivation` 的例子是示意的） | — |
+| `generated/tab_crossing.tex` | `V11S/v6_extras.py` 的 `crossing()` | `O/bayesrisk_v1/dev_collect2/dump/*.jsonl` | 和重算的 `G11/tab_crossing.tex` 只差表题从表尾挪到表头（v18 手工），数字相同 |
+| `generated/app_calib.tex` | 手写（v14，v18 改表题） | `G11/tab_v10_calib.tex` 的 NLL、ECE 两列（`V11S/v10_tables.py`，源 `v10_calib_{dev,realsi}.json`） | 8 个数全部一致 |
+| `generated/app_timeaxes.tex` | 手写 | `G11/v11_offline.json` 的 `axes.<d>.{commit,content,speech}.{E1,E1_ci}` | 6 个 E1、12 个区间端点全部一致 |
+| `generated/app_robust.tex` | 手写 | `G11/tab_v10_robust.tex`（`V11S/v10_cluster.py` → `v10_tables.py`） | 全部一致 |
+| `generated/app_omnitalker.tex` | 手写，从 v13 的 `generated/tab_omnitalker.tex`（`SB/fill_paper_v13.py`）删列而来 | `paper/baselines_results/qabc_omnitalker/summary.json`；表题的 99.1–99.9% 是各点 JSON 的 `thinker_fidelity.per_seed.*.exact_share` | 16 个 ASR-BLEU±sd 全部一致；`tab_omnitalker.tex` 重跑逐字节相同 |
+| `generated/app_scope.tex` | 手写文字表 | 无实验数字 | — |
+| `tables/primary.tex` | 手写（v19） | `generated/body_primary.tex`（`SB/fill_paper_v17_body.py`） | 27 个数按顺序和重跑的 `body_primary.tex` 相同 |
+| `tables/tiers.tex` | 手写（v18） | `generated/body_tiers.tex` | 65 个数按顺序相同 |
+| `tables/range.tex` | 手写（v18） | `generated/body_range.tex` | 54 个数按顺序相同 |
+| `tables/offline_full.tex` | 手写（v18） | `generated/body_cvss.tex` | 109 个数按顺序相同 |
+| `tables/adapted_la2.tex` | 手写（v19） | `reports/qabc_v19/la2bw_endpoints.json` 的 `QABC_vs_LA2bw`、`QABC_vs_LA2` 的 `E1` | 一致（R.4 第 5 步重算的 json 和入库的相同） |
+| `sections/appendix_v18.tex` 里的 `tab:queue`、`tab:rate`、`tab:ablation` | 手写 | `G11/tab_queue.tex`；`G11/tab_v2_rate.tex`；`generated/body_ablation.tex` | 全部一致 |
+| `sections/appendix_v18.tex` 里的 `tab:oracle` | 手写 | `SI7/p70_text/realsi_thinker_stream_v1.txt`（Whole utterance 32.66/24.48，LA2 29.86 (1.92)/21.76 (2.02)）、`..._swbayes_v1.txt`（QABC 29.68 (1.67)/20.99 (1.61)）、`SI7/p64_scores.jsonl`（ACL 四格）；RealSI 的 oracle 两格只在作者会话记录里（见下） | 除 oracle 两格外都在入库文件里找到 |
+| `sections/appendix_v18.tex` 里的 `tab:calib` | 手写 | 只在作者会话记录里（见下） | 不能重算 |
+| `sections/appendix_train.tex` 的数据量 | 手写 | HF bundle `qabc/adapter_rows`：`data/si_thinker_oracle_prefix_v1/rows_train.jsonl` 235,265 行（En→Zh 114,718、Zh→En 120,547；`read`+`wait` 166,422、`read`+`eos` 29,648、`offline` 39,195），`README.md` 的 `reads_all` 448,998 + `finals_all` 80,000 = 528,998 | 全部一致 |
+
+**作者会话记录里保存的两组数。** `tab:calib` 和 `tab:oracle` 的 RealSI oracle 两格的原始输出已经丢失（12.3），但作者当时的会话记录（2026-10-23）保存了命令的打印输出，内容如下，和论文逐格一致。原样摘录在 `docs/reproduce/artifacts/qabc/recovered/recovered_p38_calib_table_v1.txt`（`tab:calib` 的拟合输出和 oracle units 一行）和 `recovered_p70_realsi_thinker_stream_bayeslr_v1.txt`（oracle 运行的 `si_text_eval` 汇总），这里也照录：
+
+```text
+# P38（8.5 节 tab:calib 的命令，13:19 UTC）：si_bayes_lr fit 的打印
+{"posterior": "old_beta4", "nll": 1.4748, "ece": 0.2422, "auc": 0.7718, "units_at_risk": {"0.05": null, "0.1": null, "0.2": 2.314}}
+{"posterior": "prior_only", "nll": 0.4928, "ece": 0.0073, "auc": 0.838, "units_at_risk": {"0.05": 1.225, "0.1": 1.925, "0.2": 2.895}}
+{"posterior": "post_count", "nll": 0.5241, "ece": 0.0726, "auc": 0.8374, "units_at_risk": {"0.05": 1.304, "0.1": 1.963, "0.2": 2.995}}
+{"posterior": "post_fit", "nll": 0.4872, "ece": 0.0217, "auc": 0.8441, "units_at_risk": {"0.05": 1.323, "0.1": 2.0, "0.2": 2.995}}
+# 14:29 UTC：rows_v1.npz 的 oracle 稳定单位数（tab:calib 的 Oracle 行 4.28）
+reads 408406 oracle-stable units/read mean 4.28 (en2zh 5.02, zh2en 3.58); draft units mean 8.58
+# P41（7.3 节 oracle 运行的 si_text_eval 汇总，14:29 UTC），tab:oracle 用 w0.5 一行
+en2zh | w0.5_oraclecommit | 31.88 | 0.50s | 1.63s | 6 |
+zh2en | w0.5_oraclecommit | 24.42 | 1.00s | 1.93s | 5 |
+```
+
+表的对应：`old_beta4` → “TTB, β=4”，`prior_only` → “Prior only”，`post_fit` → “+ joint evidence likelihood”；Units@10% 是 `units_at_risk["0.1"]`（`null` 写成 “--”）。“61k 条留出读入”在保存的打印里没有直接对应的数，不能核对。
+
+**从克隆重跑填表链**（命令出自各脚本的文档字符串；把输出先挪开、跑完用 `git status` 比较是本指南给的写法，重构）。前提是 R.4 第 1–4 步已经跑完。这些脚本只用标准库，`uniss-eval` 的 `python` 即可（文档字符串里写的是 `$PYV`，也可以）。`fill_paper_v12.py`、`fill_paper_v13.py` 读的不是重算的 `G11`，而是补充文件里的快照 `eval_outputs/s2st_baselines_v1/paper_base_v12`、`paper_base_v13`（作者当时 v12 的表加上“第 1 步”手工补的 LiveInterpret 列、CVSS 的引用行等）和 `paper/baselines_results/`；`fill_paper_v1{4,5,6,7}_body.py`、`export_v1{4,6}_supplement.py` 读 git 里的 `paper/bayes_simul_s2st_v13_baselines/generated`。`fill_paper_v1*_body.py` 和 `export_*` 不加 `--force` 时不覆盖已有文件，所以先挪开：
+
+```bash
+export PATH=$J/conda_envs/uniss-eval/bin:$PATH
+for v in 14 15 16 17; do mkdir -p .tmp/fill_old/v$v
+  mv paper/bayes_simul_s2st_v$v/generated/body_{cvss,tiers,primary,queue,range,ablation}.tex .tmp/fill_old/v$v/; done
+for v in 14 16; do mkdir -p .tmp/fill_old/sup$v && mv paper/bayes_simul_s2st_v$v/supplementary/*.csv .tmp/fill_old/sup$v/; done
+python experiments/s2st_baselines_v1/fill_paper_v12.py
+python experiments/s2st_baselines_v1/fill_paper_v13.py
+for v in 14 15 16 17; do python experiments/s2st_baselines_v1/fill_paper_v${v}_body.py; done
+python experiments/s2st_baselines_v1/export_v14_supplement.py
+python experiments/s2st_baselines_v1/export_v16_supplement.py
+git status --short paper/bayes_simul_s2st_v1[2-7]*      # 没有输出 = 全部和入库的逐字节相同
+```
+
+2026-12-20 在干净克隆上跑的结果：54 个输出文件（v12、v13 的表、`.dat`、`curves.tex`、v13 的 `sections/`、`references.bib`，v14–v17 的 `body_*.tex`，v14、v16 的补充 CSV）全部逐字节相同，几秒钟跑完。`P19/supplementary/*.csv` 和 v16 的相同。
+
+**把快照和重算的 `G11` 接起来。** 填表链的起点是快照，不是重算的表，所以还要比较一次：
+
+```bash
+for f in paper/bayes_simul_s2st_v13_baselines/generated/*.tex; do g=paper/bayes_simul_s2st_v11/generated/$(basename $f)
+  [ -f "$g" ] && { cmp -s "$f" "$g" || echo "不同：$(basename $f)"; }; done
+```
+
+应当只列出 6 个文件，2026-12-20 的结果：`tab_appendix_full`、`tab_realsi_main` 是重算的多了 Vote 在 Zh→En m4 的一格（22.89，R.4 第 7 步；v19 编译的表都不含 Vote）；`tab_cvss`、`tab_range_tests` 只有表题措辞不同；`tab_tiers`、`tab_tiers_main`、`tab_realsi_main`、`tab_cvss` 在快照里带“第 1 步”的手工改动（LiveInterpret 列和表题、CVSS 的引用行），去掉 LiveInterpret 列后 `tab_tiers`、`tab_tiers_main` 的 19 行和重算的逐行相同。其余 44 个和重算的逐字节相同。
+
+**PDF。** 用 tectonic 0.15.0 在克隆里编译 `P19/main.tex`（第 10 节），25 页，逐页抽出的文字和入库的 `main.pdf` 完全相同。
 
 ---
 
@@ -1949,7 +2025,7 @@ cd paper/bayes_simul_s2st_v19
 tectonic main.tex            # 或者 pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
-出处：`main.tex` 开头的注释。作者机器上用的是 tectonic 0.15.0，输出 25 页的 `main.pdf`。`main.tex` 实际引入的文件：`sections/{abstract,introduction,related,method,experiments,conclusion,appendix}_v18.tex`、`sections/appendix_train.tex`、`sections/impact.tex`、`sections/aiuse.tex`、`figures/{motivation,pipeline,threshold,curves,queue_effect}.tex`、`tables/{offline_full,tiers,primary,range,adapted_la2}.tex`、`generated/{tab_crossing,app_scope,app_omnitalker,app_calib,app_timeaxes,app_robust}.tex`、`data/*.dat`（pgfplots 读）。目录里其余的 `generated/tab_*.tex`、`generated/body_*.tex`、`sections/` 下不带 `_v18` 的旧文件是历史遗留，编译时不用。
+出处：`main.tex` 开头的注释。作者机器上用的是 tectonic 0.15.0，输出 25 页的 `main.pdf`。tectonic 是单个可执行文件，从它的 GitHub 发布页（`tectonic-typesetting/tectonic`，标签 `tectonic@0.15.0`）下载 Linux 版压缩包（`tectonic-0.15.0-x86_64-unknown-linux-musl.tar.gz`）解开即可，第一次编译会自动下载所需的 TeX 宏包（需要联网）。用 pdfLaTeX 代替时，TeX 发行版里要有 `eso-pic` 等 ICML 模板用到的宏包（2026-12-20 实测一个精简的 TinyTeX 缺 `eso-pic.sty`）。`main.tex` 实际引入的文件：`sections/{abstract,introduction,related,method,experiments,conclusion,appendix}_v18.tex`、`sections/appendix_train.tex`、`sections/impact.tex`、`sections/aiuse.tex`、`figures/{motivation,pipeline,threshold,curves,queue_effect}.tex`、`tables/{offline_full,tiers,primary,range,adapted_la2}.tex`、`generated/{tab_crossing,app_scope,app_omnitalker,app_calib,app_timeaxes,app_robust}.tex`、`data/*.dat`（pgfplots 读）。目录里其余的 `generated/tab_*.tex`、`generated/body_*.tex`、`sections/` 下不带 `_v18` 的旧文件是历史遗留，编译时不用。
 
 编译不需要任何实验输出：全部数字已经在 tex 和 `.dat` 里。
 
@@ -2113,7 +2189,7 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 ### 12.3 只在作者磁盘或备份里、且无法重新生成原件的东西
 
 1. **三个自助法日志**（`p55_boot_fixed.log`、`p56_logs/bootstrap.log`、`p66_boot_bm1.log`）哪里都找不到。`V11S/collect_results.py` 要读它们来填 `tab:queue`，所以这个脚本现在原样重跑会失败。数值留在 `paper/bayes_simul_s2st_v11/generated/results.json` 里（现在随补充文件入库），和 v19 的表逐项一致。（现状：所需的 60 个语音 run 的 `results.jsonl`、`asr_speech.jsonl` 都在 HF bundle `qabc/decode_outputs` 里，按 R.4 第 3 步用 8.5 节的 `si_paired_bootstrap` 可以不用 GPU 重新写出这三个日志，重构；试过的两对和 `results.json` 逐位相同。）
-2. **`tab:calib` 的全部输出**（`rows_v1.npz`、`table_v1.json`、训练日志）已丢失；“61k 条留出读入”和表里的 NLL/ECE/AUC 数字无法核对。重跑需要先重跑 5.2 节的两次滚动采样。
+2. **`tab:calib` 的全部输出**（`rows_v1.npz`、`table_v1.json`、训练日志）已丢失，重跑需要先重跑 5.2 节的两次滚动采样。表里的 NLL/ECE/AUC 和 Units@10% 可以和作者会话记录里保存的 `si_bayes_lr fit` 打印结果对照（2026-12-20 找到，逐格一致，9.1 节）；“61k 条留出读入”在保存的打印里没有直接对应的数，不能核对。
 3. ~~先验头训练日志里的验证 AUC~~ 已解决：日志随补充文件入库，最后一个 epoch 的 `val_auc` 是 0.9453，和论文的 0.945 一致（12.0）。
 4. **R2 和 T1b 的导出**（T1c 的初始化和教师）哪里都没有了，重训 T1c 必须先重训 R2 和 T1b。
 5. **5.1 节第 2–6 步的中间数据**和 **5.2 节的滚动采样转储**都没有了。

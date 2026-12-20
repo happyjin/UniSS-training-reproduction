@@ -22,7 +22,7 @@
 
 ### R.1 Hugging Face 上有什么
 
-三个仓库目前是 private，公开前需要作者授权的账号（`hf auth login`）。大小是 2026-12-20 从仓库文件列表加总的；train-data 在同一天上传完成并逐文件核对（78 个文件，含 `README.md` 和 `.gitattributes`，203.97 GB；最后补的是 `sst_hsmm/ca_replay_wav` 和 `mist/v8_appendix_inputs`），下表里 bundle 的文件数和大小取自各自的 `<bundle>.index.tsv`。
+三个仓库目前是 private，公开前需要作者授权的账号（`hf auth login`）。大小是 2026-12-20 从仓库文件列表加总的；train-data 在同一天上传完成并逐文件核对（80 个文件，含 `README.md` 和 `.gitattributes`，203.98 GB；最后补的是 `sst_hsmm/ca_replay_wav`、`mist/v8_appendix_inputs` 和 `mist/provenance_extras`），下表里 bundle 的文件数和大小取自各自的 `<bundle>.index.tsv`。
 
 | 仓库 | 类型 | MIST 用到的内容 | 大小 |
 |---|---|---|---|
@@ -42,6 +42,8 @@
 | `mist/alimeeting_session_audio` | tar（1） | `data/alimeeting_{si,eval_si}_v1/session_audio/near_mix/`：20 + 8 场会议的近场混合音频 | 28 / 1.72 GB | 路线 A、B（Talker 输入准备）；路线 C 只有 `alieval_paper_json` 用它统计时长 |
 | `mist/online_v6_windows` | tar（1） | `data/online_v6_20261031/`：重叠研究的在线窗口（En→Zh 3,387、Zh→En 3,365、AliMeeting 2,837 个，带音频 `audio/` 和后验 `post/`）、子集窗口和 `subset_meetings.json` | 19,189 / 2.78 GB | 路线 A（7.11 节）、C（从 `hyp.jsonl` 重算 8.6 节） |
 | `mist/overlap_study` | tar.zst（1） | 重叠研究 6 个系统的最终 `hyp.jsonl`（`eval_outputs/uniss_qwen3_omni_v1/gstar_v7_20261101/on_{zh2en,en2zh,ali}_S2dl_full/`、`gstar_v8_20261103/runs/on_{zh2en,en2zh,ali}_S2dlnosd/`）和全部分数文件 `gstar_v8_20261103/scores_ov2/`（174 个） | 180 / 0.06 GB | 路线 C |
+| `mist/provenance_extras` | tar.zst（1） | 几个冻结宏和不编译表的输入：`eval_outputs/uniss_qwen3_omni_v1/gstar_v6_20261031/causality/cuts_v2.jsonl`（`v6:caus:*`）、`logs/mist_w3po_v1/joint/wb/summary{,_base}.tsv`、`logs/mist_w3po_v1/joint_v2p{,l}_*.log`、`EO/joint/joint_v2p{,l}_*/selection.json`（`macros_v10.tex` 的其余键）、`gstar_v8_20261103/runs/on_ali_S2dllag2/`（`v8:lag:ali:*`） | 30 / 0.02 GB | 路线 C（第 9.1 节；PDF 不依赖它，只用来把这些文件重新生成到逐字节相同） |
+| `mist/v8_appendix_inputs` | tar.zst（1） | 重叠研究附录的非音频输入 `eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/{b5,b6,b7,b8,c2,latency}/`（`make_tables_v8.py` 写 `macros_v8.tex` 时读它们） | 142 / 0.05 GB（压缩后 4.5 MB） | 路线 C（重新生成 `macros_v8.tex`，第 9.1 节） |
 | `mist/decode_outputs` | tar.zst（3） | `EO/decode/` 和 `EO/speech/` 下全部非音频文件（去掉了 wav、flac、mp3、npy、pt）：各 run 的 Thinker 输出 `hyp*.jsonl`、`score_text.json`、`score_asr.json`、语音转写 `hyp_asr.jsonl`；Talker 输入 `talker_in/{items,blocks}.jsonl`，Talker 结果 `talker/results.jsonl`（每个语音块的文本、开始时刻和时长）、`asr_speech_merged.jsonl`；A′ 在训练会议上的解码 `decode/train16_*`，训练会议的 Talker 输入和候选 `speech/train16_*/{talker_in,talker_cands}`；`decode/dev_crf_v2p_s3000_finalpost_s8_c2g06/hyp.jsonl`；各作业的日志。也包含很多不属于本文的 run，可以忽略。98 个对照 run 的 `EO/speech/` 部分不在这里，在 `mist/control_speech_text` 里 | 43,880 / 27.23 GB（压缩后 2.0 GB） | 路线 B（6.7 节 (c) 重建 CRF 行、8.8 节）、C |
 | `mist/control_speech_text` | tar.zst（1） | 98 个对照 run 的 `EO/speech/<run>/` 下全部非音频文件（`talker_in/`、`talker/results.jsonl`、ASR 转写、日志）：三个测试集上的固定偏移 `__rlc1q0s{2,3,4,6,8,10}`、预算扫描 `__rlplemk1b0{1,2,4}`、quality-only `__rlbonk1`、v22 不用的 `__rllocalk1`（各两个种子），两个 dev 集上的 `__rlc1q0s{2,3,4}`、`__rlplemk1b0{1,2,4}`、`__rlplemcrf{,2}`。作者本地磁盘上这些目录已删除，是从备份的 tar 里取出的 | 8,918 / 9.23 GB（压缩后 0.58 GB） | 路线 C（PA 对照的语音侧数字） |
 | `mist/analysis_intermediates` | tar.zst（2） | 第 8 节后处理和分析的中间文件：`EO/joint/{v11f_analysis,alieval_analysis,post_review_v10,post_review_v11_s4000}/{lat,pauses,quality}/`、`EO/joint/table1_v14/lat/`（各行、各基线的延迟单元，停顿，UTMOS/SIM）；`EO/v11_metrics/{asr2,asr2_deloop,scores,scores_deloop,comet}/`（第二识别器转写、扩展打分、COMET）；`EO/crf/t_eval/`（文本延迟，含 `textlat*.json`） | 5,747 / 10.04 GB（压缩后 0.83 GB） | 路线 C（不重算就能用作者的中间结果；也用来核对自己重算的结果） |
@@ -229,10 +231,10 @@ bundle `mist/decode_outputs` 和 `mist/control_speech_text` 里有论文各 run 
 ```bash
 hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_train \
   --include "mist/decode_outputs*" "mist/control_speech_text*" "mist/analysis_intermediates*" \
-            "mist/overlap_study*" "mist/alimeeting_refs*" "mist/windows*"
+            "mist/overlap_study*" "mist/alimeeting_refs*" "mist/windows*" "mist/v8_appendix_inputs*" "mist/provenance_extras*"
 hf download happyjason/simul-s2st-ami-zh --repo-type dataset --local-dir data --include "ami_multispk_si_v1/index/*" \
   "ami_multispk_si_v1/zh_mix_v8/*" "ami_multispk_si_v1/e2e_gstar_v1/*" "ami_multispk_si_v1/e2e_gstar_zh2en_v1/*"
-for t in hf_train/mist/{decode_outputs,control_speech_text,alimeeting_refs,windows_extra}-*.tar.zst; do zstd -dc "$t" | tar -xf -; done
+for t in hf_train/mist/{decode_outputs,control_speech_text,alimeeting_refs,windows_extra,v8_appendix_inputs,provenance_extras}-*.tar.zst; do zstd -dc "$t" | tar -xf -; done
 for t in hf_train/mist/windows-*.tar; do tar -xf "$t" --wildcards '*.jsonl' '*.json'; done   # 只取窗口文件，跳过音频和后验
 # 作者的中间结果（不解 v11_metrics/asr2_deloop：v11_asr2_deloop 要自己重新生成它，原因见 C3 的 8.5 第二识别器一行）
 for t in hf_train/mist/analysis_intermediates-*.tar.zst; do zstd -dc "$t" | tar -xf - --exclude='*/v11_metrics/asr2_deloop/*'; done
@@ -296,7 +298,7 @@ $PY -m experiments.mist_w3po_v1.evaluation.talker_block_pauses $(printf -- '--ta
 | 8.5 第二识别器 | 能用作者的输出，不能重新识别 | `v11_metrics/asr2/` 里有 18 个语音 run 的 `asr2_speech.jsonl` 和 `hyp_asr2.jsonl`，`v11_summarize`、`v11_asr2_deloop`、`metricsv_paper_json` 都能重跑；重新识别要纯语音 wav。三点（2026-12-20 实测）：① 它们的输出 `EO/v11_metrics/summary_v11_p14{,_deloop}.json`、`EO/v11_paper/metricsv.json` 已在 git 里，而这些工具拒绝覆盖，先把 git 里的这三个文件挪到别处（之后拿来比较），再按 8.5 节第 4、5 步的顺序运行；② `v11_asr2_deloop` 只在 `asr2_deloop/<run>/asr2_speech.jsonl` 不存在时才去循环并统计 `changed_utts`，bundle 里有作者的 `asr2_deloop/`，解出来再跑，`changed_utts` 是空的，`metricsv_paper_json` 随后报 `KeyError: 'jtest_ben_..._s06000__t1c'`，所以 C1 解包时排除了它（已经解出的，挪走整个目录再跑）；③ 这样跑出的两个 summary 和 `metricsv.json` 与 git 里的逐项相同，重新生成的 `asr2_deloop/` 36 个文件和 bundle 里的逐字节相同 |
 | 8.5 `v11_metrics run` | 能 | CPU；作者的输出在 `v11_metrics/scores/` |
 | 8.5 COMET | 能用作者的输出，重新推理要 GPU | `v11_metrics/comet/` 有作者的结果；`v11_comet.py` 默认在 `cuda:0` 上跑 `wmt22-comet-da` |
-| 8.6 重叠研究 | 能 | 只出表：`cd paper/gstar_si_v8 && $J/conda_envs/uniss-eval/bin/python scripts/make_tables_v8.py`（`after_v8.py` 的第三步），读 bundle 里的 `scores_ov2/`。脚本最后一步读 `paper/gstar_si_v8/generated/v6_extras.json`，这个文件不在补充文件里，所以会以 `FileNotFoundError` 结束；在此之前它已经写完 `generated/` 下的全部表和 `v8_tests.json`，只有 `macros_v8.tex` 没写（v22 不用任何 `\num{v8:...}` 宏）。实测（2026-12-20）`tab_v8_overlap.tex`、`tab_v8_ovmain.tex`、`tab_v8_reg.tex`、`fig_v8_overlap.tex` 和 v22 的 `generated/` 下同名文件逐字节相同，`v8_tests.json` 和作者的相同，`tab_overlap` 的 18 个数字和论文一致。从 `hyp.jsonl` 重算分数：见下 |
+| 8.6 重叠研究 | 能 | 只出表：`cd paper/gstar_si_v8 && $J/conda_envs/uniss-eval/bin/python scripts/make_tables_v8.py`（`after_v8.py` 的第三步），读 bundle 里的 `scores_ov2/` 和 `mist/v8_appendix_inputs` 的 `gstar_v8_20261103/{b5,b6,b7,b8,c2,latency}/`。脚本最后一步读的 `paper/gstar_si_v8/generated/v6_extras.json` 现在在补充文件里（`cp -rn docs/reproduce/artifacts/mist/paper .` 一并放回），脚本正常结束（退出码 0，686 个宏）。实测（2026-12-20，干净环境）：`tab_v8_overlap.tex`、`tab_v8_ovmain.tex`、`tab_v8_reg.tex`、`fig_v8_overlap.tex`、`tab_v8_latency.tex`、`tab_v8_sched.tex` 和 v22 的 `generated/` 下同名文件逐字节相同，`v8_tests.json` 和作者的相同，`tab_overlap` 的 18 个数字和论文一致；再解开 `mist/provenance_extras`（含 `gstar_v8_20261103/runs/on_ali_S2dllag2/`）后，`macros_v8.tex` 与 v22 的副本逐字节相同（2026-12-20 干净环境实测；不解开它时只有 `v8:lag:ali:done` 一个宏不同，重跑得 0，作者的是 1439）；没有 `mist/v8_appendix_inputs` 时 `macros_v8.tex` 缺 `v8:b5`–`v8:b8` 这些键。v22 编译时只 `\input` 这个文件，正文和附录里没有任何 `\num{v8:...}`（`v8:b5`–`v8:b8` 只出现在不编译的 `sections/appendix_v8.tex`、`appendix_v10.tex` 里），所以它不影响 PDF（第 9.1 节）。从 `hyp.jsonl` 重算分数：见下 |
 | 8.7 DiariST 官方指标 | 能 | 要 DiariST 代码和 `s2st_baselines` 环境（`diarist_eval.py` 写死了这两个路径），CPU |
 | 8.8 CRF 的 CPU 检查 | 能 | `--cands` 用 `EO/speech/train16_crf_v2p_s3000_finalpost_c2g06/talker_cands/cands_*.jsonl`（En→Zh 是 `train16_en2zh_v2p_20261112T204539Z_s02000`，加 `--lang cmn --units char`），`--win` 用 6.7 节 (c) 的两个训练窗口 |
 | 8.9 `table1_analysis` | 能 | 用 8.9 节重建的命令 |
@@ -319,7 +321,7 @@ cp -rn ref_ov2/eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/scores_ov2/. e
 cd paper/gstar_si_v8 && python scripts/make_tables_v8.py
 ```
 
-`rescore_existing.py` 只为 bundle 里有 `hyp.jsonl` 的 6 个系统重算（`tasks()` 跳过不存在的旧系统）；`cp -rn` 只把其余旧系统的作者分数补进来，不覆盖重算的结果。重算的文件可以和 `ref_ov2/` 下的同名文件直接比较（`<集合>_on_S2dl*.json`、`<集合>_on_<集合>_S2dlnosd*.json`）。2026-12-20 在干净环境里跑过：16 个重算文件的全部分数和作者的相同，唯一的差别是 `lag_values` 列表里几对相等时刻的条目先后互换（排序的并列顺序），`make_tables_v8.py` 的输出不变（它同样以上表所说的 `FileNotFoundError` 结束）。所以 `scores_ov2/` 就是 `rescore_existing.py` 写的。
+`rescore_existing.py` 只为 bundle 里有 `hyp.jsonl` 的 6 个系统重算（`tasks()` 跳过不存在的旧系统）；`cp -rn` 只把其余旧系统的作者分数补进来，不覆盖重算的结果。重算的文件可以和 `ref_ov2/` 下的同名文件直接比较（`<集合>_on_S2dl*.json`、`<集合>_on_<集合>_S2dlnosd*.json`）。2026-12-20 在干净环境里跑过：16 个重算文件的全部分数和作者的相同，唯一的差别是 `lag_values` 列表里几对相等时刻的条目先后互换（排序的并列顺序），`make_tables_v8.py` 的输出不变。所以 `scores_ov2/` 就是 `rescore_existing.py` 写的。
 
 **路线 C 的实测结果**（2026-12-20，在只有 git 克隆和 HF 下载的干净环境里，按本节命令；比较时忽略 JSON 里的输出路径字段）：
 
@@ -332,7 +334,8 @@ cd paper/gstar_si_v8 && python scripts/make_tables_v8.py
 | 8.8 `local_teacher`、`grid_sensitivity`、`v21_rate_structure`（两个方向，输出 `EO/talker_crf/v23_local/{precheck,grid}_*.json`、`v21_check1/*.json`）；6.7 节 (c) `talker_rows` | 前三者的 JSON 逐项相同；重建的两个行文件 `.pt.json`（行数、λ*）相同，`.pt` 里的浮点数只在最后一位不同（求和顺序） |
 | 8.3 延迟（R0、R5，种子 1，perword 和 blockstart，三个集合） | 12 个 JSON 的数值全部相同；`.units.jsonl` 内容相同、行序不同 |
 | 8.6 重叠研究 | 见上表和上一段 |
-| `generated/v21` 的三个手工文件 | `tab_ablation`、`tab_pacontrols` 的全部数字等于 `factorial_test_v1.json`、`v22_test.json`、`v22_test_b.json` 里的值四舍五入到两位（R2 在 AliMeeting 上的 17.485 写成 17.49，按 Python 的 `round` 是 17.48）；`fig_crf` 的坐标是 `v22_test.json`、`v22_test_b.json` 里 `paired` 的配对差（例如 `F2` 的点 = `R4-R2` 减 `R4-F2`），逐点相同 |
+| `generated/v21` 的三个手工文件 | `tab_ablation`、`tab_pacontrols` 的全部数字等于 `factorial_test_v1.json`、`v22_test.json`、`v22_test_b.json` 里的值四舍五入到两位（R2 在 AliMeeting 上的 17.485 写成 17.49，按 Python 的 `round` 是 17.48）；`tab_pacontrols` 的固定偏移 +2…+4 和预算各行等于 `v21_rate_final.json`、`v21_budget_v1.json` 的值，恰好落在 …5 上的几处舍入方向不一致（pace +4 的 19.845、17.485 写成 19.84、17.48，预算 −0.4 s 的 31.505、17.825 写成 31.50、17.82，而 R2 的 17.485 写成 17.49），差都不超过 0.005；`fig_crf` 的坐标是 `v22_test.json`、`v22_test_b.json` 里 `paired` 的配对差（例如 `F2` 的点 = `R4-R2` 减 `R4-F2`），逐点相同 |
+| 第 9.1 节整条生成链：`make_tables_v8.py`、`make_tables_v10.py`、`make_tables_v11.py`、`make_tables_v14.py`、`make_tables_v18.py`，以及 `tab_data` 的 `data_stats()` | PDF 实际读入的每个生成文件都重新生成或核对过，结果见 9.1 节的表；把能重新生成的文件换成重跑的版本再编译，22 页 PDF 的文本和仓库里的 `main.pdf` 逐页相同 |
 | 第 9 节 `make_tables_v18.py`；第 10 节 PDF | `generated/v18` 逐字节相同；pdfLaTeX 编出的 22 页 PDF 与仓库里的 `main.pdf` 文本逐页相同 |
 
 **路线 C 做不到的**：从音频重新算的几步，即重新识别（Whisper、Paraformer、第二识别器）、UTMOS/SIM、COMET 推理（后者要 GPU）；只能用作者发布的这些输出。计算时间回放和因果性检查要 GPU 重跑。PA 对照行的 UTMOS 作者没有算过，论文里也没有。
@@ -1682,28 +1685,78 @@ v22 的 `main.tex` 实际 `\input` 的表和图如下。`generated/` 下还有�
 | Table `tab:syssig`（MIST 对每个系统的检验） | `generated/v20/tab_syssig.tex` | `make_tables_v18.py` 的 `tab_syssig()` | 同上 | 同上 |
 | Figure `fig:tradeoff`（质量–延迟平面） | `generated/v20/fig_tradeoff.tex` | `make_tables_v18.py` 的 `fig_tradeoff()`，生成后又手工改过 | `table1_v1.json` 和 `EO/joint/v11f_analysis/factorial_test_v1.json` | 同上，加 7.6 节 |
 | Table `tab:overlap`（重叠研究） | `generated/v20/tab_overlap.tex` | `make_tables_v18.py` 的 `tab_overlap()`：每行六个数字写死在脚本里，只和 `generated/v14/tab_ovmain.tex` 核对 | `eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/scores_ov2/*.json` | 7.11、8.6 节；原始表由 `make_tables_v8.py` 生成 |
-| Table `tab:reg8`（重叠研究的分区和检验） | `generated/clean/tab_v8_reg.tex` | `make_tables_v8.py` 生成，`paper/gstar_si_v11/scripts/make_tables_v10.py` 的 `sanitize_legacy()` 只改措辞和数字格式 | 同上，加 `generated/v8_tests.json` | 同上 |
+| Table `tab:reg8`（重叠研究的分区和检验） | `generated/clean/tab_v8_reg.tex` | `make_tables_v8.py` 生成，`paper/gstar_si_v11/scripts/make_tables_v10.py` 的 `sanitize_legacy()` 只改措辞和数字格式；之后手工改过两处（v17 把 `[t]` 改成 `[!t]`，v18 删掉“holds / tie / fails”一列和标题里定义它的那句，见 `paper/gstar_si_v18/CHANGELOG_v18.md`），数字没动 | 同上，加 `generated/v8_tests.json` | 同上 |
 | Table `tab:ablation`（消融） | `generated/v21/tab_ablation.tex` | 手工 | R0–R4：`factorial_test_v1.json`；两行对照：`EO/joint/v11f_analysis/v22_test.json`、`v22_test_b.json` | 7.5、7.6 节；8.3 节；8.9 节的 `v11_factorial_analysis`、`v22_analysis` |
 | Figure `fig:crf`（PA Talker 对固定偏移和 quality-only） | `generated/v21/fig_crf.tex` | 手工（坐标是各行相对 R2 的差） | `v22_test.json`、`v22_test_b.json` | 同上 |
 | Table `tab:pacontrols`（PA Talker 的全部对照） | `generated/v21/tab_pacontrols.tex` | 手工 | `v21_rate_final.json`（+2…+4）、`v22_test.json` 和 `v22_test_b.json`（+6…+10、quality-only）、`v21_budget_v1.json`（预算）、`factorial_test_v1.json`（R2、R3、调到同语速的规则、R4） | 6.7、6.8 节的对照 Talker；7.6 节；8.9 节 |
 | Table `tab:robust`（稳健性汇总） | `generated/v20/tab_robust.tex` | `make_tables_v18.py` 的 `tab_robust()`：数字写死，只和 v14 的四张表核对；生成后又手工改过标题 | 见 `tab:metricsv11`、`tab:speech`、`tab:alieval`、`tab:syssig` 各行 | 见各行 |
-| Table `tab:speech`（B 和 MIST 的语音：延迟、语速、UTMOS、SIM） | `generated/v20/tab_speech.tex` | `make_tables_v18.py` 的 `fix_speech()` 改写 `generated/v14/tab_speech.tex`；后者经 `make_tables_v14.py` 来自 v11、v10 的生成器 | `EO/joint/post_review_v10/analysis_v1.json`、`factorial_test_v1.json`（这是两级生成器读取的文件；每一列出自哪个文件没有逐一追查） | 8.3、8.4 节；8.9 节的 `post_review_v10_analysis` |
+| Table `tab:speech`（B 和 MIST 的语音：延迟、语速、UTMOS、SIM） | `generated/v20/tab_speech.tex` | `make_tables_v18.py` 的 `fix_speech()` 改写 `generated/v14/tab_speech.tex`；后者是 `make_tables_v14.py` 对 `tab_v11_postreview.tex` 的改写，再往上是 `make_tables_v11.py`、`make_tables_v10.py` 的 `postreview()` | `EO/joint/post_review_v10/analysis_v1.json`（已跟踪；`make_tables_v10.py` 只从它取这张表的数字）。整条链在干净环境里逐字节重现（9.1 节） | 8.3、8.4 节；8.9 节的 `post_review_v10_analysis` |
 | Figure `fig:decomp`（延迟分解） | `generated/v20/fig_decomp.tex` | 手工（数字取自 `generated/v20/tab_delay.tex`） | 同下一行 | 同下一行 |
-| Table `tab:decompfull`（延迟分解，dev 和 test） | `generated/v20/tab_decompfull.tex` | `fix_decomp_full()` 改写 `generated/v14/tab_decomp.tex`；原始表来自 v10、v11 的生成器（`make_tables_v10.py` 写的 `tab_v10_decomp.tex`） | 各 run 的延迟文件（8.3 节）；具体读哪些文件没有逐一追查 | 7.5 节；8.3 节 |
+| Table `tab:decompfull`（延迟分解，dev 和 test） | `generated/v20/tab_decompfull.tex` | `fix_decomp_full()` 改写 `generated/v14/tab_decomp.tex`；原始表来自 v10、v11 的生成器（`make_tables_v10.py` 写的 `tab_v10_decomp.tex`） | `EO/crf/t_eval/<语音run>/lat_chunk_<语音run>{,_tts2}.json` 的 `p_model_lag`、`p_detector_wait`、`p_queue_wait`、`p_last_block_dur` 等字段（bundle `mist/analysis_intermediates`）。整条链在干净环境里逐字节重现（9.1 节） | 7.5 节；8.3 节 |
 | Table `tab:alieval`（锁定测试集） | `generated/v20/tab_alieval.tex` | `tab_alieval_single()`：数字写死，和 `generated/v14/tab_alieval.tex` 核对 | `EO/joint/alieval_analysis/analysis_v1.json`、`EO/v11_paper/alieval.json` | 5.11、7.7 节；8.9 节 |
 | Table `tab:metricsv11`（第二识别器和 COMET） | `generated/v20/tab_metricsv.tex` | `rename_asr("tab_metricsv")` 改写 v14 的表；原始表来自 `EO/v11_paper/metricsv.json` 里的 LaTeX 片段 | `EO/v11_metrics/summary_v11_p14_deloop.json`、`EO/v11_paper/metricsv.json` | 8.5 节 |
 | Table `tab:diarist`（DiariST 官方指标） | `generated/v20/tab_diarist.tex` | `make_tables_v14.py` 的 `diarist_table()`，再经 `fix_diarist()` 改措辞 | `EO/diarist_eval/diarist_eval_v1.json` 和 X-Translator 的 `..._extra_...json` | 8.7 节 |
 | Table `tab:e7`（SeamlessStreaming 细节） | `generated/v20/tab_e7.tex` | `make_tables_v10.py` → `make_tables_v11.py` → `make_tables_v14.py` → `rename_asr("tab_e7")` | `$DEC/jtest_*_seamless_default/score_{text,asr}.json` 和延迟文件 | 7.8 节 |
-| Table `tab:data`（数据统计） | `generated/tab_data.tex` | 旧生成器输出的冻结副本，手改一处 | 5.12 节 | 第 5 节 |
+| Table `tab:data`（数据统计） | `generated/tab_data.tex` | `paper/gstar_si_v11/scripts/make_tables.py` 的 `data_stats()` 输出的冻结副本，手改一处（`[t]` 改成 `[!htbp]`）；10 行数字可以从窗口文件重新算出（9.1 节） | 5.12 节 | 第 5 节 |
 | Table `tab:hyper`、`tab:hyper2`，Algorithm 1–2 | `sections/appendix_v22.tex` | 手写 | — | 第 6 节的设置 |
-| 正文和附录里的行内数字 | `generated/macros*.tex`、`generated/v14/macros_v14.tex`、`generated/switches_v11.tex`、`generated/v14/switches.tex` | `make_tables_v10.py`、`make_tables_v11.py`（读 `EO/v11_paper/*.json`）、`make_tables_v14.py`；更早的 `macros.tex`–`macros_v9.tex` 是旧版本生成器的冻结输出 | `EO/v11_paper/*.json`（已跟踪）、`table1_v1.json` 等 | 8.5、8.9 节，7.12 节（`wallclock.json`） |
+| 正文和附录里的行内数字 | `generated/macros*.tex`、`generated/v14/macros_v14.tex`、`generated/switches_v11.tex`、`generated/v14/switches.tex` | 编译时用到的只有 27 个键：`v10:` 17 个（`make_tables_v10.py`），`v11:` 4 个（`make_tables_v11.py`，读 `EO/v11_paper/alieval.json` 和 `macros_v10.tex`），`v14:` 4 个（`make_tables_v14.py`，读 `table1_v1.json`），`v6:caus:cuts`、`v6:caus:maxabs`（`make_tables_v6.py`）；`macros.tex`、`macros_v7.tex`–`macros_v9.tex` 只被 `\input`，没有一个键出现在编译的文字里 | 见 9.1 节 | 8.5、8.9 节 |
 
 表格生成链的事实：
 
 - 链条是 `paper/gstar_si_v11/scripts/make_tables_v10.py` → `paper/gstar_si_v11/scripts/make_tables_v11.py` → `paper/gstar_si_v14/scripts/make_tables_v14.py` → `paper/gstar_si_v22/scripts/make_tables_v18.py`。每一级都读上一级写出的 `.tex`，并各自写进所在版本目录的 `generated/`。
 - `make_tables_v18.py` 写的是 `generated/v18/`，对内容不同的已有文件拒绝覆盖（除非加 `--force`）。用法（脚本的文档字符串，那里的目录名是 v18）：`cd paper/gstar_si_v22 && python3 scripts/make_tables_v18.py`。
-- v22 实际引用的是 `generated/v20/` 和 `generated/v21/`。`v20` 是把 `v18` 的输出拷到 `v19`、手工改了 `tab_systems`、`fig_tradeoff`、`tab_robust` 三个文件、再拷到 `v20` 并加上手写的 `fig_decomp.tex` 得到的。`v21` 的三个文件全是手写的。`generated/v22/` 是空的。
-- 所以，重跑生成器不能逐字节得到论文用的全部 `.tex`；能做的是重新生成 `v18` 并和 `v20` 逐个比较数字。
+- v22 实际引用的是 `generated/v20/` 和 `generated/v21/`。`v20` 是把 `v18` 的输出拷到 `v19`、手工改了 `tab_systems`、`fig_tradeoff`、`tab_robust` 三个文件（只改了标题和浮动体位置，数字没动）、再拷到 `v20` 并加上手写的 `fig_decomp.tex` 得到的。`v21` 的三个文件全是手写的。git 里没有 `generated/v22/`。
+- 所以，重跑生成器能逐字节得到 PDF 用的 8 个 `v20` 表，其余 4 个手改或手写的 `v20` 文件、3 个 `v21` 文件、`clean/tab_v8_reg.tex` 和 `tab_data.tex` 只能逐个核对数字；9.1 节逐个文件列出了结果。
+
+### 9.1 生成文件的来源
+
+下面逐个列出 PDF 实际读入的生成文件。清单来自 `pdflatex -recorder` 编译 v22 得到的 `main.fls`（2026-12-20）：除 `sections/` 下 8 个文件和 `figures/{motivation,arch,pa_lattice}.tex` 三个手绘 TikZ 图外，PDF 只读入下表的 27 个生成文件；`generated/v17`–`v19`、`generated/v18/`、`tab_v10_*` 等都不编译。`main.tex` 里所有 `\if` 开关（`switches_v11.tex`、`v14/switches.tex`）都是 true。宏文件只按编译的文字里出现的 `\num{...}` 键核对：一共 27 个键，见上表最后一行。
+
+“结果”一列是 2026-12-20 在只有 git 克隆、HF 下载（C1，含 `mist/v8_appendix_inputs`、`mist/provenance_extras`）和补充文件的干净环境里按下面的命令重跑后，和 `paper/gstar_si_v22/` 下文件比较的结果。
+
+| 文件（`paper/gstar_si_v22/generated/` 下） | 生成脚本 | 输入 | 结果 |
+|---|---|---|---|
+| `macros.tex`、`macros_v7.tex`、`macros_v9.tex` | 旧版本的 `make_tables.py`、`make_tables_v7.py`、`make_tables_v9.py`（冻结输出） | — | 编译的文字不用其中任何键，文件只需存在（在 git 里）；没有重跑 |
+| `macros_v6.tex` | `paper/gstar_si_v11/scripts/make_tables_v6.py`（冻结输出） | 编译只用 `v6:caus:cuts`（156）和 `v6:caus:maxabs`（4.9e-04），两者读 `eval_outputs/uniss_qwen3_omni_v1/gstar_v6_20261031/causality/cuts_v2.jsonl` | 2026-12-20 补进数据包 `mist/provenance_extras` 后，干净环境里按脚本的公式（行数；`vs_dump.max_abs` 的最大值，`{:.1e}`）算出 156 和 4.9e-04，和论文相同（`make_tables_v6.py` 整个脚本的其余输入不全，只核对这两个编译用到的键） |
+| `macros_v8.tex` | `paper/gstar_si_v8/scripts/make_tables_v8.py` | `gstar_v8_20261103/scores_ov2/`（`mist/overlap_study`）、`gstar_v8_20261103/{b5,b6,b7,b8,c2,latency}/`（`mist/v8_appendix_inputs`）、`generated/v6_extras.json`（补充文件）、`data/online_v6_20261031/`（`mist/online_v6_windows`） | 解开 `mist/provenance_extras` 后与 v22 的副本逐字节相同（2026-12-20 干净环境实测）；编译不用任何 `v8:` 键 |
+| `macros_v10.tex` | `paper/gstar_si_v11/scripts/make_tables_v10.py` | `EO/decode/*/score_*.json`、`EO/crf/t_eval/`、`EO/joint/post_review_v10/analysis_v1.json`、`generated/v10_inputs/`（git）等，见脚本文档字符串 | 解开 `mist/provenance_extras` 后，`macros_v10.tex`、`tab_v10_{calib,drift,s2sel}.tex` 与 git 里的逐字节相同，`generated/v10_missing.json` 为 `{}`（2026-12-20 干净环境实测）。编译用的 17 个键里 14 个 `v10:c:*` 是脚本里写死的常数，3 个 UTMOS 差读 `analysis_v1.json` |
+| `macros_v11.tex`、`switches_v11.tex` | `paper/gstar_si_v11/scripts/make_tables_v11.py` | `generated/macros_v10.tex`、`generated/tab_v10_*.tex`、`EO/v11_paper/*.json`（git） | 逐字节相同（连同不编译的 13 个 `tab_v11_*.tex`）。要用 git 里的 `EO/v11_paper/alieval.json`：用 `alieval_paper_json` 重新生成的那份措辞不同（C3 表），会让 `v11:ae:verdict` 和 `tab_v11_alieval.tex` 的文字变，但两者都不编译 |
+| `v14/macros_v14.tex`、`v14/switches.tex` | `paper/gstar_si_v14/scripts/make_tables_v14.py` | `EO/joint/table1_v14/table1_v1.json`（git） | 逐字节相同 |
+| `clean/tab_v8_reg.tex` | `make_tables_v8.py` 写 `tab_v8_reg.tex`，`make_tables_v10.py` 的 `sanitize_legacy()` 写 `clean/` 下的版本，之后手改 | `gstar_si_v11/generated/tab_v8_reg.tex`（git，和 `make_tables_v8.py` 重跑的输出逐字节相同） | `sanitize_legacy()` 的输出和 `gstar_si_v11/generated/clean/tab_v8_reg.tex` 逐字节相同；v22 的副本另外删了 holds 一列和标题里的一句、`[t]` 改成 `[!t]`（9 节表），12 行数字相同 |
+| `tab_data.tex` | `paper/gstar_si_v11/scripts/make_tables.py` 的 `data_stats()`（冻结输出，`[t]` 手改成 `[!htbp]`） | `$D/{e2e_gstar_v1,e2e_gstar_zh2en_v1}/windows_{train,validation,test}_ref.jsonl`（ami-zh）、`data/alimeeting_si_v1/windows_test_ref.jsonl`（`mist/alimeeting_refs`） | 用下面的命令重算的 10 行和文件里的逐字相同 |
+| `v20/tab_syssig.tex`、`tab_overlap.tex`、`tab_speech.tex`、`tab_decompfull.tex`、`tab_alieval.tex`、`tab_metricsv.tex`、`tab_diarist.tex`、`tab_e7.tex` | `paper/gstar_si_v22/scripts/make_tables_v18.py`（读 `generated/v14/*.tex`，后者由 `make_tables_v14.py` 从 `tab_v11_*.tex`、`clean/tab_v8_ovmain.tex`、`diarist_eval_v1*.json` 写出） | `table1_v1.json`、`factorial_test_v1.json`、`generated/v14/*.tex`（git） | `make_tables_v14.py` 重跑的 12 个 `v14/*.tex` 和 v22 的 `generated/v14/` 逐字节相同；`make_tables_v18.py` 重跑的 14 个 `v18/*.tex` 和 git 里的逐字节相同；这 8 个 `v20` 文件和 `v18` 的同名文件逐字节相同 |
+| `v20/tab_systems.tex`、`fig_tradeoff.tex`、`tab_robust.tex` | `make_tables_v18.py`，之后手改 | 同上 | 和重跑的 `v18` 同名文件只差标题文字（`tab_robust` 另把 `[t]` 改成 `[!htbp]`），数字逐个相同 |
+| `v20/fig_decomp.tex` | 手写 | `v20/tab_delay.tex`（= 重跑的 `v18/tab_delay.tex`） | 24 个条形长度和 6 个总数都等于 `tab_delay` 的值；标题里的 74–78% 是三个集合上 queue wait 减少的比例（0.40/0.54 = 74.1%、1.00/1.33 = 75.2%、0.51/0.65 = 78.5%，最后一个是截断而不是四舍五入） |
+| `v21/tab_ablation.tex`、`tab_pacontrols.tex`、`fig_crf.tex` | 手写 | `factorial_test_v1.json`、`v22_test.json`、`v22_test_b.json`、`v21_rate_final.json`、`v21_budget_v1.json`（git；都能按 R.5 重算） | 数字全部对得上，几处 …5 的舍入方向不一致，见 R.5 的实测结果表 |
+
+把能重新生成的文件（`macros_v8/v10/v11.tex`、`switches_v11.tex`、`v14/` 两个文件、上表 8 个 `v20` 文件）换成重跑的版本、其余保持原样后再编译，得到的 22 页 PDF 和仓库里的 `main.pdf` 逐页文本相同。
+
+重新生成的命令（在仓库根目录；先完成 C1，包括 `cp -rn docs/reproduce/artifacts/mist/paper .`）。前四个脚本直接覆盖已有的同名输出，`make_tables_v18.py` 则拒绝覆盖内容不同的文件；要和作者的文件比较，先把 git 里的输出挪到别处（`paper/gstar_si_v8` 不在主仓库的 git 里，它的输出直接和 `paper/gstar_si_v22/generated/` 下的同名文件比较）：
+
+```bash
+PY=$J/conda_envs/uniss-eval/bin/python
+(cd paper/gstar_si_v8 && $PY scripts/make_tables_v8.py)          # tab_v8_*.tex、fig_v8_overlap.tex、v8_tests.json、macros_v8.tex
+(cd paper/gstar_si_v11 && $PY scripts/make_tables_v10.py && $PY scripts/make_tables_v11.py)
+# gstar_si_v14 的 generated/ 不在 git 里；make_tables_v14.py 的输入和 gstar_si_v11 里的同名文件相同，从那里拷
+mkdir -p paper/gstar_si_v14/generated/clean
+cp -n paper/gstar_si_v11/generated/tab_v11_*.tex paper/gstar_si_v14/generated/
+cp -n paper/gstar_si_v11/generated/clean/tab_v8_ovmain.tex paper/gstar_si_v14/generated/clean/
+(cd paper/gstar_si_v14 && $PY scripts/make_tables_v14.py)        # 写 paper/gstar_si_v14/generated/v14/
+for f in paper/gstar_si_v22/generated/v14/*; do cmp "$f" paper/gstar_si_v14/generated/v14/$(basename "$f"); done
+(cd paper/gstar_si_v22 && $PY scripts/make_tables_v18.py)        # 写 generated/v18/（先把 git 里的 generated/v18/ 挪走）
+# tab_data 的 10 行（用 make_tables.py 自己的 data_stats()；整个 make_tables.py 跑不起来，见 5.12 节）
+$PY - <<'PYEOF'
+import sys; sys.path.insert(0, "paper/gstar_si_v11/scripts")
+import make_tables as mt
+ds = {dr: mt.data_stats(dr) for dr in mt.DIRS}; ds["ali"] = mt.data_stats("ali", ("test",))
+for dr, sp in [(d, s) for d in mt.DIRS for s in ("train", "validation", "test")] + [("ali", "test")]:
+    d = ds[dr][sp]
+    print(dr, sp, d["meetings"], mt.thousands(d["windows"]), f"{d['hours']:.1f}", f"{d['mean_s']:.1f}", mt.thousands(d["utts"]),
+          f"{100 * d['multi'] / d['windows']:.1f}", f"{100 * d['overlap'] / d['windows']:.1f}")
+PYEOF
+```
+
+`make_tables_v10.py` 里写死的 `/tmp/claude-0/...` 路径只在存在时才读（复制 `v10_inputs/`，那些文件已在 git 里），可以忽略。
 
 ---
 
@@ -1715,7 +1768,8 @@ v22 的 `main.tex` 实际 `\input` 的表和图如下。`generated/` 下还有�
 - **命令。** 作者没有把编译写成脚本，逐字的命令序列没有记录。按 LaTeX 的常规做法，在 `paper/gstar_si_v22/` 下依次运行 `pdflatex main`、`bibtex main`、`pdflatex main`、`pdflatex main`。因为 `main.bbl` 已经在 git 里，不装 BibTeX 时只运行两遍 `pdflatex main` 也能得到完整的参考文献。
 - **Overleaf。** 把整个目录上传，编译器选 pdfLaTeX，主文档选 `main.tex`（`main.tex` 第一行的注释）。
 - **tectonic。** 也能编译，但得到 23 页而不是 22 页，摘要里的一个连接号会因为缺字形而显示不出来。核对版面时请用 pdfLaTeX。
-- **核对。** 编译结果应当是 22 页，没有未定义引用。
+- **宏包。** 除常见宏包外还要 `dsfont`（TeX Live 包名 `doublestroke`）和 `CJKutf8` 加 `gbsn` 字体（包名 `cjk`、`arphic`）；2026-12-20 用一个缺 `doublestroke` 的 TeX Live 编译时停在 `dsfont.sty' not found`，TinyTeX 可以用 `tlmgr install doublestroke cjk arphic` 补上。
+- **核对。** 编译结果应当是 22 页，没有未定义引用。`main.tex` 把未定义的数字键印成 **??** 并在日志里留下 `undefined number key` 警告，`grep -c 'undefined number' main.log` 应当是 0。
 
 改了实验数字之后要更新 PDF 时：重新生成 `generated/v18/`（第 9 节），把变化同步到 `generated/v20/` 里对应的文件，并手工更新 `generated/v21/` 的三个文件和 `generated/v20/fig_decomp.tex`，再编译。
 
@@ -1796,11 +1850,13 @@ v22 的 `main.tex` 实际 `\input` 的表和图如下。`generated/` 下还有�
 | `EO/crf/train/{crf_v2p_20261110T075131Z,en2zh_v2p_20261112T204539Z}/args.json`、`EO/talker_crf/rows_budget/*.pt.json`、`EO/e8_xtranslator/level_gain_v1.json` | git |
 | `paper/gstar_si_v8/scripts/*.py`（20 个） | git 的 `docs/reproduce/artifacts/mist/`，用 `cp -rn docs/reproduce/artifacts/mist/paper .` 放回 |
 
-**仍然缺的文件。** 复现需要、但 git 和 HF 都没有的文件只剩下表一项，而且已经无法补（训练和解码的原始日志见 12.5 节）。
+**仍然缺的文件。** 复现需要、但 git 和 HF 都没有的文件如下表。第一项已经无法补（训练和解码的原始日志见 12.5 节）；第二项决定论文附录里两个因果性检查的数能否核对；第三项只影响不编译的宏和表。
 
 | 文件 | 大小 | 谁需要它 | 建议 |
 |---|---|---|---|
 | `logs/mist_w3po_v1/en2zh/{after_select.log,thinker_selection.json,talker_selection.json}` | — | En→Zh 检查点选择的记录（12.2 节） | 作者的磁盘上已经没有，无法补；R.3 的 A4 给了替代 |
+| ~~`eval_outputs/uniss_qwen3_omni_v1/gstar_v6_20261031/causality/cuts_v2.jsonl`~~ | 80 KB | 论文里的 `v6:caus:cuts`、`v6:caus:maxabs` 两个数（9.1 节） | **已补**：数据包 `mist/provenance_extras` |
+| ~~`logs/mist_w3po_v1/joint/wb/summary{,_base}.tsv`、`logs/mist_w3po_v1/joint_v2p_20261113T120415Z.log`、`logs/mist_w3po_v1/joint_v2pl_20261114T130043Z.log`、`EO/joint/joint_v2p{,l}_*/selection.json`、`eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/runs/on_ali_S2dllag2/`~~ | 共约 18 MB | 不编译的 `macros_v10.tex` 键、`tab_v10_{calib,drift,s2sel}.tex` 和 `v8:lag:ali:done`（9.1 节） | **已补**：数据包 `mist/provenance_extras` |
 
 有意不补的：`data/ami_multispk_si_v1/tools/ami_download.sh`（2,613 字节）里有作者内部存储的路径，不放进 git；它的 `ihmmix` 部分已抄在 R.2 第 2 步，下载 AMI 会议音频用那个循环就够了。两个 AliMeeting 目录下的 `audio/`（参考窗口的切片音频，本指南查过的 v22 脚本都不读）；Talker 输出的 wav（体积太大；所有转写和块时间已经在 `mist/decode_outputs` 里）。
 
@@ -1847,10 +1903,8 @@ v22 的 `main.tex` 实际 `\input` 的表和图如下。`generated/` 下还有�
 - 各上游模型和代码的 commit、revision 没有到上游站点核对。
 - 因果性检查和计算时间回放的运行日志没有读到。
 - 11 月的训练和解码日志（`logs/multispk/`、`logs/mist_w3po_v1/joint/` 的大部分）只在作者的备份存储里；本指南引用的耗时和显存数字来自那里和 `LOG.zh-CN.md`，克隆者无法核对。
-- `tab:speech` 和 `tab:decompfull` 的每个数字出自哪个结果文件（第 9 节只追到了生成器一级）。
 - 重跑 `table1_analysis`、`post_review_v10_analysis`、`alieval_analysis` 等分析脚本（路线 A 或 C）能否逐字节重现 git 里已有的 JSON。
 - 路线 A、B、C 的命令没有在一台干净的机器上从头跑过；`hf download` 的 `--include` 写法、路径替换、链接脚本和路线 C 里标“重构”的命令只做过阅读核对（`tar --wildcards` 只取窗口文件的写法在一个小 tar 上试过）。HF bundle 的成员清单按 `.index.tsv` 核对，没有下载回来解包检查。
-- `make_tables_v8.py` 在“6 个系统的重算分数加作者其余分数”的目录上能否完整运行（R.5 节）。
 - 用 HF 上的 Thinker LoRA 合并出的模型和作者磁盘上的合并模型是否逐字节相同（合并是确定性的 CPU 运算，预期相同，但没有比对）。
 
 ### 12.6 论文或文档和脚本、日志不一致的地方

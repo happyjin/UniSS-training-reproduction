@@ -556,5 +556,30 @@
     ]
    }
   ]
+ },
+ {
+  "name": "mist/provenance_extras",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v6_20261031/causality/cuts_v2.jsonl",
+     "logs/mist_w3po_v1/joint/wb/summary.tsv",
+     "logs/mist_w3po_v1/joint/wb/summary_base.tsv",
+     "logs/mist_w3po_v1/joint_v2p_20261113T120415Z.log",
+     "logs/mist_w3po_v1/joint_v2pl_20261114T130043Z.log",
+     "eval_outputs/mist_w3po_v1/joint/joint_v2p_20261113T120415Z/selection.json",
+     "eval_outputs/mist_w3po_v1/joint/joint_v2pl_20261114T130043Z/selection.json",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/runs/on_ali_S2dllag2"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3",
+     "*.npy",
+     "*.pt"
+    ]
+   }
+  ]
  }
 ]
