@@ -19,4 +19,20 @@ SST-HSMM 的补充文件不要整体 `cp -rn`：有些测试脚本发现输出�
 
 每篇指南的第 12 节列出 clone 后仍无法复现的部分（未公开的自训模型、非公开数据、没有留存的命令行等）。
 
-自训模型在 Hugging Face 模型仓库 `happyjason/simul-s2st-checkpoints`（约 47 GB，三篇共用的 Talker T1c 加各篇的 LoRA、Talker、adapter），MIST 的 AMI 中文数据在数据集仓库 `happyjason/simul-s2st-ami-zh`（约 28 GB）。目前两者都是 private。下载和放置方法见每篇指南第 2 节末尾的“权重与数据的下载”；上传脚本在 `scripts/hf/`。
+作者发布的数据和权重在三个 Hugging Face 仓库（目前都是 private）：
+
+| 仓库 | 类型 | 内容 | 大小 |
+|---|---|---|---|
+| `happyjason/simul-s2st-checkpoints` | model | 三篇共用的 Talker T1c，加各篇的 LoRA、Talker、adapter（目录说明见 `scripts/hf/README_checkpoints.md`） | 264 个文件，50.3 GB |
+| `happyjason/simul-s2st-ami-zh` | dataset | MIST 的 AMI 中文数据：译文、合成语音、重配音会议、训练行和窗口（`scripts/hf/README_ami_zh.md`） | 3,621 个文件，31.2 GB |
+| `happyjason/simul-s2st-train-data` | dataset | 三篇的训练数据、不能从公开来源重建的测试集，以及解码输出的文本部分，共 23 个包，每个包是若干个不超过 10 GB 的 tar 分片（文本包用 zstd 压缩成 `.tar.zst`）；包的列表见 `scripts/hf/README_train_data.md` | 65 个文件，202.1 GB |
+
+成员路径都相对仓库根目录，在根目录解开即可：
+
+```bash
+hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data --include "<包名>*"
+for t in hf_data/<包名>-*.tar; do tar -xf "$t"; done
+for t in hf_data/<包名>-*.tar.zst; do zstd -dc "$t" | tar -xf -; done
+```
+
+每篇指南开头的“复现路线”写明该论文要下载哪些包、哪些包要在跑测试之前解开、哪些只在重算表格时才解开。打包和上传脚本在 `scripts/hf/`。
