@@ -31,10 +31,18 @@ BACKUP = os.path.join(J, "s3_ro", "jasonleeeli_backup", "projects", "UniSS")
 DATA_TAR = os.path.join(BACKUP, "data_tar")
 
 
+def _has_files(d):
+    for _root, _dirs, files in os.walk(d, followlinks=True):
+        if files:
+            return True
+    return False
+
+
 def resolve(rel):
+    """Repo path if it exists (and, for a directory, holds files); otherwise the backup mirror."""
     for root in (REPO, BACKUP):
         p = os.path.join(root, rel)
-        if os.path.exists(p):
+        if os.path.isfile(p) or (os.path.isdir(p) and _has_files(p)):
             return p
     return None
 
@@ -172,6 +180,8 @@ def pack(bundle, stage, max_bytes, workers):
     flush(0)
     pool.shutdown()
     w.close()
+    if n == 0:
+        sys.exit(f"bundle {bundle['name']} packed no files; refusing to mark it done")
     open(done, "w").write(f"{n}\t{total}\t{w.k + 1}\n")
     print(f"packed {bundle['name']}: {n} files, {total / 1e9:.2f} GB, {w.k + 1} shard(s)", flush=True)
 
