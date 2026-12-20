@@ -533,5 +533,28 @@
     "list": "scripts/hf/lists/sst_ca_replay_wav.txt"
    }
   ]
+ },
+ {
+  "name": "mist/v8_appendix_inputs",
+  "compress": "zst",
+  "sources": [
+   {
+    "paths": [
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/b5",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/b6",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/b7",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/b8",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/c2",
+     "eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/latency"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3",
+     "*.npy",
+     "*.pt"
+    ]
+   }
+  ]
  }
 ]
