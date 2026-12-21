@@ -1,0 +1,101 @@
+2026-11-12T20:45:39Z waiting for eval_outputs/mist_w3po_v1/crf/train/en2zh_v2p_20261112T204539Z/ckpt/step_00500/DONE
+/opt/dlami/nvme/jasonleeeli/work/mist_w3po_v1/env_snap/relaunch_en2zh_proxy.sh: line 3: export: `BASH_FUNC_ml%%=() {  module ml "$@"
+}': not a valid identifier
+/opt/dlami/nvme/jasonleeeli/work/mist_w3po_v1/env_snap/relaunch_en2zh_proxy.sh: line 3: export: `BASH_FUNC_switchml%%=() {  typeset swfound=1;
+ if [ "${MODULES_USE_COMPAT_VERSION:-0}" = '1' ]; then
+ typeset swname='main';
+ if [ -e /usr/share/Modules/libexec/modulecmd.tcl ]; then
+ typeset swfound=0;
+ unset MODULES_USE_COMPAT_VERSION;
+ fi;
+ else
+ typeset swname='compatibility';
+ if [ -e /usr/share/Modules/libexec/modulecmd-compat ]; then
+ typeset swfound=0;
+ MODULES_USE_COMPAT_VERSION=1;
+ export MODULES_USE_COMPAT_VERSION;
+ fi;
+ fi;
+ if [ $swfound -eq 0 ]; then
+ echo "Switching to Modules $swname version";
+ source /usr/share/Modules/init/bash;
+ else
+ echo "Cannot switch to Modules $swname version, command not found";
+ return 1;
+ fi
+}': not a valid identifier
+/opt/dlami/nvme/jasonleeeli/work/mist_w3po_v1/env_snap/relaunch_en2zh_proxy.sh: line 3: export: `BASH_FUNC_module%%=() {  unset _mlshdbg;
+ if [ "${MODULES_SILENT_SHELL_DEBUG:-0}" = '1' ]; then
+ case "$-" in 
+ *v*x*)
+ set +vx;
+ _mlshdbg='vx'
+ ;;
+ *v*)
+ set +v;
+ _mlshdbg='v'
+ ;;
+ *x*)
+ set +x;
+ _mlshdbg='x'
+ ;;
+ *)
+ _mlshdbg=''
+ ;;
+ esac;
+ fi;
+ unset _mlre _mlIFS;
+ if [ -n "${IFS+x}" ]; then
+ _mlIFS=$IFS;
+ fi;
+ IFS=' ';
+ for _mlv in ${MODULES_RUN_QUARANTINE:-};
+ do
+ if [ "${_mlv}" = "${_mlv##*[!A-Za-z0-9_]}" -a "${_mlv}" = "${_mlv#[0-9]}" ]; then
+ if [ -n "`eval 'echo ${'$_mlv'+x}'`" ]; then
+ _mlre="${_mlre:-}${_mlv}_modquar='`eval 'echo ${'$_mlv'}'`' ";
+ fi;
+ _mlrv="MODULES_RUNENV_${_mlv}";
+ _mlre="${_mlre:-}${_mlv}='`eval 'echo ${'$_mlrv':-}'`' ";
+ fi;
+ done;
+ if [ -n "${_mlre:-}" ]; then
+ eval `eval ${_mlre} /usr/bin/tclsh /usr/share/Modules/libexec/modulecmd.tcl bash '"$@"'`;
+ else
+ eval `/usr/bin/tclsh /usr/share/Modules/libexec/modulecmd.tcl bash "$@"`;
+ fi;
+ _mlstatus=$?;
+ if [ -n "${_mlIFS+x}" ]; then
+ IFS=$_mlIFS;
+ else
+ unset IFS;
+ fi;
+ unset _mlre _mlv _mlrv _mlIFS;
+ if [ -n "${_mlshdbg:-}" ]; then
+ set -$_mlshdbg;
+ fi;
+ unset _mlshdbg;
+ return $_mlstatus
+}': not a valid identifier
+2026-11-12T21:23:39Z relaunched (card change: proxies after the training, on 0,1,2,3; previous waiter PID 3192300 stopped by PID)
+2026-11-12T21:23:39Z waiting for eval_outputs/mist_w3po_v1/crf/train/en2zh_v2p_20261112T204539Z/ckpt/step_00500/DONE
+2026-11-13T02:39:40Z step 500: waiting for the training to exit (proxies run on 0,1,2,3, not on 4 5 6 7)
+2026-11-13T05:35:40Z slotA released (training en2zh_v2p_20261112T204539Z exited rc 0; proxies go to 0,1,2,3)
+2026-11-13T05:35:40Z step 500: dev5 proxy orchestrator pid 862591
+2026-11-13T05:37:10Z waiting for eval_outputs/mist_w3po_v1/crf/train/en2zh_v2p_20261112T204539Z/ckpt/step_01000/DONE
+2026-11-13T05:37:11Z step 1000: dev5 proxy orchestrator pid 876020
+2026-11-13T05:38:41Z waiting for eval_outputs/mist_w3po_v1/crf/train/en2zh_v2p_20261112T204539Z/ckpt/step_01500/DONE
+2026-11-13T05:38:41Z step 1500: dev5 proxy orchestrator pid 888734
+2026-11-13T05:40:11Z waiting for eval_outputs/mist_w3po_v1/crf/train/en2zh_v2p_20261112T204539Z/ckpt/step_02000/DONE
+2026-11-13T05:40:11Z step 2000: dev5 proxy orchestrator pid 901352
+2026-11-13T05:41:41Z waiting for eval_outputs/mist_w3po_v1/crf/train/en2zh_v2p_20261112T204539Z/ckpt/step_02500/DONE
+2026-11-13T05:41:41Z step 2500: dev5 proxy orchestrator pid 915659
+2026-11-13T05:43:11Z waiting for eval_outputs/mist_w3po_v1/crf/train/en2zh_v2p_20261112T204539Z/ckpt/step_03000/DONE
+2026-11-13T05:43:11Z step 3000: dev5 proxy orchestrator pid 929788
+2026-11-13T06:53:14Z step 500: dev5 proxy DONE
+2026-11-13T07:13:48Z step 1000: dev5 proxy DONE
+2026-11-13T07:13:51Z step 1500: dev5 proxy DONE
+2026-11-13T07:13:54Z step 2000: dev5 proxy DONE
+2026-11-13T07:13:57Z step 2500: dev5 proxy DONE
+2026-11-13T07:14:00Z step 3000: dev5 proxy DONE
+2026-11-13T07:14:00Z EN2ZH_THINKER_SELECTED 2000

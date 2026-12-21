@@ -37,7 +37,7 @@
 | `comet` | venv（同上） | 3.12.13 | unbabel-comet 2.2.7、torch 2.15.0 | S3 | MIST、SST：COMET |
 | `hysimulmt` | venv（同上） | 3.12.13 | vllm 0.31.0、torch 2.13.0、SimulInfer 0.5.18（`Tencent-Hunyuan/Hy-SimulMT` `7efcb18c`） | S3 | QABC、SST：Hy-SimulMT 基线 |
 | `xtranslator` | venv（同上） | 3.12.13 | vllm 0.14.0、torch 2.9.1、qwen-asr 0.0.6、X-Voice（`817bcdd9`，editable） | S3 | 三篇：X-Translator 基线 |
-| `multi_speaker` | conda | 3.11 | torch 2.11.0、vllm 0.24.0 | S3 | `s2st_baselines` 的底座 |
+| `multi_speaker` | conda | 3.11.15 | torch 2.11.0、vllm 0.24.0 | 实机 | `s2st_baselines` 的底座 |
 | `s2st_baselines` | venv，建在 `multi_speaker` 的解释器上 | 3.11 | torch 2.2.2（cu121）、fairseq2 0.2.1、seamless_communication（`9a081e93`） | S3 | 三篇：SeamlessStreaming 基线（官方安装脚本 `experiments/s2st_baselines_v1/seamless/install_env.sh`） |
 
 ### 按清单重建
@@ -59,7 +59,19 @@ $J/conda_envs/qwen3omni/bin/pip install --no-deps -r <(grep -v '^#' docs/reprodu
 #   tts_schemes：  --extra-index-url https://download.pytorch.org/whl/cu124
 ```
 
+本地源码目录：`stopes`、`NeMo-Speech`、`X-Voice`、`X-Translator`、`Hy-SimulMT`、`seamless_communication` 都已核对过（2026-12-21，忽略文件权限位后跑 `git status`），相对上面记下的公开 commit **没有任何内容改动**，唯一的差异是 S3 同步丢掉的符号链接和两个从没初始化过的子模块（X-Voice 的 `F5-TTS`、`BigVGAN`）。所以按公开 commit 克隆即可。
+
 行尾标 `# editable …` 或 `# local …` 的包是从本地源码装的，源码的 commit 见上表和各指南第 3 节，例如 SimulInfer、seamless_communication、X-Voice、NeMo。`multi_speaker` 里的 `vibevoice` 来自同事的项目目录，三篇论文都不用它。
+
+### 重装后的检查
+
+`scripts/hf/envs/smoke_env.py` 用环境自己的解释器逐个 import 关键包（不用 GPU），输出 `SMOKE_OK` 或 `SMOKE_FAIL`：
+
+```bash
+CUDA_VISIBLE_DEVICES= $J/conda_envs/uniss-eval/bin/python scripts/hf/envs/smoke_env.py uniss-eval
+```
+
+各环境要测的包列在脚本里。
 
 ## 公开模型和数据集的确切版本
 

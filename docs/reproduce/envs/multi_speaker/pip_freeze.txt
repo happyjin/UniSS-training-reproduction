@@ -1,3 +1,4 @@
+# pip freeze --all on the author machine, 2026-12-21
 absl-py==2.4.0
 accelerate==1.12.0
 addict==2.4.0
@@ -187,16 +188,16 @@ opentelemetry-semantic-conventions-ai==0.5.1
 orjson==3.11.9
 oss2==2.19.1
 outlines_core==0.2.14
-packaging==26.2    # local file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_packaging_1777103621/work
+packaging @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_packaging_1777103621/work
 pandas==3.0.3
 partial-json-parser==0.2.1.1.post7
 pillow==12.3.0
-pip==26.1.2    # local file:///home/conda/feedstock_root/build_artifacts/pip_1780262725065/work
+pip @ file:///home/conda/feedstock_root/build_artifacts/pip_1780262725065/work
 platformdirs==4.10.0
 pooch==1.9.0
 portalocker==3.2.0
-prometheus_client==0.25.0
 prometheus-fastapi-instrumentator==8.0.2
+prometheus_client==0.25.0
 propcache==0.5.2
 protobuf==7.35.1
 psutil==7.2.2
@@ -211,9 +212,9 @@ pycountry==26.2.16
 pycparser==3.0
 pycryptodome==3.23.0
 pydantic==2.13.4
-pydantic_core==2.46.4
 pydantic-extra-types==2.11.1
 pydantic-settings==2.14.2
+pydantic_core==2.46.4
 pydub==0.25.1
 pyee==13.0.1
 pyelftools==0.33
@@ -277,8 +278,8 @@ tokenspeed-mla==0.1.2
 tokenspeed-triton==3.7.10.post20260531
 tomlkit==0.14.0
 torch==2.11.0
-torch_c_dlpack_ext==0.1.5
 torch-complex==0.4.4
+torch_c_dlpack_ext==0.1.5
 torchaudio==2.11.0
 torchcodec==0.14.0
 torchvision==0.26.0
@@ -287,13 +288,14 @@ transformers==4.57.6
 triton==3.6.0
 typeguard==4.5.2
 typer==0.26.8
-typing_extensions==4.16.0
 typing-inspection==0.4.2
+typing_extensions==4.16.0
 umap-learn==0.5.12
 urllib3==2.7.0
 uvicorn==0.49.0
 uvloop==0.22.1
-vibevoice==1.0.0    # editable $J/projects/multi_speaker_pipeline_share/multi_speaker_pipeline_share/external/VibeVoice
+# Editable install with no version control (vibevoice==1.0.0)
+-e $J/projects/multi_speaker_pipeline_share/multi_speaker_pipeline_share/external/VibeVoice
 vllm==0.24.0
 voxcpm==2.0.3
 watchfiles==1.2.0

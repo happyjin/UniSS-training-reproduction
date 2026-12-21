@@ -66,6 +66,7 @@ checkout, e.g. `sed -i "s#/opt/dlami/nvme/jasonleeeli/projects/UniSS#$PWD#g" <ro
 | `qabc/vote_rollouts` | QABC | Vote roll-in dumps `data/unist_simul_thinker_v1/p1/shard{0..3}/`, DAgger dumps `p1/dagger1/`, `p1/rows_v1.npz`, `p1/rows_v2_dagger1.npz` (3.94 GB). Recovered 2026-12-21. |
 | `sst_hsmm/appendix_b_runs` | SST-HSMM | (zst) Text outputs of the appendix-B runs `wave2_S1`, `wave5/M/eval_erm_wise05`, `wave5/base_rerun{1,2}`, `wave14/eval_unist_wise05`, `wave17/eval_enc{,_wise05}`; `wave17_score.py` runs unchanged (recreate the `data` symlinks, SST guide §8.8). Recovered 2026-12-21. |
 
+
 Public test sets are not included; download them from their sources: RealSI (CC BY 4.0, audio fetched by its own
 script), ACL 60/60, AliMeeting, AMI, CVSS-T / Common Voice. The guides list the exact versions.
 

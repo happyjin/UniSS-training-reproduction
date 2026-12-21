@@ -1,0 +1,43 @@
+{
+ "kind": "talker",
+ "rule": "max Q s.t. L <= L(last) + 0.1; ties (2 decimals) -> O, lower L, later",
+ "rows": [
+  {
+   "step": 400,
+   "name": "dev5cut_dev_en2zh_v2p_20261112T204539Z_s02000_rl__plem_i0400",
+   "Q": 32.28,
+   "O": 25.58,
+   "one": 36.28,
+   "L": 3.459,
+   "L_chunk": 3.314
+  },
+  {
+   "step": 800,
+   "name": "dev5cut_dev_en2zh_v2p_20261112T204539Z_s02000_rl__plem_i0800",
+   "Q": 32.14,
+   "O": 25.58,
+   "one": 36.05,
+   "L": 3.456,
+   "L_chunk": 3.311
+  },
+  {
+   "step": 1200,
+   "name": "dev5cut_dev_en2zh_v2p_20261112T204539Z_s02000_rl__plem_i1200",
+   "Q": 32.21,
+   "O": 25.62,
+   "one": 36.14,
+   "L": 3.462,
+   "L_chunk": 3.317
+  }
+ ],
+ "missing": [],
+ "chosen": 400,
+ "feasible": [
+  400,
+  800,
+  1200
+ ],
+ "ref_L": 3.462,
+ "lat_cap": 3.5620000000000003,
+ "chosen_name": "dev5cut_dev_en2zh_v2p_20261112T204539Z_s02000_rl__plem_i0400"
+}

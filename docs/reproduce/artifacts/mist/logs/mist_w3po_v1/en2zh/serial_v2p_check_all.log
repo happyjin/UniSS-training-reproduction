@@ -1,0 +1,45 @@
+Supported flash-attn versions are >= 2.1.1, <= 2.8.1. Found flash-attn 2.8.3.post1.
+/opt/dlami/nvme/jasonleeeli/projects/UniSS/third_party/Megatron-LM/megatron/core/optimizer/clip_grads.py:32: UserWarning: Transformer Engine and Apex are not installed. Falling back to local implementations of multi_tensor_applier, multi_tensor_l2norm, and multi_tensor_scale
+  warnings.warn(
+{
+ "windows_used": 21581,
+ "label_rows_equal_c0": 21581,
+ "bad": [],
+ "windows_with_real_order_choice": 6094,
+ "per_step": {
+  "p1": {
+   "mean": 84.05633333333333,
+   "p50": 76.0,
+   "p95": 150.0,
+   "max": 667
+  },
+  "p2": {
+   "mean": 116.52033333333334,
+   "p50": 108.0,
+   "p95": 180.0,
+   "max": 703
+  },
+  "tok1": {
+   "mean": 3202.708,
+   "p50": 2455.5,
+   "p95": 7808.399999999992,
+   "max": 55157
+  },
+  "tok2": {
+   "mean": 3549.647,
+   "p50": 2816.5,
+   "p95": 8188.099999999999,
+   "max": 55679
+  },
+  "R": {
+   "mean": 64.16,
+   "p50": 64.0,
+   "p95": 70.0,
+   "max": 74
+  }
+ },
+ "steps": 3000,
+ "seed": 20261109,
+ "rows_per_step": 64,
+ "cpu_s": 4.213077545166016
+}

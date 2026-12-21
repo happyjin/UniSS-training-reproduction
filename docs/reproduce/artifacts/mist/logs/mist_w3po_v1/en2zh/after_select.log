@@ -1,0 +1,39 @@
+2026-11-12T20:45:39Z waiting for logs/mist_w3po_v1/en2zh/thinker_selection.json
+=== 2026-11-13T06:12:54Z pid 3192301 stopped; restarted with the same argv/env/cwd plus {'STACK_PLEM': '1', 'STACK_OK_FILE': 'logs/mist_w3po_v1/slots/stack_ok_cards_a'} (user 2026-11-13 ~06:50 Prague) ===
+2026-11-13T06:12:54Z waiting for logs/mist_w3po_v1/en2zh/thinker_selection.json
+2026-11-13T07:14:25Z selected Thinker checkpoint eval_outputs/mist_w3po_v1/crf/train/en2zh_v2p_20261112T204539Z/ckpt/step_02000
+2026-11-13T07:14:25Z dev decode orchestrator pid 1841892
+2026-11-13T07:15:55Z train16 decode orchestrator pid 1857199
+2026-11-13T07:15:55Z sampling orchestrator pid 1857201
+=== relaunch of paused pid 1222510 (night switch, overrides ['RESUME_ORCH=1']) ===
+2026-11-13T20:25:18Z waiting for logs/mist_w3po_v1/en2zh/thinker_selection.json
+2026-11-13T20:25:18Z selected Thinker checkpoint eval_outputs/mist_w3po_v1/crf/train/en2zh_v2p_20261112T204539Z/ckpt/step_02000
+2026-11-13T20:25:18Z dev decode orchestrator pid 1941179
+2026-11-13T20:26:48Z train16 decode orchestrator pid 1955428
+2026-11-13T20:26:48Z sampling orchestrator pid 1955432
+2026-11-13T23:32:50Z dev merge: {"windows": 4996, "expected": 4996, "pair_lost": 0, "go": true}
+2026-11-14T04:50:19Z PL-EM rows: {"aprule_latency_s": 1.9208, "budget_s": 1.6208, "lambda": 0.7027387756352255, "eq_latency_s": 1.6208, "eq_latency_lam0_s": 1.8962, "streams": 11663, "words": 235767, "blocks": 36401, "rows": 190995, "p3_kl_uniform_mean": 0.8793, "posterior_entropy_mean": 1.2001, "lang": "cmn", "units": "char"}
+2026-11-14T04:50:19Z waiting for slotA (0,1,2,3): no owner
+2026-11-14T04:50:19Z slotA.owner claimed
+2026-11-14T04:50:19Z STACK_PLEM: start when used + 56 + 3 GiB <= 135 GiB on 0,1,2,3
+2026-11-14T04:50:51Z STACK_PLEM: room on 0,1,2,3 (0, 1749 1, 1751 2, 5880 3, 0 4, 79597 5, 80970 6, 119455 7, 133860 )
+2026-11-14T04:50:52Z cards 0,1,2,3: supervisors/keepers 2677851; workers none
+2026-11-14T04:50:52Z stopped 2677851
+2026-11-14T04:50:54Z launching
+2026-11-14T04:50:54Z PL-EM training talker_plem_en2zh_20261114T045019Z launched on 0,1,2,3 (log logs/mist_w3po_v1/en2zh/train_talker_talker_plem_en2zh_20261114T045019Z.log)
+2026-11-14T05:00:24Z STACK_PLEM: PL-EM memory stable (iteration 400 save): logs/mist_w3po_v1/slots/stack_ok_cards_a = 0 1 2 3 (new decodes stack within 135 GiB)
+2026-11-14T05:17:54Z STACK_PLEM: logs/mist_w3po_v1/slots/stack_ok_cards_a released
+2026-11-14T05:17:54Z slotA released
+2026-11-14T05:18:10Z PL-EM exports: eval_outputs/mist_w3po_v1/talker_crf/talker_plem_en2zh_20261114T045019Z/export_i0400 eval_outputs/mist_w3po_v1/talker_crf/talker_plem_en2zh_20261114T045019Z/export_i0800 eval_outputs/mist_w3po_v1/talker_crf/talker_plem_en2zh_20261114T045019Z/export (iteration 1200)
+2026-11-14T05:18:10Z dev5 speech proxy dev5cut_dev_en2zh_v2p_20261112T204539Z_s02000_rl__plem_i0400: orchestrator pid 2939121
+2026-11-14T05:20:10Z dev5 speech proxy dev5cut_dev_en2zh_v2p_20261112T204539Z_s02000_rl__plem_i0800: orchestrator pid 2959148
+2026-11-14T05:22:10Z dev5 speech proxy dev5cut_dev_en2zh_v2p_20261112T204539Z_s02000_rl__plem_i1200: orchestrator pid 2979231
+2026-11-14T05:58:50Z EN2ZH_TALKER_SELECTED iteration 400 (eval_outputs/mist_w3po_v1/talker_crf/talker_plem_en2zh_20261114T045019Z/export_i0400)
+2026-11-14T05:58:50Z (c) A'rl + PL-EM orchestrator pid 3333868
+2026-11-14T06:00:50Z (a) A' + T1c c1b1s2 orchestrator pid 3353009
+2026-11-14T07:04:35Z UTMOS / SIM failed: dev_en2zh_v2p_20261112T204539Z_s02000__rlplem
+2026-11-14T07:04:48Z UTMOS / SIM failed: dev_en2zh_v2p_20261112T204539Z_s02000__rlplem_tts2
+2026-11-14T07:05:02Z UTMOS / SIM failed: dev_en2zh_v2p_20261112T204539Z_s02000__seg
+2026-11-14T07:05:16Z UTMOS / SIM failed: dev_en2zh_v2p_20261112T204539Z_s02000__seg_tts2
+2026-11-14T07:05:16Z paired UTMOS failed
+2026-11-14T07:05:16Z EN2ZH_DEV_DONE thinker step 2000 talker iteration 400

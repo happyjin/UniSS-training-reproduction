@@ -150,7 +150,7 @@ $PY -m experiments.mist_w3po_v1.joint.identity_ckpt \
 
 各合并模型的用途：`o2` 和 deadline Thinker——主表的 B、MIST、消融、PA 对照、锁定测试集；`o2nosd` 和两个 `s2dlnosd`——Cascade 和重叠研究的说话人盲一侧；两个 `s2dl`——重叠研究的带说话人 token 一侧，以及 A′ 解码训练会议（只在重建 CRF 行时需要）。只复现主表和消融时，前两条加 deadline Thinker 就够了（另外 Cascade 需要 `o2nosd` 和两个 `s2dlnosd`）。
 
-**A4. 两个替代作者机器状态的文件**（重建）。很多编排脚本通过 `joint_lib.sh` 的 `en2zh_talker()` 从 `logs/mist_w3po_v1/en2zh/after_select.log` 里读 En→Zh PA Talker 的导出目录（`e2_baseline_plem.sh`、`v11_p01_factorial.sh`、`v21_p_fixedrate.sh`、`v22_p.sh`、`joint_test.sh` 等），这个日志不在克隆里；计算时间回放的启动脚本等待一个 v22 不用的标记文件（7.12 节）。按脚本解析的格式写出它们：
+**A4. 两个替代作者机器状态的文件**（重建）。很多编排脚本通过 `joint_lib.sh` 的 `en2zh_talker()` 从 `logs/mist_w3po_v1/en2zh/after_select.log` 里读 En→Zh PA Talker 的导出目录（`e2_baseline_plem.sh`、`v11_p01_factorial.sh`、`v21_p_fixedrate.sh`、`v22_p.sh`、`joint_test.sh` 等）。作者的原始日志 2026-12-21 已从 S3 备份找回，放在 `docs/reproduce/artifacts/mist/logs/mist_w3po_v1/en2zh/`，用发布的 Talker 时可以直接 `cp -rn docs/reproduce/artifacts/mist/logs .` 放回（它的第 31 行就是下面这一行）；重训时按下面的格式写出你自己的目录。计算时间回放的启动脚本等待一个 v22 不用的标记文件（7.12 节）。按脚本解析的格式写出它们：
 
 ```bash
 mkdir -p logs/mist_w3po_v1/en2zh logs/mist_w3po_v1/joint/wb
@@ -239,7 +239,7 @@ for t in hf_train/mist/windows-*.tar; do tar -xf "$t" --wildcards '*.jsonl' '*.j
 # 作者的中间结果（不解 v11_metrics/asr2_deloop：v11_asr2_deloop 要自己重新生成它，原因见 C3 的 8.5 第二识别器一行）
 for t in hf_train/mist/analysis_intermediates-*.tar.zst; do zstd -dc "$t" | tar -xf - --exclude='*/v11_metrics/asr2_deloop/*'; done
 zstd -dc hf_train/mist/overlap_study-00000.tar.zst | tar -xf -        # 要从 hyp 重算重叠研究的分数时跳过这一行，按 C3 后面的做法解包
-cp -rn docs/reproduce/artifacts/mist/paper .
+cp -rn docs/reproduce/artifacts/mist/paper docs/reproduce/artifacts/mist/logs .
 ```
 
 下载量约 21 GB（train-data 约 19.8 GB，其中 `mist/windows` 的两个分片占 16.4 GB；ami-zh 的四个目录约 1 GB），解包出的文件约 48 GB（`decode_outputs` 27.2 GB、`analysis_intermediates` 10.0 GB、`control_speech_text` 9.2 GB）。ami-zh 那四个目录是参考窗口（`RT_AMI`、`RE_TEST`、dev 参考、`windows_test_fullref_v8.jsonl`）和打分时“计分单元全集”的来源：`reports/gstar_si_v6/meeting_score.py` 的 `universe()` 对 Zh→En 读 `$D/zh_mix_v8/utts/`，对 En→Zh 读 `$D/index/source_ihm`，对 AliMeeting 读 `data/alimeeting_{si,eval_si}_v1/utts/`（在 `mist/alimeeting_refs` 里）。
@@ -1129,7 +1129,7 @@ python experiments/mist_w3po_v1/scripts/en2zh_talker_orch.py --stage sample --ru
 
 En→Zh 的候选是 `SPD/$TN/talker_cands/cands_*.jsonl`（8 个文件共 180 MB，wav 约 5.1 GB）；和 Zh→En 一样，除 wav 外的候选、`talker_in/` 和 `$DEC/$TN/` 都在 bundle `mist/decode_outputs` 里。
 
-作者是通过 `M/scripts/en2zh_after_select.sh`（`RUN=<A′ 的 run id> TALKER_CARDS=0,1,2,3 bash experiments/mist_w3po_v1/scripts/en2zh_after_select.sh`）一次跑完 En→Zh 的 (a)(b)(c) 和 6.8 节的训练的。这个脚本先等 `logs/mist_w3po_v1/en2zh/thinker_selection.json`（A′ 的检查点选择），还要做 dev 解码和占卡，那些文件不在克隆里，所以建议按这里拆开的步骤运行。
+作者是通过 `M/scripts/en2zh_after_select.sh`（`RUN=<A′ 的 run id> TALKER_CARDS=0,1,2,3 bash experiments/mist_w3po_v1/scripts/en2zh_after_select.sh`）一次跑完 En→Zh 的 (a)(b)(c) 和 6.8 节的训练的。这个脚本先等 `logs/mist_w3po_v1/en2zh/thinker_selection.json`（A′ 的检查点选择；作者的原件已找回，在 `docs/reproduce/artifacts/mist/logs/mist_w3po_v1/en2zh/`），还要做 dev 解码和占卡，所以建议按这里拆开的步骤运行。
 
 **(c) 训练行（CPU）。** `M/talker/talker_rows.py` 读候选和窗口，建播放队列格（80 ms 网格、积压上限 8 s、101 个状态），对偶变量 λ 用二分法（区间 [0, 50]，40 次折半）求到满足延迟预算，然后把每个块的候选后验写成训练行。预算是“A′ 的规则路径的延迟减 0.3 s”（`BUDGET_DROP_S 0.3`）；其他常数是 `tau 0.5`、`beta 5`、`Q_MIN 0.01`。
 
@@ -1352,7 +1352,7 @@ $PY experiments/mist_w3po_v1/scripts/joint_orch.py --dir $D --set $K --base $B2/
 ```
 
 `--talker plem` 的含义是 `--backlog-token --select-k 2` 加规则语速。Zh→En 默认用 `thinker_t_eval_orch.py` 里写死的 `PLEM = "eval_outputs/mist_w3po_v1/talker_crf/talker_plem_20261111T001759Z/export"`。
-En→Zh 的 `$pe` 是 `--plem-export <En→Zh PA Talker 的导出目录>`；脚本通过 `joint_lib.sh` 的 `en2zh_talker()` 从 `logs/mist_w3po_v1/en2zh/after_select.log` 里解析这个目录（`sed` 取 `EN2ZH_TALKER_SELECTED iteration N (<目录>)` 一行），这个日志不在克隆里。`e2_baseline_plem.sh`、`v11_p01_factorial.sh`、`v21_p_fixedrate.sh`、`v22_p.sh`、`joint_test.sh`、`joint_dev.sh` 都调用这个函数。两种办法：按 R.3 的 A4 写出只有这一行的日志（用发布的 Talker 时目录是 `eval_outputs/mist_w3po_v1/talker_crf/talker_plem_en2zh_20261114T045019Z/export_i0400`，重训时换成你的 `talker_plem_en2zh_<时间戳>/export_i0400`）；或者手工运行编排器时直接传 `--plem-export <这个目录>`。`v22_run.sh` 第 18 行另外把同一个目录写死在 `EN2ZH_PLEM` 里，`wallclock_v11_launch.py` 第 64 行也写死了它（加 `/uniss`）。
+En→Zh 的 `$pe` 是 `--plem-export <En→Zh PA Talker 的导出目录>`；脚本通过 `joint_lib.sh` 的 `en2zh_talker()` 从 `logs/mist_w3po_v1/en2zh/after_select.log` 里解析这个目录（`sed` 取 `EN2ZH_TALKER_SELECTED iteration N (<目录>)` 一行）。作者的原始日志已找回（`docs/reproduce/artifacts/mist/logs/mist_w3po_v1/en2zh/`）。`e2_baseline_plem.sh`、`v11_p01_factorial.sh`、`v21_p_fixedrate.sh`、`v22_p.sh`、`joint_test.sh`、`joint_dev.sh` 都调用这个函数。两种办法：按 R.3 的 A4 写出只有这一行的日志（用发布的 Talker 时目录是 `eval_outputs/mist_w3po_v1/talker_crf/talker_plem_en2zh_20261114T045019Z/export_i0400`，重训时换成你的 `talker_plem_en2zh_<时间戳>/export_i0400`）；或者手工运行编排器时直接传 `--plem-export <这个目录>`。`v22_run.sh` 第 18 行另外把同一个目录写死在 `EN2ZH_PLEM` 里，`wallclock_v11_launch.py` 第 64 行也写死了它（加 `/uniss`）。
 
 ### 7.6 消融和对照的语音 run
 
@@ -1856,7 +1856,7 @@ PYEOF
 
 | 文件 | 大小 | 谁需要它 | 建议 |
 |---|---|---|---|
-| `logs/mist_w3po_v1/en2zh/{after_select.log,thinker_selection.json,talker_selection.json}` | — | En→Zh 检查点选择的记录（12.2 节） | 作者的磁盘上已经没有，无法补；R.3 的 A4 给了替代 |
+| `logs/mist_w3po_v1/en2zh/{after_select.log,thinker_selection.json,talker_selection.json}` | S3 备份 | En→Zh 检查点选择的记录（12.2 节） | 已补（2026-12-21）：`docs/reproduce/artifacts/mist/logs/mist_w3po_v1/en2zh/`，连同同目录的其余文本日志 |
 | ~~`eval_outputs/uniss_qwen3_omni_v1/gstar_v6_20261031/causality/cuts_v2.jsonl`~~ | 80 KB | 论文里的 `v6:caus:cuts`、`v6:caus:maxabs` 两个数（9.1 节） | **已补**：数据包 `mist/provenance_extras` |
 | ~~`logs/mist_w3po_v1/joint/wb/summary{,_base}.tsv`、`logs/mist_w3po_v1/joint_v2p_20261113T120415Z.log`、`logs/mist_w3po_v1/joint_v2pl_20261114T130043Z.log`、`EO/joint/joint_v2p{,l}_*/selection.json`、`eval_outputs/uniss_qwen3_omni_v1/gstar_v8_20261103/runs/on_ali_S2dllag2/`~~ | 共约 18 MB | 不编译的 `macros_v10.tex` 键、`tab_v10_{calib,drift,s2sel}.tex` 和 `v8:lag:ali:done`（9.1 节） | **已补**：数据包 `mist/provenance_extras` |
 
@@ -1874,7 +1874,7 @@ PYEOF
 | Zh→En dev5 窗口及其 chunk 副本 | 手工按会议 id 过滤（`windows_zh2en_chunk_dev5/README`）。dev5 窗口在 bundle `mist/windows` 里，chunk 副本和 `README` 在 bundle `mist/windows_extra` 里。 |
 | deadline Thinker 行文件 | 实际执行的 shell 行没有记录；参数来自预注册文档和 manifest。文件本身在 HF 数据集里。 |
 | 预算扫描的行文件（`rows_budget/*.pt`） | 用 `talker_rows --drop` 手工建的，完整命令不在任何脚本里；6.7 节给了按 `.pt.json` 重建的命令，文件本身在 bundle `mist/talker_crf_rows` 里。 |
-| En→Zh 的检查点选择记录 | `logs/mist_w3po_v1/en2zh/{after_select.log,thinker_selection.json,talker_selection.json}` 不在克隆里，作者的本地磁盘上现在也没有。`joint_lib.sh` 的 `en2zh_talker()` 依赖第一个文件；R.3 的 A4 给了替代办法。选择本身（A′ 第 2000 步、Talker 第 400 步）无法从记录核对。 |
+| En→Zh 的检查点选择记录 | 已找回（2026-12-21，S3 备份）：`docs/reproduce/artifacts/mist/logs/mist_w3po_v1/en2zh/`。`thinker_selection.json` 按规则“延迟 ≤ 最后一步 + 0.1 时取 Q 最大”选了 A′ 第 2000 步（第 1500 步 Q 更高，但延迟 2.917 超过上限 2.898），`talker_selection.json` 选了 Talker 第 400 步，与本指南一致。 |
 | `v21_p_fixedrate.sh` 的实际调用 | 只有脚本头部的用法。 |
 | 说话人盲 Thinker 合并目录的补全 | 作者磁盘上这两个 `thinker_merged` 目录只有 15 个权重分片里的 13 个，其余文件和“离线、说话人 token 置零”模型的文件相同，当时是用手工软链接补上的。按 R.3 的 A3 或 6.4 节合并不会遇到这个问题。 |
 | 论文的编译命令 | 没有编译脚本（第 10 节）。 |

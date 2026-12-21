@@ -10,7 +10,7 @@ clone 之后先在仓库根目录把补充文件放回原位（不覆盖已有�
 
 ```bash
 cp -rn docs/reproduce/artifacts/qabc/eval_outputs docs/reproduce/artifacts/qabc/data docs/reproduce/artifacts/qabc/paper docs/reproduce/artifacts/qabc/logs .
-cp -rn docs/reproduce/artifacts/mist/paper .
+cp -rn docs/reproduce/artifacts/mist/paper docs/reproduce/artifacts/mist/logs .
 ```
 
 SST-HSMM 的补充文件不要整体 `cp -rn`：有些测试脚本发现输出已存在会拒绝运行。按 SST-HSMM 指南“复现路线”A4 步的带排除项的命令放回。

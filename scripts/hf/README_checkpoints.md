@@ -44,6 +44,12 @@ put each directory back at that path, or pass its location through the script ar
 | `sst_hsmm/lm_adapter/run_unist/` | 54 MB | LM-layer adapter (appendix control). | `eval_outputs/mist_w3po_v1/wave14/run_unist/` |
 | `sst_hsmm/verifier_lora/a1.0000/` | 54 MB | Support verifier LoRA (PEFT format). | `eval_outputs/sst_hsmm_v1/v/lora/a1.0000/` |
 
+| `public_mirror/modelscope/iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch/` | 0.9 GB | Private mirror of the ModelScope Paraformer-large zh model behind every Chinese ASR-BLEU (Apache-2.0). ModelScope only offers `master`, so the exact copy the author used is kept here. | `$MODELSCOPE_CACHE/models/iic--speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch/snapshots/master/` |
+| `public_mirror/modelscope/iic/speech_campplus_sv_zh-cn_16k-common/` | 28 MB | Mirror of ModelScope CAM++ zh (Apache-2.0), speaker embedding of the X-Translator baseline. | `$J/models/xtranslator/campplus/` |
+| `public_mirror/stopes/AutoPCP-multilingual-v2/` | 44 MB | Mirror of the stopes AutoPCP-multilingual-v2 comparator (prosody preservation score). | `$J/evaluation_models/AutoPCP-multilingual-v2/` |
+
+Exact revisions of every public Hugging Face model used are in `docs/reproduce/envs/public_models.tsv` of the code repository; sha256 of the mirrored files in `docs/reproduce/envs/public_mirror_sha256.tsv`.
+
 Merged 66 GB Thinkers are not uploaded; the guides show how to rebuild them from the LoRAs and the public base model.
 
 ## Licence
