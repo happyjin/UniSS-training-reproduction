@@ -22,7 +22,7 @@
 
 ### R.1 Hugging Face 上有什么
 
-三个仓库目前是 private，公开前需要作者授权的账号（`hf auth login`）。大小是 2026-12-20 从仓库文件列表加总的；train-data 在同一天上传完成并逐文件核对（88 个文件，含 `README.md` 和 `.gitattributes`，211.84 GB（2026-12-21 补了 4 个从 S3 项目副本找回的包）；最后补的是 `sst_hsmm/ca_replay_wav`、`mist/v8_appendix_inputs` 和 `mist/provenance_extras`），下表里 bundle 的文件数和大小取自各自的 `<bundle>.index.tsv`。
+三个仓库目前是 private，公开前需要作者授权的账号（`hf auth login`）。大小是 2026-12-20 从仓库文件列表加总的；train-data 在同一天上传完成并逐文件核对（90 个文件，含 `README.md` 和 `.gitattributes`，215.97 GB（2026-12-21 补了 5 个包：4 个从 S3 项目副本找回，加 QABC 的 spontaneous dev）；最后补的是 `sst_hsmm/ca_replay_wav`、`mist/v8_appendix_inputs` 和 `mist/provenance_extras`），下表里 bundle 的文件数和大小取自各自的 `<bundle>.index.tsv`。
 
 | 仓库 | 类型 | MIST 用到的内容 | 大小 |
 |---|---|---|---|

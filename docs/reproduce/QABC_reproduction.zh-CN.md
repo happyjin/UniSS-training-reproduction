@@ -440,7 +440,7 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的分片，外加一�
 **路线 C 做不到的**（需要音频、GPU，或输入没有发布）：
 
 - 重新做 ASR、重新合成：`asr_speech.jsonl` 是作者那次的转写，重新识别要有 wav（路线 A 第 5 步）。同理，CVSS 的 A.PCP、SIM-O（`cvss_table1_metrics.py` 读 wav）、`si_extra_metrics` 和 `si_ca_latency time`（GPU）、`frozen_labels.py`（GPU）都不能重跑；它们的输出在 bundle 里，下游脚本直接用。
-- `select_seed.py`：spontaneous dev 的参考 `data/si_spont_v1/dev_*_ref.jsonl` 没有发布（5.6 节），bundle 里有 `si_v4/devsp_*` 的解码输出，但没有参考打不了分；用补充文件里的 `generated/seed_selection.json`。
+- `select_seed.py`：spontaneous dev 的参考 `data/si_spont_v1/dev_*_ref.jsonl` 2026-12-21 起在 bundle `qabc/spont_dev` 里（5.6 节），连同 bundle 里 `si_v4/devsp_*` 的解码输出可以重新打分；也可以直接用补充文件里的 `generated/seed_selection.json`。
 - （2026-12-21 更新：下面这一条列的早期文本目录和“4 ckpts”文本块已找回，在 bundle `qabc/recovered_s3_text` 里，汇总可以从文本块重算；两个共识标签适配器的存档也在模型仓库 `qabc/consensus_lora/`。原文保留作对照。）文本块不在 bundle 里的运行（12.3 第 6 条）：“4 ckpts”的 RealSI 文本（s0 的第 400/600/800 步存档现在在 HF 上，可以合并后按 7.3 节重新解码，但要 GPU，走路线 A）、两个共识标签适配器（存档已丢失）、RealSI 的 oracle（`realsi_thinker_stream_bayeslr_v1`）、TTB / Hold 0.5 s / Vote 2 s / 速率敏感性的早期文本目录（`realsi_thinker_stream_{virtual_v1,v2base,v2abl}`）。这些系统在表里的文本数（`tab:ablation`、`tab:rate` 由 `v2_extras.py` 读入；`tab:oracle` 是手写的，第 9 节）来自入库的 `p70_text/*.txt` 汇总，所以照样能出表、能核对，只是不能从文本块重算这些汇总；这些系统的语音 run（`vr-t0.5`、`hold`、`v2r*` 等）在 bundle 里。
 - `tab:calib`：**2026-12-21 起可以不用 GPU 重算**。原始输出 `rows_v1.npz`、`table_v1.json` 和先验网络存档已找回（bundle `qabc/calib_inputs`、模型 `qabc/calib_prior_head/`）。先用 `export_commit_head.py --checkpoint-dir checkpoints/uniss_qwen3_omni_v1/prior_oracle_noagree_v1_20261023T131754Z/iter_0000468 --rows data/si_bayes_lr_v1/rows_v1.npz --label final --out data/unist_simul_thinker_v1/p1/heads/prior_oracle_noagree_v1_20261023T131754Z.pt --check`（CPU，`PYTHONPATH=.:third_party/Megatron-LM`）导出先验头，再跑 8.5 节的 `si_bayes_lr fit`（先把 bundle 里的 `table_v1.json` 改名留作对照）。2026-12-21 实测：重算的 `table_v1.json` 除两个路径字段外和原件完全相同，四行 NLL/ECE/AUC/Units@risk 都与表一致。
 
@@ -449,7 +449,7 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的分片，外加一�
 - 路线 A、B 的论文数字不能逐位重现（vLLM 跨机器不确定、早期和后期两种服务方式混在一条曲线里、代码在 10-26 首次提交之前就地改过等，12.4 节）；作者自己在两台服务器之间重跑，ACL 的 BLEU 差 0.2–0.4。路线 C 用的是作者的解码输出，没有这个问题，但它只验证“从解码输出到表”这一段。
 - ~~`tab:calib` 的原始输出已丢失~~ 已找回，可以重算（R.4 的 `tab:calib` 条）。`tab:queue` 的三个原始自助法日志和 `tab:rate` 的 `p71_pair_rate.log` 已丢失，但输入的语音 run 都在 `qabc/decode_outputs` 里，按 R.4 第 3 步可以不用 GPU 重新生成（重构；试过的几对和作者的数逐位相同）。
 - “4 ckpts”消融行：s0 的第 400/600/800 步存档已经发布，但它们当时的 RealSI 文本块已丢失，只剩 `p70_text/*.txt` 汇总；要重算就得用 GPU 重新解码（R.2 第 1–2 步 + 7.3 节）。两个共识标签适配器的存档和第一个的训练行已找回（模型 `qabc/consensus_lora/`、bundle `qabc/recovered_s3_text`），“4 ckpts”的 RealSI 文本块也在这个 bundle 里。
-- spontaneous dev（`data/si_spont_v1`，只用于给延迟档表挑适配器种子）的语料来自需申请的 GigaSpeech 和 WenetSpeech，HF 上没有（作者在 S3 的项目副本里有原件，3.9 GB；因为许可原因暂不上传）；要按 5.6 节自己重建，参考译文的 Hy-MT2 模型路径是作者单位内部的。
+- spontaneous dev（`data/si_spont_v1`，只用于给延迟档表挑适配器种子）的语料来自需申请的 GigaSpeech 和 WenetSpeech。作者的原件（句子表、机器参考译文、`audio/{en,zh}_dev` 的 662 个 dev wav、`audio/{en,zh}_train` 的 20,000 个 wav，以及 `dump_*` 转储，共 20,687 个文件、4.12 GB）2026-12-21 已上传到私有数据集的 bundle `qabc/spont_dev`；公开前要先确认 GigaSpeech/WenetSpeech 的许可。也可以按 5.6 节自己重建，参考译文的 Hy-MT2 模型路径是作者单位内部的。
 - 5.1 节的 UniST 清洗和对齐链条（重建 `stage_a_source` 全部 150 万条、a45/a68、清洗索引）只有部分命令；路线 B 直接用发布的结果，不重跑这条链。
 - 外部基线（SeamlessStreaming、X-Translator、Hy-SimulMT + Qwen3-TTS、Qwen3-Omni 自带 Talker）有入库的结果 JSON；重跑要按 7.11 节，部分采样没有固定种子。
 
@@ -664,6 +664,7 @@ hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_
   --include "qabc/decode_outputs*"                                                              # 路线 C；0.24 GB，解开 6.92 GB
 hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data \
   --include "qabc/recovered_s3_text*" "qabc/calib_inputs*" "qabc/vote_rollouts*"                 # 2026-12-21 找回的原件（tab:calib、早期文本目录、滚动采样转储）
+#  spontaneous dev（只用于挑延迟档表的适配器种子）：--include "qabc/spont_dev*"
 for t in hf_data/shared/*.tar hf_data/qabc/*.tar; do [ -e "$t" ] && tar -xf "$t"; done        # 在 $R 里执行
 for t in hf_data/shared/*.tar.zst hf_data/qabc/*.tar.zst; do [ -e "$t" ] && zstd -dc "$t" | tar -xf -; done
 ```
@@ -683,6 +684,7 @@ for t in hf_data/shared/*.tar.zst hf_data/qabc/*.tar.zst; do [ -e "$t" ] && zstd
 | 模型 `qabc/calib_prior_head/prior_oracle_noagree_v1_20261023T131754Z/`（71 KB） | `tab:calib` 用的先验网络的原始 Megatron 存档（2026-12-21 从 S3 上的项目副本 `projects/UniSS` 找回原件并上传）；用 `export_commit_head.py` 导出成 `.pt` | `checkpoints/uniss_qwen3_omni_v1/prior_oracle_noagree_v1_20261023T131754Z/` | 8.5 `tab:calib` |
 | 数据集 `qabc/vote_rollouts-00000.tar`（3.94 GB，82 个文件） | 5.2 第 2 步的投票滚动采样转储 `data/unist_simul_thinker_v1/p1/shard{0..3}/`、DAgger 转储 `p1/dagger1/`、`p1/rows_v1.npz`、`p1/rows_v2_dagger1.npz`（2026-12-21 从 S3 上的项目副本 `projects/UniSS` 找回原件并上传） | 原位 | 5.2、6.4、6.5 |
 | 数据集 `qabc/calib_inputs-00000.tar`（3.89 GB，70 个文件） | `tab:calib` 的输入和原始输出：`data/si_bayes_lr_v1/`（5.2 第 4 步的滚动采样转储 `dump_*`、`rows_v1.npz`、`table_v1.json`、句子表）和 `data/si_belief_v1/`（2026-12-21 从 S3 上的项目副本 `projects/UniSS` 找回原件并上传） | 原位 | 8.5 `tab:calib` |
+| 数据集 `qabc/spont_dev-00000.tar`（4.12 GB，20,687 个文件） | spontaneous dev `data/si_spont_v1/`：句子表、机器参考译文、662 个 dev wav 和 20,000 个 train wav、`dump_*` 转储（5.6 节；2026-12-21 上传。音频来自需申请的 GigaSpeech、WenetSpeech，公开前要确认许可） | 仓库根目录 `tar -xf` |
 | 数据集 `qabc/recovered_s3_text-00000.tar.zst`（zstd，18 MB，499 个文件） | 第一个共识标签适配器的训练行 `data/si_thinker_selfdistill_v1/`；早期 RealSI 文本目录 `O/realsi_thinker_stream_{virtual_v1,v2base,v2abl,bayeslr_v1,sd1,sd1_i200,sd2}` 和“4 ckpts”的 `O/realsi_thinker_stream_thinker_op_v3_20261023T213631Z_i{200,400,600,800}`（不含音频）（2026-12-21 从 S3 上的项目副本 `projects/UniSS` 找回原件并上传） | 原位 | 6.5、8.x 的 `tab:oracle`、`tab:ablation` |
 | 数据集 `shared/stage_a_source_subset-*.tar` | 三篇论文训练行引用的 79,704 条 UniST 源语音（16 kHz FLAC，150 万条中的子集；清单 `scripts/hf/lists/stage_a_source_subset.txt`）。本论文的 `items_*.jsonl`（40,000 句）、`rows_train.jsonl`、`rows_val.jsonl`、dev 句子表和 `si_thinker_selfdistill_v2/rows_train.jsonl` 引用的音频全部在内（已逐行核对） | `data/processed/simul_uniss_subsecond_v1/pilot_15shard/stage_a_source/parts/train-NNNNN/source_audio/` | 5.1 第 3 步、5.2 |
 | 数据集 `qabc/unist_talker_index-*.tar`（约 3.0 GB） | `data/unist_clean_v1/audio_index_clean_v1`、`data/unist_simul_v1`、`data/unist_simul_train_v1`、`data/unist_simul_train_v2` | 原位 | 5.1 第 5–7 步、6.1–6.3 |
@@ -1123,6 +1125,8 @@ PYTHONPATH=. $PYE experiments/uniss_qwen3_omni_v1/evaluation/si_longform_demo.py
 说明（依据 `reports/uniss_si_v4/cvss_table1_metrics.py` 的文档字符串）：En→Zh 方向用 CVSS-T 的英文目标语音作源，Common Voice 的中文录音一侧作参考。
 
 ### 5.6 spontaneous dev（`data/si_spont_v1`）
+
+作者构建的结果已在 bundle `qabc/spont_dev`（2026-12-21 上传，私有）：`hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data --include "qabc/spont_dev*"`，再在仓库根目录 `tar -xf hf_data/qabc/spont_dev-00000.tar`。下面是从头重建的步骤。
 
 ```bash
 PYTHONPATH=. $PYE -u -m experiments.uniss_qwen3_omni_v1.data_clean.build_spont_items --out data/si_spont_v1
@@ -2121,7 +2125,7 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 
 | 文件 | 大小 | 位置 | 补上之后能复现什么 |
 |---|---|---|---|
-| `data/si_spont_v1/{dev_en2zh.jsonl,dev_zh2en.jsonl,dev_en2zh_ref.jsonl,dev_zh2en_ref.jsonl,audit.json}` 和 `data/si_spont_v1/audio/{en_dev,zh_dev}/` | 约 0.46 MB；63.8 MB（262 个 wav）+ 76.3 MB（400 个 wav） | 只在备份里 | 延迟档表挑适配器种子的 spontaneous dev（5.6 节、`select_seed.py`）。音频取自 GigaSpeech 测试集和 WenetSpeech DEV，二者都要申请才能下载，能否再分发要先看它们的许可 |
+| `data/si_spont_v1/{dev_en2zh.jsonl,dev_zh2en.jsonl,dev_en2zh_ref.jsonl,dev_zh2en_ref.jsonl,audit.json}` 和 `data/si_spont_v1/audio/{en_dev,zh_dev}/` | 约 0.46 MB；63.8 MB（262 个 wav）+ 76.3 MB（400 个 wav） | 已上传：bundle `qabc/spont_dev`（2026-12-21） | 延迟档表挑适配器种子的 spontaneous dev（5.6 节、`select_seed.py`）。音频取自 GigaSpeech 测试集和 WenetSpeech DEV，二者都要申请才能下载，能否再分发要先看它们的许可 |
 
 **补不上的**（原件已丢失，只能重跑或无法核对）：
 
@@ -2180,7 +2184,7 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 | Talker 的训练索引 `data/unist_clean_v1/audio_index_clean_v1`、`data/unist_simul_train_v{1,2}`、`data/unist_simul_v1` | 1.1 GB、345/458 MB、1.1 GB | 本地 |
 | `stage_a_source`（适配器数据和 dev 的源音频） | 183 GB | 备份 |
 | RealSI 数据 `data/raw/realsi` | 474 MB | 本地 |
-| spontaneous dev `data/si_spont_v1` | 3.8 GB | 备份 |
+| spontaneous dev `data/si_spont_v1` | 3.8 GB | 已上传：bundle `qabc/spont_dev`（2026-12-21） |
 | 全部解码输出（文本块、语音 run、ASR 转写） | 很大 | 本地或备份；六个早期文本目录只在较早的一份备份里 |
 
 只发布五个 LoRA 存档（共约 141 MB）加 T1c 的导出（3.5 GB），别人就可以跳过第 5.1、5.2、6 节，从第 7 节开始复现；合并模型可以用 6.5 节的合并命令从 LoRA 存档重建。（现状：T1c、五个第 200 步 LoRA、s0 的第 400/600/800 步 LoRA、先验头、Talker 训练索引、适配器训练行和它们引用的源语音、全部解码输出的文本部分（`qabc/decode_outputs`，不含 wav）已经发布在 HF 上，见 2.6、12.0；RealSI 是公开数据，见 5.3。解码输出里的 wav 没有发布，六个早期文本目录也不在里面。）

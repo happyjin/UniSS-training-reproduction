@@ -27,7 +27,7 @@ SST-HSMM 的补充文件不要整体 `cp -rn`：有些测试脚本发现输出�
 |---|---|---|---|
 | `happyjason/simul-s2st-checkpoints` | model | 三篇共用的 Talker T1c，加各篇的 LoRA、Talker、adapter（目录说明见 `scripts/hf/README_checkpoints.md`） | 338 个文件，58.9 GB（2026-12-21 补了 Paraformer、CAM++、AutoPCP 的镜像 `public_mirror/`，以及 R2、T1b 原始导出等） |
 | `happyjason/simul-s2st-ami-zh` | dataset | MIST 的 AMI 中文数据：译文、合成语音、重配音会议、训练行和窗口（`scripts/hf/README_ami_zh.md`） | 3,621 个文件，31.2 GB |
-| `happyjason/simul-s2st-train-data` | dataset | 三篇的训练数据、不能从公开来源重建的测试集，以及解码输出的文本部分，共 34 个包，每个包是若干个不超过 10 GB 的 tar 分片（文本包用 zstd 压缩成 `.tar.zst`）；包的列表见 `scripts/hf/README_train_data.md` | 88 个文件（含 `README.md`、`.gitattributes`），211.8 GB |
+| `happyjason/simul-s2st-train-data` | dataset | 三篇的训练数据、不能从公开来源重建的测试集，以及解码输出的文本部分，共 35 个包，每个包是若干个不超过 10 GB 的 tar 分片（文本包用 zstd 压缩成 `.tar.zst`）；包的列表见 `scripts/hf/README_train_data.md` | 90 个文件（含 `README.md`、`.gitattributes`），216.0 GB |
 
 成员路径都相对仓库根目录，在根目录解开即可：
 

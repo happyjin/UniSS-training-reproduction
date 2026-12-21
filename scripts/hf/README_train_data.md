@@ -65,7 +65,7 @@ checkout, e.g. `sed -i "s#/opt/dlami/nvme/jasonleeeli/projects/UniSS#$PWD#g" <ro
 | `qabc/calib_inputs` | QABC | `data/si_bayes_lr_v1/` (roll-in dumps, `rows_v1.npz`, `table_v1.json`) and `data/si_belief_v1/`: inputs and original output of `tab:calib` (3.89 GB). Recovered 2026-12-21. |
 | `qabc/vote_rollouts` | QABC | Vote roll-in dumps `data/unist_simul_thinker_v1/p1/shard{0..3}/`, DAgger dumps `p1/dagger1/`, `p1/rows_v1.npz`, `p1/rows_v2_dagger1.npz` (3.94 GB). Recovered 2026-12-21. |
 | `sst_hsmm/appendix_b_runs` | SST-HSMM | (zst) Text outputs of the appendix-B runs `wave2_S1`, `wave5/M/eval_erm_wise05`, `wave5/base_rerun{1,2}`, `wave14/eval_unist_wise05`, `wave17/eval_enc{,_wise05}`; `wave17_score.py` runs unchanged (recreate the `data` symlinks, SST guide §8.8). Recovered 2026-12-21. |
-
+| `qabc/spont_dev` | QABC | `data/si_spont_v1/`: the spontaneous dev used only to pick the adapter seed for the latency-tier table — sentence tables, machine reference translations, 662 dev wavs (`audio/{en,zh}_dev`), 20,000 wavs in `audio/{en,zh}_train` and the `dump_*` roll-in dumps (20,687 files, 4.12 GB). Source audio comes from GigaSpeech test and WenetSpeech DEV (both gated: check their terms before any public release). Added 2026-12-21. |
 
 Public test sets are not included; download them from their sources: RealSI (CC BY 4.0, audio fetched by its own
 script), ACL 60/60, AliMeeting, AMI, CVSS-T / Common Voice. The guides list the exact versions.
