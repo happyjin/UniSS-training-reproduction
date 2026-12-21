@@ -665,6 +665,7 @@ hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_
 hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data \
   --include "qabc/recovered_s3_text*" "qabc/calib_inputs*" "qabc/vote_rollouts*"                 # 2026-12-21 找回的原件（tab:calib、早期文本目录、滚动采样转储）
 #  spontaneous dev（只用于挑延迟档表的适配器种子）：--include "qabc/spont_dev*"
+#  读写时机的中间产物（时间表、对齐、ASR，5.1 第 5–6 步）：--include "qabc/unist_timing_intermediates*"
 for t in hf_data/shared/*.tar hf_data/qabc/*.tar; do [ -e "$t" ] && tar -xf "$t"; done        # 在 $R 里执行
 for t in hf_data/shared/*.tar.zst hf_data/qabc/*.tar.zst; do [ -e "$t" ] && zstd -dc "$t" | tar -xf -; done
 ```
@@ -688,6 +689,7 @@ for t in hf_data/shared/*.tar.zst hf_data/qabc/*.tar.zst; do [ -e "$t" ] && zstd
 | 数据集 `qabc/recovered_s3_text-00000.tar.zst`（zstd，18 MB，499 个文件） | 第一个共识标签适配器的训练行 `data/si_thinker_selfdistill_v1/`；早期 RealSI 文本目录 `O/realsi_thinker_stream_{virtual_v1,v2base,v2abl,bayeslr_v1,sd1,sd1_i200,sd2}` 和“4 ckpts”的 `O/realsi_thinker_stream_thinker_op_v3_20261023T213631Z_i{200,400,600,800}`（不含音频）（2026-12-21 从 S3 上的项目副本 `projects/UniSS` 找回原件并上传） | 原位 | 6.5、8.x 的 `tab:oracle`、`tab:ablation` |
 | 数据集 `shared/stage_a_source_subset-*.tar` | 三篇论文训练行引用的 79,704 条 UniST 源语音（16 kHz FLAC，150 万条中的子集；清单 `scripts/hf/lists/stage_a_source_subset.txt`）。本论文的 `items_*.jsonl`（40,000 句）、`rows_train.jsonl`、`rows_val.jsonl`、dev 句子表和 `si_thinker_selfdistill_v2/rows_train.jsonl` 引用的音频全部在内（已逐行核对） | `data/processed/simul_uniss_subsecond_v1/pilot_15shard/stage_a_source/parts/train-NNNNN/source_audio/` | 5.1 第 3 步、5.2 |
 | 数据集 `qabc/unist_talker_index-*.tar`（约 3.0 GB） | `data/unist_clean_v1/audio_index_clean_v1`、`data/unist_simul_v1`、`data/unist_simul_train_v1`、`data/unist_simul_train_v2` | 原位 | 5.1 第 5–7 步、6.1–6.3 |
+| 数据集 `qabc/unist_timing_intermediates-00000.tar`（9.11 GB，823 个文件） | 读写时机的中间产物：`data/unist_clean_v1/{meta,asr,context_align_v3,omni_links_v1,simul_staging}`、`si_keys_v1.parquet`、`prefix_bounds_v1.parquet`、`scores.parquet`、`asr_items.parquet`（2026-12-21 上传） | 原位 | 5.1 第 5–6 步 |
 | 数据集 `qabc/adapter_rows-*.tar`（约 0.24 GB） | `data/si_thinker_oracle_prefix_v1`（训练行、验证行、dev 句子表、README、`dev_eval_*/choice.json` 以及 6.6 节的 dev 解码输出 `dev_eval_*/{iter*,off_*}`）、`data/si_thinker_selfdistill_v2`（训练行、验证行）、`data/unist_simul_thinker_v1`（2×20,000 句） | 原位 | 5.2、6.5–6.7 |
 | 数据集 `qabc/decode_outputs-00000.tar.zst`（zstd，0.24 GB，解开 6.92 GB，16,343 个文件） | 论文表图用到的全部解码输出的文本部分（文本块、`results.jsonl`、`asr_speech.jsonl`、`metrics.json`、`seg/*.seg.json`、转储、`*.score.json`、日志；不含 wav/flac/mp3/npy/pt），来自 `O/` 下的 `si_t1c_20261021T181440Z/full_iter0001500`、`qabc_v10`、`si_v4`、`realsi_thinker_stream_{v1,swbayes_v1,la2dense_v1,full_thinker_op_v3_20261023T213631Z_iter200}`、`acl6060_dev_v1{,_w15,_newserver15,_la2low}`、`acl6060_dev_v2_thinker_op_v3s{1,2}_20261025T143042Z`、`qabc_v19_results`、`bayesrisk_v1`、`v2_ca_latency`、`realsi_thinker_offline_check` | 原位（`eval_outputs/uniss_qwen3_omni_v1/`） | R.4、7–9 |
 
@@ -861,6 +863,8 @@ $PYE experiments/uniss_qwen3_omni_v1/data_clean/build_clean_index.py \
 当时打印的结果：1,500,000 行打分，保留 1,364,103 行（90.9%）；索引共 1,396,332 行（10,743 条语码转换的行重复 4 次）；En→Zh 772,728 行，Zh→En 623,604 行。
 
 **第 6 步：流式读写数据 `data/unist_simul_v1`。** 出处：作者会话命令历史（未入库，2026-10-21）。
+
+作者的读写时机数据都已上传（2026-12-21），可以跳过第 5、6 步的重算直接检查或复用：最终的 `data/unist_simul_v1` 在 bundle `qabc/unist_talker_index` 里；中间产物在 bundle `qabc/unist_timing_intermediates`（823 个文件，9.11 GB），包括 `data/unist_clean_v1/` 下的 `meta`、`si_keys_v1.parquet`、`prefix_bounds_v1.parquet`、`scores.parquet`、`asr/`、`asr_items.parquet`，对齐结果 `context_align_v3`、`omni_links_v1`，以及读写时间表 `simul_staging/`（`supports_final_v1.parquet`、`segments_hybrid_v1.parquet`，另有 omni 规则的 `supports_omni_v1`、`segments_omni_v1` 和日志）。下载：`hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data --include "qabc/unist_timing_intermediates*"`，在仓库根目录 `tar -xf hf_data/qabc/unist_timing_intermediates-00000.tar`。
 
 (1) 选出质量够高的行（一段内联 Python，不是入库脚本）：从 `scores.parquet` 里取满足 `(tgt_err <= .05) & tgt_script_ok & ~loop8 & (src_err <= .05) & a68_present & ((latin_words == 0) | (latin_missed == 0))` 的行，写成 `data/unist_clean_v1/si_keys_v1.parquet`。结果 1,074,450 行。
 

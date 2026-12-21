@@ -198,7 +198,7 @@ ASR-BLEU 低 0.18，在作者两次重复运行的置信区间内（第 11 节�
 
 **B1. 下载并解开训练数据包**（`hf download` 与两个解包循环出处：`scripts/hf/README_train_data.md` 的“Use”一节；包名清单是本文按下表给出的）
 
-数据集仓库 2026-12-20 上传完成并核对过：90 个文件（含 `README.md`、`.gitattributes`），共 215.97 GB（三篇论文合计，35 个包；2026-12-21 补了 `qabc/recovered_s3_text`、`qabc/calib_inputs`、`qabc/vote_rollouts`、`sst_hsmm/appendix_b_runs`）。文本为主的包是 zstd 压缩的分片 `<包名>-NNNNN.tar.zst`，音频包仍是 `<包名>-NNNNN.tar`；每个包另有 `<包名>.index.tsv`（列：`path`、`shard`、`size`）。**路线 B 只下载、只解下面这几个包**；不要用 `--include "sst_hsmm/*"` 一把全解，因为 `test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 会挡住后面的编排脚本（见本节开头的表）。
+数据集仓库 2026-12-20 上传完成并核对过：92 个文件（含 `README.md`、`.gitattributes`），共 225.09 GB（三篇论文合计，36 个包；2026-12-21 补了 `qabc/recovered_s3_text`、`qabc/calib_inputs`、`qabc/vote_rollouts`、`sst_hsmm/appendix_b_runs`）。文本为主的包是 zstd 压缩的分片 `<包名>-NNNNN.tar.zst`，音频包仍是 `<包名>-NNNNN.tar`；每个包另有 `<包名>.index.tsv`（列：`path`、`shard`、`size`）。**路线 B 只下载、只解下面这几个包**；不要用 `--include "sst_hsmm/*"` 一把全解，因为 `test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 会挡住后面的编排脚本（见本节开头的表）。
 
 ```bash
 hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir $J/hf_data \
@@ -664,7 +664,7 @@ hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir $J/
 
 合并后的 66 GB Thinker 没有上传，按 6.1 节（或 A3）的合并命令用 adapter 和公开的 Qwen3-Omni 重建。
 
-**数据集仓库**（2026-12-20 上传完成并核对，2026-12-21 补包后：90 个文件，215.97 GB）：每个包是若干个不超过 10 GB 的分片，音频包是 tar 分片 `<包名>-NNNNN.tar`，文本为主的包是 zstd 压缩的 `<包名>-NNNNN.tar.zst`；另有 `<包名>.index.tsv`（列 `path`、`shard`、`size`）列出每个成员、所在分片和大小。成员按本仓库根目录的相对路径存放，在仓库根目录解包即可放回原位：`.tar` 用 `tar -xf`，`.tar.zst` 用 `zstd -dc <分片> | tar -xf -`（出处：`scripts/hf/README_train_data.md`）。**不要对本论文的目录一把全解**：`test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 是作者的运行输出，会挡住路线 A、B 的编排脚本（“复现路线”开头的表）。行文件和条目文件里写的是作者机器上的绝对路径（`/opt/dlami/nvme/jasonleeeli/projects/UniSS/...`），仓库 clone 在同一路径时直接可用，否则要按“复现路线”B1 的 `sed` 改写。与本论文有关的包和用途见“复现路线”B1 的表。
+**数据集仓库**（2026-12-20 上传完成并核对，2026-12-21 补包后：92 个文件，225.09 GB）：每个包是若干个不超过 10 GB 的分片，音频包是 tar 分片 `<包名>-NNNNN.tar`，文本为主的包是 zstd 压缩的 `<包名>-NNNNN.tar.zst`；另有 `<包名>.index.tsv`（列 `path`、`shard`、`size`）列出每个成员、所在分片和大小。成员按本仓库根目录的相对路径存放，在仓库根目录解包即可放回原位：`.tar` 用 `tar -xf`，`.tar.zst` 用 `zstd -dc <分片> | tar -xf -`（出处：`scripts/hf/README_train_data.md`）。**不要对本论文的目录一把全解**：`test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 是作者的运行输出，会挡住路线 A、B 的编排脚本（“复现路线”开头的表）。行文件和条目文件里写的是作者机器上的绝对路径（`/opt/dlami/nvme/jasonleeeli/projects/UniSS/...`），仓库 clone 在同一路径时直接可用，否则要按“复现路线”B1 的 `sed` 改写。与本论文有关的包和用途见“复现路线”B1 的表。
 
 ---
 
@@ -2147,5 +2147,5 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 - UE_mbr 以 `ARMS=mbr` 启动：依据是 `p3_orch.sh` 第 14 行的注释和备份里的目录结构，没有找到启动命令行本身。
 - Talker 语速设定 U1T3 当初是在哪份数据上选定的，没有核查。
 - `$T` 的总大小取自作者备份 tar 的索引（108 GB，其中非 wav 文件约 7.8 GB），没有在磁盘上重新量。
-- 数据集仓库 2026-12-20 上传完成，上传脚本按远端的文件大小逐个核对过（80 个文件，203.98 GB，没有不一致；2026-12-21 又补了 5 个包、核对后共 90 个文件、215.97 GB；`hk_test_outputs`、`v2rt_timing`、`ca_replay_wav`、`mist/v8_appendix_inputs`、`mist/provenance_extras` 是后补的，同样核对过）。本文写到的包名、成员路径、文件数和大小取自本地打包目录里的 `*.index.tsv`（与上传的相同）。2026-12-20 从 Hugging Face 重新下载并解开了全部 `sst_hsmm` 包和 `shared/stage_a_source_subset`，结果见上一条。
+- 数据集仓库 2026-12-20 上传完成，上传脚本按远端的文件大小逐个核对过（80 个文件，203.98 GB，没有不一致；2026-12-21 又补了 6 个包、核对后共 92 个文件、225.09 GB；`hk_test_outputs`、`v2rt_timing`、`ca_replay_wav`、`mist/v8_appendix_inputs`、`mist/provenance_extras` 是后补的，同样核对过）。本文写到的包名、成员路径、文件数和大小取自本地打包目录里的 `*.index.tsv`（与上传的相同）。2026-12-20 从 Hugging Face 重新下载并解开了全部 `sst_hsmm` 包和 `shared/stage_a_source_subset`，结果见上一条。
 - 作者运行制表脚本时用的 Python 环境无法确定。
