@@ -42,6 +42,17 @@
 
 ### 按清单重建
 
+新机器上先装 conda 和 `hf` 命令行工具，下面的命令都假设它们已经在 PATH 里（2026-12-21 在一台没有 conda 的环境里验证过这一步）：
+
+```bash
+J=/opt/dlami/nvme/jasonleeeli
+curl -sSL -o Miniforge3.sh https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+bash Miniforge3.sh -b -p $J/softwares/miniforge3
+export PATH=$J/softwares/miniforge3/bin:$PATH
+pip install "huggingface_hub[hf_xet]"     # 提供 hf 命令
+hf auth login                             # 私有仓库需要作者授权的账号
+```
+
 ```bash
 # conda 环境：基础包都来自 Anaconda pkgs/main，地址和 md5 已逐个验证可下载
 conda create -p $J/conda_envs/uniss-eval --file docs/reproduce/envs/uniss-eval/conda_explicit.txt
