@@ -67,7 +67,7 @@ cp -r $C/sst_hsmm/verifier_lora/a1.0000 eval_outputs/sst_hsmm_v1/v/lora/
 ```bash
 hf download Qwen/Qwen3-Omni-30B-A3B-Instruct --revision 26291f793822fb6be9555850f06dfe95f2d7e695 \
     --local-dir pretrained_models/Qwen3-Omni-30B-A3B-Instruct                                            # 重建
-hf download cmots/UniSS --local-dir pretrained_models/UniSS                                               # 重建
+hf download cmots/UniSS --revision 3f71386f9035cfc81dea6ddc4e69fa5281cb7838 --local-dir pretrained_models/UniSS                                               # 重建
 hf download nvidia/speakerverification_en_titanet_large --revision 0dc382f40121a5fbd34db10a2bb04d826c2be6a8 \
     --cache-dir $J/cache/hf_v6                                                                            # 重建
 hf download Jenthe/ECAPA2 --revision 207cb6d137c671a12ba820ebec3b719549b06c0f --cache-dir $J/cache/huggingface/hub   # 重建
@@ -677,6 +677,8 @@ hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir $J/
 显存需求决定了最低配置。一个在线 Thinker 进程用 `--gpu-mem 0.6` 启动（约占一张 H200 的 60%，即 86 GB 左右）；verifier 训练每张卡加载一份完整的 30B 模型；编码器 adapter 训练每张卡占约 82 GiB。显存明显小于这些数字的卡跑不了这些步骤的原始配置。卡数少于 8 张时，把分片数和卡池（`POOL_CARDS`）改小即可，只影响总时长。
 
 ### 3.2 各环境
+
+**完整的环境锁定清单（2026-12-21 补）**：13 个环境的完整 `pip freeze`、conda 显式清单（地址和 md5 已验证可下载）、venv 的叠加关系，以及作者机器的驱动和 CUDA 版本，都在 `docs/reproduce/envs/`，重建命令见那里的 README。所有公开模型的确切 revision 在 `docs/reproduce/envs/public_models.tsv`（已逐个向 HF 确认仍可下载）；不在 HF 上的 Paraformer、CAM++、AutoPCP 已镜像到 checkpoints 仓库的 `public_mirror/`。下表只列核心包。
 
 仓库里**没有**这些环境的安装脚本或锁定文件，下表的版本是从作者机器上的环境里读出来的。根目录的 `requirements.txt` 是上游 UniSS 推理用的，和这里的任何环境都不对应；`experiments/evaluation/uniss_full198_phase2_phase3/requirements-evaluation.txt` 与 `uniss-eval` 大体一致，可以作为起点。全部环境都是 CPython 3.12.13。
 
@@ -2057,7 +2059,7 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 
 ### 12.5 环境
 
-- 没有任何环境的安装脚本或版本锁定文件（唯一例外是 Seamless 的 `install_env.sh`）。第 3 节的版本表是从现有环境读出来的，不保证按这些版本号重新安装能得到可用的环境；`vllm_omni_030`（torch 2.13.0+cu132、vllm 0.30.0、vllm-omni 0.30.0）和 `nemo_diar`（NeMo 的某个提交的可编辑安装）尤其如此。
+- 版本锁定文件已补（2026-12-21）：`docs/reproduce/envs/` 有 13 个环境的完整 `pip freeze`、conda 显式清单和叠加关系（`comet`、`xtranslator`、`hysimulmt` 从 S3 备份读出）。安装脚本仍然只有 Seamless 的 `install_env.sh`。按清单重新安装时要注意：`vllm_omni_030`（torch 2.13.0+cu132、vllm 0.30.0、vllm-omni 0.30.0）和 `nemo_diar`（NeMo 的某个提交的可编辑安装）尤其如此。
 - `comet`、`xtranslator`、`hysimulmt` 三个环境已不在作者当前的机器上，只在备份里。
 - `xtranslator` 里的 `DeepFilterLib==0.5.6` 是作者本地用 maturin 构建的 cp312 轮子，PyPI 上没有，重建时要有 Rust 工具链（3.2 节末尾）。
 - 仓库里的 `docs/migration/new_server_run_guide.zh-CN.md` 讲的是从作者自己的备份恢复环境，对外部读者没有用。

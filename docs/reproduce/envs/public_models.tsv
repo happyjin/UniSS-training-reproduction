@@ -1,0 +1,26 @@
+kind	id	revision	evidence	used_for
+model	Qwen/Qwen3-Omni-30B-A3B-Instruct	26291f793822fb6be9555850f06dfe95f2d7e695	author HF cache refs/main	Thinker base (all three papers)
+model	cmots/UniSS	3f71386f9035cfc81dea6ddc4e69fa5281cb7838	local_models/UniSS download metadata; author HF cache	Talker chain init (R2)
+dataset	cmots/UniST	9bf56fcbe6ab930e94b95152a42a0bfb994ebe8f	author HF cache refs/main	training data (QABC/SST)
+model	openai/whisper-large-v3	06f233fe06e710322aca913c1bc4249a0d71fce1	author HF cache	ASR-BLEU (En)
+model	Unbabel/wmt22-comet-da	2760a223ac957f30acfb18c8aa649b01cf1d75f2	author HF cache refs/main	COMET
+model	nvidia/parakeet-tdt-0.6b-v2	ae9ad07059c7c739ffaf932226a8fe64ae2620b0	author HF cache refs/main	ASR (MIST)
+model	nvidia/Nemotron-3-Diarization	52a432672732425e4c19765b9fec9b5810e6f4ba	sha256 of local .nemo (867c53f5...) = this revision; files differ before 2026-09-18	speaker posteriors (MIST/SST)
+model	nvidia/speakerverification_en_titanet_large	0dc382f40121a5fbd34db10a2bb04d826c2be6a8	guide (pinned)	speaker similarity
+model	Jenthe/ECAPA2	207cb6d137c671a12ba820ebec3b719549b06c0f	author HF cache	speaker similarity
+model	google-bert/bert-base-multilingual-cased	3f076fdb1ab68d5b2880cb87a0886f315b8146f8	author HF cache	target-offset analysis (QABC)
+model	jonatasgrosman/wav2vec2-large-xlsr-53-chinese-zh-cn	99ccb2737be22b8bb50dcfcc39ad4d567fb90cfd	models/.../REVISION.txt; guide	CTC scoring En->Zh (MIST)
+model	facebook/wav2vec2-large-960h-lv60-self	54074b1c16f4de6a5ad59affb4caa8f2ea03a119	evaluation_models download metadata	CTC scoring Zh->En (MIST)
+model	facebook/wav2vec2-large-xlsr-53	c3f9d884181a224a6ac87bf8885c84d1cff3384f	evaluation_models download metadata	AutoPCP
+model	microsoft/wavlm-base-plus-sv	feb593a6c23c1cc3d9510425c29b0a14d2b07b1e	evaluation_models download metadata	speaker similarity
+model	sentence-transformers/all-MiniLM-L12-v2	a50ef00143b4d5391434df20ae11632588ac25be	evaluation_models download metadata	evaluation
+model	Qwen/Qwen2.5-1.5B-Instruct	989aa7980e4cf806f80c7fef2b1adb7bc71aa306	author HF cache refs/main (S3)	AMI English normalisation (MIST)
+model	WPS-Qingqiu/OmniAlign	eaeeb279332156479b9092641a6b9e189e83a6d8	author HF cache refs/main (S3)	word alignment (QABC data)
+model	Qwen/Qwen3-ASR-1.7B	7278e1e70fe206f11671096ffdd38061171dd6e5	models/xtranslator download metadata	X-Translator baseline
+model	NiuTrans/LMT-60-8B	c77b9bf3b01db78174e7be3ec1d4927e3a0454f7	models/xtranslator download metadata	X-Translator baseline
+model	XRXRX/X-Voice	7f24fe778ddf7a47e25d87e5d5153599c1d4d5c2	models/xtranslator download metadata	X-Translator baseline
+model	charactr/vocos-mel-24khz	0feb3fdd929bcd6649e0e7c5a688cf7dd012ef21	models/xtranslator download metadata	X-Translator baseline
+model	tencent/Hy-SimulMT-30B-A3B	56c233df75bf09e386aa6282b01730b461afc83f	models/ download metadata	Hy-SimulMT baseline
+model	Qwen/Qwen3-TTS-12Hz-0.6B-Base	5d83992436eae1d760afd27aff78a71d676296fc	models/ download metadata	Hy-SimulMT+Qwen3-TTS baseline
+model	Qwen/Qwen3-TTS-Tokenizer-12Hz	7dd38ad4e9bad454aae9cd937d0cd577604fe229	author HF cache refs/main (S3)	Qwen3-TTS baseline
+model	facebook/seamless-streaming	82746da73c2927b962e53ad2f723babf1ae0e0b5	models/ download metadata	SeamlessStreaming baseline

@@ -57,8 +57,8 @@ HF 上**没有**的：Qwen3-Omni、UniSS 和第 2.4 节其余公开模型（从�
 1. **环境和公开模型。** 第 3.2 节的六个环境；第 2.4 节的公开模型放到表里的“期望位置”；第 2.5 节的第三方代码。Megatron-LM 两条路线都要：除了训练，合并脚本 `merge_thinker_gstar.py` 导入的 `thinker_gstar_model.py` 第 27 行也 `from megatron.core...`，编排脚本的解码命令也带 `PYTHONPATH=.:third_party/Megatron-LM`；seamless_communication、X-Translator、DiariST 打分代码只有对应的基线和 DiariST 表才要。两个放在仓库里的公开模型可以这样取（2026-12-20 在干净环境里用过；当天 Qwen3-Omni 的 HF 版本合并出的 deadline Thinker 和作者磁盘上的逐字节相同，所以没有记录 revision 不影响复现）：
 
    ```bash
-   hf download Qwen/Qwen3-Omni-30B-A3B-Instruct --local-dir pretrained_models/Qwen3-Omni-30B-A3B-Instruct
-   hf download cmots/UniSS --local-dir pretrained_models/UniSS
+   hf download Qwen/Qwen3-Omni-30B-A3B-Instruct --revision 26291f793822fb6be9555850f06dfe95f2d7e695 --local-dir pretrained_models/Qwen3-Omni-30B-A3B-Instruct
+   hf download cmots/UniSS --revision 3f71386f9035cfc81dea6ddc4e69fa5281cb7838 --local-dir pretrained_models/UniSS
    ```
 
    Megatron-LM（2.5 节）：`git clone https://github.com/NVIDIA/Megatron-LM.git third_party/Megatron-LM && git -C third_party/Megatron-LM checkout 4bf7fca050ae55ef58e299003fd12d769aac81e0 && git -C third_party/Megatron-LM apply ../../training/patches/megatron_full_validation_scalar_eval_iters.patch`。
@@ -584,6 +584,8 @@ RealSI、ACL 60/60 和 AliMeeting 只作测试集，任何时候都不能用于�
 
 ### 3.2 软件环境
 
+**完整的环境锁定清单（2026-12-21 补）**：13 个环境的完整 `pip freeze`、conda 显式清单（地址和 md5 已验证可下载）、venv 的叠加关系，以及作者机器的驱动和 CUDA 版本，都在 `docs/reproduce/envs/`，重建命令见那里的 README。所有公开模型的确切 revision 在 `docs/reproduce/envs/public_models.tsv`（已逐个向 HF 确认仍可下载）；不在 HF 上的 Paraformer、CAM++、AutoPCP 已镜像到 checkpoints 仓库的 `public_mirror/`。下表只列核心包。
+
 版本来自作者机器上各环境的 `python -V` 和 `pip list`。脚本里引用环境的变量名列在最后一列。
 
 | 环境（位置） | Python | 关键包 | 用途 | 脚本变量 |
@@ -602,8 +604,8 @@ RealSI、ACL 60/60 和 AliMeeting 只作测试集，任何时候都不能用于�
 | `uniss-eval` | `experiments/evaluation/uniss_full198_phase2_phase3/requirements-evaluation.txt`、同目录的 `setup_eval_environment.sh`、仓库根目录的 `requirements.txt` | 只固定了核心包（sacrebleu、opencc、vllm、funasr、modelscope、torch、transformers），不是完整清单。 |
 | `nemo_diar` | `bash experiments/uniss_qwen3_omni_v1/scripts/setup_nemo_diar.sh` | 建 venv、克隆 NeMo Speech、装 torch 2.11.0 cu128、下载 Nemotron 权重。 |
 | `s2st_baselines` | `bash experiments/s2st_baselines_v1/seamless/install_env.sh`，核对用 `pip_freeze.txt` | 脚本假定 `$J/conda_envs/multi_speaker/bin/python3.11` 存在，并从 `$J/src_baselines/seamless_communication` 安装。 |
-| `xtranslator` | 只有文字说明：`reports/s2st_baselines_v1/baselines_run_plan_xtranslator_v1.md` | 没有安装脚本，也没有 `pip freeze`。 |
-| `qwen3omni`、`vllm_omni_030` | 无 | 没有任何 requirements 或 freeze 文件，只能按上表的版本手工安装（12.3 节）。 |
+| `xtranslator` | 文字说明：`reports/s2st_baselines_v1/baselines_run_plan_xtranslator_v1.md`；完整清单 `docs/reproduce/envs/xtranslator/pip_freeze.txt` | 没有安装脚本；`pip freeze` 已从 S3 备份补出（2026-12-21）。 |
+| `qwen3omni`、`vllm_omni_030` | `docs/reproduce/envs/{qwen3omni,vllm_omni_030}/` | 完整 `pip freeze` 已补（2026-12-21），按 `docs/reproduce/envs/README.md` 重建。 |
 
 两个运行时要求，来自脚本本身：
 
@@ -1880,7 +1882,7 @@ PYEOF
 
 ### 12.3 环境
 
-- `qwen3omni`、`vllm_omni_030`、`xtranslator` 三个环境没有 requirements 或 `pip freeze` 文件；`uniss-eval` 只有核心包的版本。本指南 3.2 节的版本是从作者机器上读出来的，不是完整清单。
+- ~~`qwen3omni`、`vllm_omni_030`、`xtranslator` 三个环境没有 requirements 或 `pip freeze` 文件。~~ 已补（2026-12-21）：13 个环境的完整清单在 `docs/reproduce/envs/`。
 - `xtranslator` 环境没有安装脚本，只有文字说明；其中 espeak-ng 和 DeepFilterNet 需要从源码编译。
 - NeMo Speech 的安装脚本没有固定 commit。
 - `s2st_baselines`、`xtranslator` 两个环境以及 seamless_communication、X-Translator、X-Voice、DiariST 的代码克隆，现在只在作者的备份存储里，本地磁盘上没有，所以本指南没能检查它们的实际内容。

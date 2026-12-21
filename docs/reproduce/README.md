@@ -19,6 +19,8 @@ SST-HSMM 的补充文件不要整体 `cp -rn`：有些测试脚本发现输出�
 
 每篇指南的第 12 节列出 clone 后仍无法复现的部分（未公开的自训模型、非公开数据、没有留存的命令行等）。
 
+运行环境与公开模型版本在 `envs/`：13 个 Python 环境的完整 `pip freeze` 和 conda 显式清单、venv 的叠加关系、作者机器的驱动和 CUDA 版本；`envs/public_models.tsv` 是所有公开模型和数据集的确切 revision（已逐个确认仍可下载）；不在 HF 上的 Paraformer、CAM++、AutoPCP 镜像在 checkpoints 仓库的 `public_mirror/`。说明和重建命令见 [envs/README.md](envs/README.md)。
+
 作者发布的数据和权重在三个 Hugging Face 仓库（目前都是 private）：
 
 | 仓库 | 类型 | 内容 | 大小 |

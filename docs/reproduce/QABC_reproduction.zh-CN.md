@@ -260,7 +260,7 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的分片，外加一�
    （第一行出处 `scripts/download_hf_assets.sh`，它会下整个数据集，198 个 parquet、约 30 GB，只留前 15 个即可；第二行出处是作者会话命令历史，2.3 节。）只想下那 15 个（约 2.5 GB）可以把第一行换成下面这条（本指南给的写法，重构；2026-12-20 在干净环境里跑过，15 个文件的字节数和下面列的一致，两个 md5 也对上）：
 
    ```bash
-   hf download cmots/UniST --repo-type dataset --local-dir data/raw/UniST --include "train-0000[0-9].parquet" "train-0001[0-4].parquet"
+   hf download cmots/UniST --revision 9bf56fcbe6ab930e94b95152a42a0bfb994ebe8f --repo-type dataset --local-dir data/raw/UniST --include "train-0000[0-9].parquet" "train-0001[0-4].parquet"
    ```
 
    作者用的 15 个 parquet 的字节数：train-00000 108,813,422；00001 104,580,058；00002 140,420,054；00003 194,312,173；00004 162,695,220；00005 163,894,533；00006 159,879,528；00007 164,253,489；00008 192,458,834；00009 172,847,592；00010 178,752,767；00011 178,444,572；00012 184,603,694；00013 182,246,647；00014 177,882,499（md5：00000 `284a7b4a2fbe47138653e7cba3537cc0`，00001 `65ae707a8b8d594df69775f94798b3fd`）。大小对不上说明 UniST 换过版本，清洗索引里的行号就不再对应。
@@ -581,7 +581,7 @@ HF 数据集里每个 bundle 是若干个不超过 10 GB 的分片，外加一�
 | `paper/bayes_simul_s2st_v11/scripts/`（32 个脚本）、`paper/bayes_simul_s2st_v4/scripts/` | 论文所有的 E1/E2、延迟档、校准、稳健性分析和制表脚本。`paper/bayes_simul_s2st_v2` 到 `v11` 各自是独立的嵌套 git 仓库，主仓库一个文件都没跟踪。 |
 | `paper/bayes_simul_s2st_v12_baselines` … `v18` | `fill_paper_v12.py` … `fill_paper_v17_body.py` 读写的目录；v19 的表是从这些版本一路改过来的。 |
 | `.tmp/pylib_jieba` | 所有 Thinker 作业的 `PYTHONPATH` 里都有它（一个指向 `uniss-eval` 环境里 `jieba` 包的目录，让 vLLM 环境能 `import jieba`）。 |
-| 环境的锁定文件 | `uniss-eval`、`qwen3omni`、`vllm_omni_030` 三个环境都没有入库的 `requirements`/`pip freeze`。第 3 节的版本表是从作者机器上读出来的。 |
+| 环境的锁定文件 | 已补（2026-12-21）：`docs/reproduce/envs/` 有 13 个环境的完整 `pip freeze` 和 conda 显式清单，见 3.2 节。 |
 
 **第三方代码**：
 
@@ -700,6 +700,8 @@ for t in hf_data/shared/*.tar.zst hf_data/qabc/*.tar.zst; do [ -e "$t" ] && zstd
 作者的机器：8 张 NVIDIA H200（每张 143,771 MiB 显存），192 个 CPU 核，约 2 TB 内存。Thinker 用两张卡做张量并行（`--tp 2 --gpu-mem 0.3`，每张卡约占 43–55 GB），所以同一对卡上可以叠放几个作业。显存更小的卡需要改 `--gpu-mem`（它是 vLLM 的 `gpu_memory_utilization`，按整卡比例计）。
 
 ### 3.2 Python 环境
+
+**完整的环境锁定清单（2026-12-21 补）**：13 个环境的完整 `pip freeze`、conda 显式清单（地址和 md5 已验证可下载）、venv 的叠加关系，以及作者机器的驱动和 CUDA 版本，都在 `docs/reproduce/envs/`，重建命令见那里的 README。所有公开模型的确切 revision 在 `docs/reproduce/envs/public_models.tsv`（已逐个向 HF 确认仍可下载）；不在 HF 上的 Paraformer、CAM++、AutoPCP 已镜像到 checkpoints 仓库的 `public_mirror/`。下表只列核心包。
 
 仓库里没有这三个主环境的安装脚本或锁定文件。下表是在作者机器上用各环境自己的 Python 读出来的版本。
 
@@ -1719,7 +1721,7 @@ PYTHONPATH=. PYTHONUNBUFFERED=1 OMP_NUM_THREADS=8 $J/venvs/tts_schemes/bin/pytho
 PYTHONPATH=. $PYQ experiments/baselines_hysimulmt_qwen3tts_v1/score.py --out paper/baselines_results/hysimulmt_qwen3tts
 ```
 
-出处：作者会话命令历史和各脚本。要点：(a) 起服务前要把下载的模型目录按 SimulInfer 的要求“暂存”一遍（一段只在会话历史里的 Python：建一个新目录，权重做符号链接、其余文件复制，再调用 `simulinfer.prepare_model.prepare`）——这段代码没有入库（12.2）；(b) `start_workers.sh` 会杀掉作者机器上的占卡进程，要删掉这段；(c) Qwen3-TTS 的设置在 `tts_worker.py`：只用说话人向量克隆（参考音是源语音截到第一次提交为止、至少 1 s），采样温度 0.9、top_k 50、重复惩罚 1.05，每批的种子 = 基数（种子 0：20261112；种子 1：1,000,000；种子 2：2,000,000）+ 批次序号；(d) 当时有部分批次失败，用 `repair_a1.py [--apply]` 修复后重跑了两轮，种子按批次序号设，所以重跑能否逐位重现没有验证；(e) `score.py` 还会读 `paper/baselines_results/hysimulmt`（克隆里没有，要从 `reports/s2st_baselines_v1/hysimulmt_results/` 拷过去）。
+出处：作者会话命令历史和各脚本。要点：(a) 起服务前要把下载的模型目录按 SimulInfer 的要求“暂存”一遍（建一个新目录，权重做符号链接、其余文件复制，再调用 `simulinfer.prepare_model.prepare`）。这段代码 2026-12-21 从作者 2026-11-12 的会话记录里找回，原样存为 `docs/reproduce/artifacts/qabc/recovered/stage_hysimulmt_model.sh`（只把写死的路径改成变量）：`J=$J bash docs/reproduce/artifacts/qabc/recovered/stage_hysimulmt_model.sh`，默认读 `$J/models/Hy-SimulMT-30B-A3B`，写 `$J/models/Hy-SimulMT-30B-A3B_simulinfer0518`；(b) `start_workers.sh` 会杀掉作者机器上的占卡进程，要删掉这段；(c) Qwen3-TTS 的设置在 `tts_worker.py`：只用说话人向量克隆（参考音是源语音截到第一次提交为止、至少 1 s），采样温度 0.9、top_k 50、重复惩罚 1.05，每批的种子 = 基数（种子 0：20261112；种子 1：1,000,000；种子 2：2,000,000）+ 批次序号；(d) 当时有部分批次失败，用 `repair_a1.py [--apply]` 修复后重跑了两轮，种子按批次序号设，所以重跑能否逐位重现没有验证；(e) `score.py` 还会读 `paper/baselines_results/hysimulmt`（克隆里没有，要从 `reports/s2st_baselines_v1/hysimulmt_results/` 拷过去）。
 
 **Qwen3-Omni 自带 Talker（CVSS-T，`tab:cvss` 的“own Talker”行）**（出处：作者会话命令历史和脚本）：
 
@@ -2146,7 +2148,7 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 | `eval_outputs/baselines_xtranslator_v1/logs/{download_weights.sh, install_venv.sh, install_deepfilter.sh}` | 1,095、2,544、1,065 | 本地 | X-Translator 的权重下载和环境安装脚本。被 `eval_outputs/` 规则挡住。 |
 | `logs/baselines_hysimulmt/install_hysimulmt.sh` | 1,040 | 备份 | Hy-SimulMT 环境的安装脚本。 |
 | `.tmp/pylib_jieba` | — | 哪里都没有 | 要自己建（3.3 节）。 |
-| `uniss-eval`、`qwen3omni`、`vllm_omni_030`、`align_omni_v1`、`tts_schemes`、`xtranslator`、`hysimulmt` 的 `pip freeze` | — | 不存在 | 只有 `SB/seamless/pip_freeze.txt` 入库了。 |
+| `uniss-eval`、`qwen3omni`、`vllm_omni_030`、`align_omni_v1`、`tts_schemes`、`xtranslator`、`hysimulmt` 的 `pip freeze` | 作者机器和 S3 备份 | 已补（2026-12-21） | `docs/reproduce/envs/<环境>/pip_freeze.txt` |
 
 **B. 结果和小数据（不重跑就需要它们；重跑后可以自己生成）**
 
@@ -2189,7 +2191,7 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 2. 抽 20,000 句、切 4 个分片、生成 dev 句子表的内联 Python（5.2 节；前后两段的代码本指南已照录，切分片的那段只有规则）。
 3. ACL 60/60 合并 `items.jsonl` 的内联 Python（5.4 节），代码没有保存。（现状：合并结果 `data/acl6060_dev_v1/items.jsonl` 随补充文件入库，复现时只需重新切出音频片段，R.2 第 3 步。）
 4. CVSS-T：Common Voice 中文源语音的抽取；`merged.json` 的合并。（现状：`build_cvss_si_items` 的输出 `data/cvss_t/si_items_v1` 随补充文件入库，`merged.json` 不再需要；Common Voice 源语音的抽取仍要自己做。）
-5. Hy-SimulMT 模型目录的“暂存”步骤（7.11 节）。
+5. ~~Hy-SimulMT 模型目录的“暂存”步骤（7.11 节）。~~ 已找回（2026-12-21）：`docs/reproduce/artifacts/qabc/recovered/stage_hysimulmt_model.sh`。
 6. 早期所有的作业生成器、队列脚本和包装脚本（`pNN_jobs.py`、`sys_runs_dirs.sh`、`gpuq.py`–`gpuq5.py` 等）都在内存盘上丢了。本指南按会话命令历史给出了它们生成的每条命令，但作业的编排（哪张卡、什么顺序、失败后怎么重跑）要自己做。
 7. 分析脚本之间没有驱动脚本（8.6 节）；v19 的 `tables/*.tex` 和附录里的手写表是人工从生成表里抄的数字；`generated/app_*.tex` 是人工从生成表删改的。
 8. 多处中途的人工干预：T1b 手工停止；T1c 续训失败后改脚本重启；X-Translator 多次重启服务和改派队列；Qwen3-TTS 的失败批次用 `repair_a1.py` 修复重跑；Qwen3-Omni 自带 Talker 的失败分片手工改名重跑；个别语音 run 因上下文溢出加 `MAX_MODEL_LEN=16384` 重跑。
