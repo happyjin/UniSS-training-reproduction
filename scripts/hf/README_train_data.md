@@ -61,6 +61,10 @@ checkout, e.g. `sed -i "s#/opt/dlami/nvme/jasonleeeli/projects/UniSS#$PWD#g" <ro
 | `sst_hsmm/hk_test_outputs` (zst) | SST-HSMM | Text outputs of the p3hk / p3hk2 test runs (ASC-recorded labels; used by the main and ladder bootstraps, COMET and the compute table) and of p3h8 / p3x (zero-shot ablation inputs). |
 | `sst_hsmm/v2rt_timing` (zst) | SST-HSMM | Real-time replay outputs and per-utterance Talker timing logs behind the compute table. |
 | `sst_hsmm/ca_replay_wav` | SST-HSMM | The 2,400 Talker and source wavs (0.42 GB) that `ca_latency.py` replays for the compute table. |
+| `qabc/recovered_s3_text` | QABC | (zst) First consensus-label adapter's rows `data/si_thinker_selfdistill_v1/`; early RealSI text dirs `realsi_thinker_stream_{virtual_v1,v2base,v2abl,bayeslr_v1,sd1,sd1_i200,sd2}` and the "4 ckpts" `..._thinker_op_v3_20261023T213631Z_i{200,400,600,800}` (no audio). Recovered 2026-12-21. |
+| `qabc/calib_inputs` | QABC | `data/si_bayes_lr_v1/` (roll-in dumps, `rows_v1.npz`, `table_v1.json`) and `data/si_belief_v1/`: inputs and original output of `tab:calib` (3.89 GB). Recovered 2026-12-21. |
+| `qabc/vote_rollouts` | QABC | Vote roll-in dumps `data/unist_simul_thinker_v1/p1/shard{0..3}/`, DAgger dumps `p1/dagger1/`, `p1/rows_v1.npz`, `p1/rows_v2_dagger1.npz` (3.94 GB). Recovered 2026-12-21. |
+| `sst_hsmm/appendix_b_runs` | SST-HSMM | (zst) Text outputs of the appendix-B runs `wave2_S1`, `wave5/M/eval_erm_wise05`, `wave5/base_rerun{1,2}`, `wave14/eval_unist_wise05`, `wave17/eval_enc{,_wise05}`; `wave17_score.py` runs unchanged (recreate the `data` symlinks, SST guide §8.8). Recovered 2026-12-21. |
 
 Public test sets are not included; download them from their sources: RealSI (CC BY 4.0, audio fetched by its own
 script), ACL 60/60, AliMeeting, AMI, CVSS-T / Common Voice. The guides list the exact versions.

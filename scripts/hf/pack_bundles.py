@@ -10,6 +10,7 @@ script can be re-run after an interruption (an unfinished bundle restarts and ov
 Spec entries (JSON list), each {"name": "...", "sources": [...]} with sources of three kinds:
   {"paths": ["rel/dir", "rel/file", ...], "exclude": ["glob", ...]}   files under the repo (followed through
         symlinks) or, when missing locally, under the read-only backup mirror
+  (any "paths" source may add "root": "s3_projects" to read only from the S3 project copy $J/s3_ro/projects/UniSS)
   bundle key "compress": "zst" writes <name>-NNNNN.tar.zst instead of plain tar
   {"tarindex": ["rel/to/data_tar_index/x/*.index.tsv"], "include": [...], "exclude": [...]}   members of backup tars,
                                                                       read by offset (no full-tar streaming)
@@ -34,6 +35,10 @@ J = os.path.dirname(os.path.dirname(REPO))
 BACKUP = os.path.join(J, "s3_ro", "jasonleeeli_backup", "projects", "UniSS")
 DATA_TAR = os.path.join(BACKUP, "data_tar")
 TAR_INDEX = os.path.join(J, "data_tar_index", "UniSS")
+# Third copy: the project folder synced to S3 (read-only mount). A source with "root": "s3_projects" is read only from here
+# (used for directories that survive only in this copy; a partial local copy must not shadow them).
+S3_PROJECTS = os.path.join(J, "s3_ro", "projects", "UniSS")
+ROOTS = {"s3_projects": S3_PROJECTS, "backup": BACKUP, "repo": REPO}
 
 
 def _has_files(d):
@@ -43,9 +48,9 @@ def _has_files(d):
     return False
 
 
-def resolve(rel):
-    """Repo path if it exists (and, for a directory, holds files); otherwise the backup mirror."""
-    for root in (REPO, BACKUP):
+def resolve(rel, root_name=None):
+    """Repo path if it exists (and, for a directory, holds files); otherwise the backup mirror. root_name forces one root."""
+    for root in ((ROOTS[root_name],) if root_name else (REPO, BACKUP)):
         p = os.path.join(root, rel)
         if os.path.isfile(p) or (os.path.isdir(p) and _has_files(p)):
             return p
@@ -61,7 +66,7 @@ def iter_files(src):
     excl = src.get("exclude", [])
     if "paths" in src:
         for rel in src["paths"]:
-            p = resolve(rel)
+            p = resolve(rel, src.get("root"))
             if p is None:
                 sys.exit(f"missing source: {rel}")
             if os.path.isfile(p):

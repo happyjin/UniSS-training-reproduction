@@ -581,5 +581,89 @@
     ]
    }
   ]
+ },
+ {
+  "name": "qabc/recovered_s3_text",
+  "compress": "zst",
+  "sources": [
+   {
+    "root": "s3_projects",
+    "paths": [
+     "data/si_thinker_selfdistill_v1",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_virtual_v1",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_v2base",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_v2abl",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_bayeslr_v1",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_sd1",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_sd1_i200",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_sd2",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_thinker_op_v3_20261023T213631Z_i200",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_thinker_op_v3_20261023T213631Z_i400",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_thinker_op_v3_20261023T213631Z_i600",
+     "eval_outputs/uniss_qwen3_omni_v1/realsi_thinker_stream_thinker_op_v3_20261023T213631Z_i800"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3",
+     "*.npy",
+     "*.pt"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "qabc/calib_inputs",
+  "sources": [
+   {
+    "root": "s3_projects",
+    "paths": [
+     "data/si_bayes_lr_v1",
+     "data/si_belief_v1"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sst_hsmm/appendix_b_runs",
+  "compress": "zst",
+  "sources": [
+   {
+    "root": "s3_projects",
+    "paths": [
+     "eval_outputs/mist_w3po_v1/wave2_S1",
+     "eval_outputs/mist_w3po_v1/wave5/M/eval_erm_wise05",
+     "eval_outputs/mist_w3po_v1/wave5/base_rerun1",
+     "eval_outputs/mist_w3po_v1/wave5/base_rerun2",
+     "eval_outputs/mist_w3po_v1/wave14/eval_unist_wise05",
+     "eval_outputs/mist_w3po_v1/wave17/eval_enc_wise05",
+     "eval_outputs/mist_w3po_v1/wave17/eval_enc"
+    ],
+    "exclude": [
+     "*.wav",
+     "*.flac",
+     "*.mp3",
+     "*.npy",
+     "*.pt"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "qabc/vote_rollouts",
+  "sources": [
+   {
+    "root": "s3_projects",
+    "paths": [
+     "data/unist_simul_thinker_v1/p1/shard0",
+     "data/unist_simul_thinker_v1/p1/shard1",
+     "data/unist_simul_thinker_v1/p1/shard2",
+     "data/unist_simul_thinker_v1/p1/shard3",
+     "data/unist_simul_thinker_v1/p1/dagger1",
+     "data/unist_simul_thinker_v1/p1/rows_v1.npz",
+     "data/unist_simul_thinker_v1/p1/rows_v2_dagger1.npz"
+    ]
+   }
+  ]
  }
 ]

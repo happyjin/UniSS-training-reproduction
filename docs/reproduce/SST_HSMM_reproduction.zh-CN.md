@@ -198,7 +198,7 @@ ASR-BLEU 低 0.18，在作者两次重复运行的置信区间内（第 11 节�
 
 **B1. 下载并解开训练数据包**（`hf download` 与两个解包循环出处：`scripts/hf/README_train_data.md` 的“Use”一节；包名清单是本文按下表给出的）
 
-数据集仓库 2026-12-20 上传完成并核对过：80 个文件（含 `README.md`、`.gitattributes`），共 203.98 GB（三篇论文合计，30 个包）。文本为主的包是 zstd 压缩的分片 `<包名>-NNNNN.tar.zst`，音频包仍是 `<包名>-NNNNN.tar`；每个包另有 `<包名>.index.tsv`（列：`path`、`shard`、`size`）。**路线 B 只下载、只解下面这几个包**；不要用 `--include "sst_hsmm/*"` 一把全解，因为 `test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 会挡住后面的编排脚本（见本节开头的表）。
+数据集仓库 2026-12-20 上传完成并核对过：88 个文件（含 `README.md`、`.gitattributes`），共 211.84 GB（三篇论文合计，34 个包；2026-12-21 补了 `qabc/recovered_s3_text`、`qabc/calib_inputs`、`qabc/vote_rollouts`、`sst_hsmm/appendix_b_runs`）。文本为主的包是 zstd 压缩的分片 `<包名>-NNNNN.tar.zst`，音频包仍是 `<包名>-NNNNN.tar`；每个包另有 `<包名>.index.tsv`（列：`path`、`shard`、`size`）。**路线 B 只下载、只解下面这几个包**；不要用 `--include "sst_hsmm/*"` 一把全解，因为 `test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 会挡住后面的编排脚本（见本节开头的表）。
 
 ```bash
 hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir $J/hf_data \
@@ -664,7 +664,7 @@ hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir $J/
 
 合并后的 66 GB Thinker 没有上传，按 6.1 节（或 A3）的合并命令用 adapter 和公开的 Qwen3-Omni 重建。
 
-**数据集仓库**（2026-12-20 上传完成并核对：80 个文件，203.98 GB）：每个包是若干个不超过 10 GB 的分片，音频包是 tar 分片 `<包名>-NNNNN.tar`，文本为主的包是 zstd 压缩的 `<包名>-NNNNN.tar.zst`；另有 `<包名>.index.tsv`（列 `path`、`shard`、`size`）列出每个成员、所在分片和大小。成员按本仓库根目录的相对路径存放，在仓库根目录解包即可放回原位：`.tar` 用 `tar -xf`，`.tar.zst` 用 `zstd -dc <分片> | tar -xf -`（出处：`scripts/hf/README_train_data.md`）。**不要对本论文的目录一把全解**：`test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 是作者的运行输出，会挡住路线 A、B 的编排脚本（“复现路线”开头的表）。行文件和条目文件里写的是作者机器上的绝对路径（`/opt/dlami/nvme/jasonleeeli/projects/UniSS/...`），仓库 clone 在同一路径时直接可用，否则要按“复现路线”B1 的 `sed` 改写。与本论文有关的包和用途见“复现路线”B1 的表。
+**数据集仓库**（2026-12-20 上传完成并核对，2026-12-21 补包后：88 个文件，211.84 GB）：每个包是若干个不超过 10 GB 的分片，音频包是 tar 分片 `<包名>-NNNNN.tar`，文本为主的包是 zstd 压缩的 `<包名>-NNNNN.tar.zst`；另有 `<包名>.index.tsv`（列 `path`、`shard`、`size`）列出每个成员、所在分片和大小。成员按本仓库根目录的相对路径存放，在仓库根目录解包即可放回原位：`.tar` 用 `tar -xf`，`.tar.zst` 用 `zstd -dc <分片> | tar -xf -`（出处：`scripts/hf/README_train_data.md`）。**不要对本论文的目录一把全解**：`test_robust_scoring`、`v2_test_outputs`、`hk_test_outputs`、`analysis_inputs` 是作者的运行输出，会挡住路线 A、B 的编排脚本（“复现路线”开头的表）。行文件和条目文件里写的是作者机器上的绝对路径（`/opt/dlami/nvme/jasonleeeli/projects/UniSS/...`），仓库 clone 在同一路径时直接可用，否则要按“复现路线”B1 的 `sed` 改写。与本论文有关的包和用途见“复现路线”B1 的表。
 
 ---
 
@@ -1225,7 +1225,7 @@ PYTHONPATH=. $PYQ -m experiments.sst_hsmm_v1.v2fit fit --cache $D0/v2fit/seqs_cf
 
 这三个模型是论文所有系统（包括基线 B）共用的管线部件，论文不把它们算作贡献，但没有它们任何一个语音指标都算不出来。它们都是作者自训的，权重已放在模型仓库（`shared/talker_t1c/`、`sst_hsmm/voice_encoder/`、`sst_hsmm/voice_filter/`，2.5 节）。
 
-**Talker T1c。** 在公开的 UniSS 上做流式微调，训练数据是 UniST。启动脚本是 `experiments/uniss_qwen3_omni_v1/scripts/run_si.sh`（它在 Megatron-LM 下运行 `experiments/uniss_qwen3_omni_v1/training/pretrain_si.py`）；测试流水线用的是 `checkpoints/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/iter_0001500` 导出的模型。**可以重训**：完整链条是公开 UniSS → R2（离线微调 2,000 步）→ T1b（分块流式，取 3,000 步日程的第 1,000 步）→ T1c（2,000 步日程、热身 50 步，取第 1,500 步），每一步的命令、环境变量覆盖值（例如 T1c 的 `TRAIN_ITERS=2000 WARMUP_ITERS=50`，覆盖了启动脚本默认的 3,000 / 100）和导出命令（`export_e2.py`）都写在 QABC 复现文档 6.1–6.3 节，数据在 HF 数据集的 `qabc/unist_talker_index` 包和公开的 UniST parquet 里。这三步的 Megatron 参数和逐步学习率、loss 曲线是 2026-12-21 从作者较早备份里的原始 TensorBoard 文件恢复的（`docs/reproduce/artifacts/qabc/talker_tensorboard/`），和 QABC 文档的命令逐项一致，可用来逐步核对重训。`third_party/Megatron-LM` 不在 git 里，按 QABC 文档的说明准备。
+**Talker T1c。** 在公开的 UniSS 上做流式微调，训练数据是 UniST。启动脚本是 `experiments/uniss_qwen3_omni_v1/scripts/run_si.sh`（它在 Megatron-LM 下运行 `experiments/uniss_qwen3_omni_v1/training/pretrain_si.py`）；测试流水线用的是 `checkpoints/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/iter_0001500` 导出的模型。**可以重训，也可以直接用前两步的原件**：R2 和 T1b 的原始导出 2026-12-21 从 S3 上的项目副本找回，在模型仓库 `shared/talker_r2/`、`shared/talker_t1b/`。完整链条是公开 UniSS → R2（离线微调 2,000 步）→ T1b（分块流式，取 3,000 步日程的第 1,000 步）→ T1c（2,000 步日程、热身 50 步，取第 1,500 步），每一步的命令、环境变量覆盖值（例如 T1c 的 `TRAIN_ITERS=2000 WARMUP_ITERS=50`，覆盖了启动脚本默认的 3,000 / 100）和导出命令（`export_e2.py`）都写在 QABC 复现文档 6.1–6.3 节，数据在 HF 数据集的 `qabc/unist_talker_index` 包和公开的 UniST parquet 里。这三步的 Megatron 参数和逐步学习率、loss 曲线是 2026-12-21 从作者较早备份里的原始 TensorBoard 文件恢复的（`docs/reproduce/artifacts/qabc/talker_tensorboard/`），和 QABC 文档的命令逐项一致，可用来逐步核对重训。`third_party/Megatron-LM` 不在 git 里，按 QABC 文档的说明准备。
 
 **音色编码器（内部名 V1）。** 微调 BiCodec 的说话人编码器，使它在有背景声的 1 秒片段上仍能给出接近干净语音的全局音色 token。训练流程脚本是 `experiments/mist_w3po_v1/scripts/idea1_m2_pipeline.sh`，输出 `eval_outputs/mist_w3po_v1/voicecond_idea1/m2/ctrl/encoder.pt`。测试流水线里 `wave5_m_v1tokens.py` 要加载它。本文没有逐步核对这条流程的每一步，只确认了脚本和输出文件的对应关系。
 
@@ -1748,7 +1748,21 @@ PYTHONPATH=. $PYQ -m experiments.sst_hsmm_v1.ca_latency --out eval_outputs/sst_h
 $PYQ experiments/mist_w3po_v1/voicecond/wave17_score.py --out eval_outputs/mist_w3po_v1/wave17/summary.json
 ```
 
-表里的 24 个数取自 `summary.json` 的 `[方向][a|b][clean|noisy]["text"]`，三行分别是其中的 `base`、`unist_wise05`、`enc_wise05`。这张表是手工填进 `sections/appendix_a.tex` 的，没有生成脚本。`wave17_score.py` 启动时会做一次自检，要求更早几轮实验（内部名 wave5、wave14）的输出和汇总文件存在：它读 `wave5/M/eval_erm_wise05`（另一个不在论文里的 adapter 的运行）、`wave5/base_rerun{1,2}`（原版的两次重复运行）、`wave2_S1` 的原版运行输出，并要求 `erm_wise05` 的结果与 `wave5/M/summary_erm_wise05.json`（小文件里有）逐位相同。这些运行输出都不在任何数据包里，`erm_wise05` 的权重也没有发布；所以即使 `dev_audio` 让三个 drafter 的解码可以重做，这个打分脚本仍不能原样运行，要去掉自检和 `erm_wise05` 一臂才能得到表里的三行（改脚本，本文没有给出改法）。
+表里的 24 个数取自 `summary.json` 的 `[方向][a|b][clean|noisy]["text"]`，三行分别是其中的 `base`、`unist_wise05`、`enc_wise05`。这张表是手工填进 `sections/appendix_a.tex` 的，没有生成脚本。`wave17_score.py` 启动时会做一次自检，要求更早几轮实验（内部名 wave5、wave14）的输出和汇总文件存在：它读 `wave5/M/eval_erm_wise05`（另一个不在论文里的 adapter 的运行）、`wave5/base_rerun{1,2}`（原版的两次重复运行）、`wave2_S1` 的原版运行输出，并要求 `erm_wise05` 的结果与 `wave5/M/summary_erm_wise05.json`（小文件里有）逐位相同。**2026-12-21 起可以原样运行**：这些运行输出（`wave2_S1`、`wave5/M/eval_erm_wise05`、`wave5/base_rerun{1,2}`、`wave14/eval_unist_wise05`、`wave17/eval_enc_wise05`、`wave17/eval_enc` 的全部非音频文件）从 S3 上的项目副本找回，放在数据包 `sst_hsmm/appendix_b_runs`（zstd，7.2 MB，134 个文件）。S3 不保存软链接，解包后要补上评测脚本当时建的 `data` 链接，再跑：
+
+```bash
+hf download happyjason/simul-s2st-train-data --repo-type dataset --local-dir hf_data --include "sst_hsmm/appendix_b_runs*"
+zstd -dc hf_data/sst_hsmm/appendix_b_runs-00000.tar.zst | tar -xf -          # 在 $R 里
+cd eval_outputs/mist_w3po_v1
+ln -s ../../../wave2_S1/data wave5/M/eval_erm_wise05/data                      # 同 wave5_m_eval.sh 第 27 行
+for r in wave14/eval_unist_wise05 wave17/eval_enc_wise05 wave17/eval_enc wave5/base_rerun1 wave5/base_rerun2; do
+  [ -e $r/data ] || ln -s ../../wave2_S1/data $r/data; done                   # 同 wave14_eval.sh、wave17_eval.sh
+cd $R
+command mv -n eval_outputs/mist_w3po_v1/wave17/summary.json eval_outputs/mist_w3po_v1/wave17/summary.author.json   # 小文件里的原件留作对照
+$PYQ experiments/mist_w3po_v1/voicecond/wave17_score.py --out eval_outputs/mist_w3po_v1/wave17/summary.json
+```
+
+自检用到的 `wave5/M/summary_erm_wise05.json`、`wave14/summary.json` 和 `wave17/summary.json` 在小文件 `docs/reproduce/artifacts/sst_hsmm/eval_outputs/` 里。2026-12-21 在只含 git 文件、小文件和这个数据包的目录里实测：两项自检都通过（各 180 个值），输出的 `summary.json` 和作者的原件完全相同。三个 drafter 的解码本身仍要 GPU（输入在 `dev_audio`）。
 
 这张表的统计口径与正文不同：区间是对句子（或流）做 2,000 次重采样、随机种子 0 得到的，不是 8.4 节的簇配对 bootstrap；“原版”一行的点估计来自单次运行，而正文引用的区间是相对三次原版运行的平均值算的。
 
@@ -1929,7 +1943,7 @@ git diff --stat paper/sst_hsmm_iclr_v3/data
 | ~~`$D0/v2rt/talk/`（Talker 单条计时日志）~~ | 计算表的 `ca_latency.py` | **已补**：数据包 `sst_hsmm/v2rt_timing`（`eval_outputs/sst_hsmm_v1/v2rt/` 的全部非音频文件，含 20 个 `talk/*/log.txt`）。注意它也会挡住路线 A 的 `v2_rt.sh`（输出目录已存在就拒绝运行），只在路线 C 解开 |
 | ~~`p3v2la2`、`p3v2lacv`、`p3hk` 的 Talker 语音和源语音 wav（`$D0/<系统>/new/talker_<d>/{wav/<id>_speech.wav,src/<id>.wav}`；`ca_latency.py` 只用每个方向 RealSI 干净、OBSI ood1 各前 100 条，共 2,400 个文件，421,720,448 字节）~~ | 计算表的 `ca_latency.py` | **已补**：数据包 `sst_hsmm/ca_replay_wav`（2026-12-20，清单在 `scripts/hf/lists/sst_ca_replay_wav.txt`）。补包前的情况，2026-12-20 实测：`ca_latency.py` 的每个变体都调用播放模拟器，播放模拟器读 `results.jsonl` 里 `speech_path`、`source_audio_path` 指向的这两种 wav；它们不在任何数据包里（`v2_test_outputs`、`hk_test_outputs` 只装非音频文件）。作者备份里有这些文件；用备份里的这 2,400 个文件试过，`ca_latency.py` 的输出与 git 里的 `ca_latency.json` 逐位相同。补包之前，可以用 `v2rt_timing` 包里作者的播放结果 `v2rt/ca/*/play.jsonl` 核对（“复现路线”C 节的表） |
 | COMET 打分 | `comet.json`（表 1 的 COMET 列、附录完整表） | 逐条导出 `v2_comet_dump` 只读文本，所需文件都在包里；`pf_comet_score.py` 跑 wmt22-comet-da，作者用 GPU。不是缺数据，只是要算力 |
-| 附录 B 打分的自检输入（`wave5/M/eval_erm_wise05`、`wave5/base_rerun{1,2}`、原版 `wave2_S1` 运行输出） | 附录 B 的表（8.8 节） | 解码输入已在 `dev_audio`，但这些运行输出不在任何包里，`wave17_score.py` 不能原样运行 |
+| ~~附录 B 打分的自检输入（`wave5/M/eval_erm_wise05`、`wave5/base_rerun{1,2}`、原版 `wave2_S1` 运行输出）~~ | 附录 B 的表（8.8 节） | **已补（2026-12-21）**：数据包 `sst_hsmm/appendix_b_runs`，`wave17_score.py` 原样运行、输出和原件相同（8.8 节） |
 | `test_dev_bench` 的 `raw_ood/` 缺 `esc50/ESC-50-master.zip`、`fma/fma_small.zip`（只有 `.DONE` 标记） | 只影响从零重建测试集（而这本来就要 `stats.json`） | 从公开来源下载（5.1 节），注意先去掉 `.DONE` 标记（A5 的说明） |
 
 ### 12.2 手工生成、没有脚本的文件
@@ -2131,5 +2145,5 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 - UE_mbr 以 `ARMS=mbr` 启动：依据是 `p3_orch.sh` 第 14 行的注释和备份里的目录结构，没有找到启动命令行本身。
 - Talker 语速设定 U1T3 当初是在哪份数据上选定的，没有核查。
 - `$T` 的总大小取自作者备份 tar 的索引（108 GB，其中非 wav 文件约 7.8 GB），没有在磁盘上重新量。
-- 数据集仓库 2026-12-20 上传完成，上传脚本按远端的文件大小逐个核对过（80 个文件，203.98 GB，没有不一致；`hk_test_outputs`、`v2rt_timing`、`ca_replay_wav`、`mist/v8_appendix_inputs`、`mist/provenance_extras` 是后补的，同样核对过）。本文写到的包名、成员路径、文件数和大小取自本地打包目录里的 `*.index.tsv`（与上传的相同）。2026-12-20 从 Hugging Face 重新下载并解开了全部 `sst_hsmm` 包和 `shared/stage_a_source_subset`，结果见上一条。
+- 数据集仓库 2026-12-20 上传完成，上传脚本按远端的文件大小逐个核对过（80 个文件，203.98 GB，没有不一致；2026-12-21 又补了 4 个包、核对后共 88 个文件、211.84 GB；`hk_test_outputs`、`v2rt_timing`、`ca_replay_wav`、`mist/v8_appendix_inputs`、`mist/provenance_extras` 是后补的，同样核对过）。本文写到的包名、成员路径、文件数和大小取自本地打包目录里的 `*.index.tsv`（与上传的相同）。2026-12-20 从 Hugging Face 重新下载并解开了全部 `sst_hsmm` 包和 `shared/stage_a_source_subset`，结果见上一条。
 - 作者运行制表脚本时用的 Python 环境无法确定。
