@@ -2191,7 +2191,7 @@ talker 种子之间的标准差多在 0.02–0.2 BLEU（CSV 的第 4 列）。
 1. **三个自助法日志**（`p55_boot_fixed.log`、`p56_logs/bootstrap.log`、`p66_boot_bm1.log`）哪里都找不到。`V11S/collect_results.py` 要读它们来填 `tab:queue`，所以这个脚本现在原样重跑会失败。数值留在 `paper/bayes_simul_s2st_v11/generated/results.json` 里（现在随补充文件入库），和 v19 的表逐项一致。（现状：所需的 60 个语音 run 的 `results.jsonl`、`asr_speech.jsonl` 都在 HF bundle `qabc/decode_outputs` 里，按 R.4 第 3 步用 8.5 节的 `si_paired_bootstrap` 可以不用 GPU 重新写出这三个日志，重构；试过的两对和 `results.json` 逐位相同。）
 2. **`tab:calib` 的全部输出**（`rows_v1.npz`、`table_v1.json`、训练日志）已丢失，重跑需要先重跑 5.2 节的两次滚动采样。表里的 NLL/ECE/AUC 和 Units@10% 可以和作者会话记录里保存的 `si_bayes_lr fit` 打印结果对照（2026-12-20 找到，逐格一致，9.1 节）；“61k 条留出读入”在保存的打印里没有直接对应的数，不能核对。
 3. ~~先验头训练日志里的验证 AUC~~ 已解决：日志随补充文件入库，最后一个 epoch 的 `val_auc` 是 0.9453，和论文的 0.945 一致（12.0）。
-4. **R2 和 T1b 的导出**（T1c 的初始化和教师）哪里都没有了，重训 T1c 必须先重训 R2 和 T1b。
+4. **R2 和 T1b 的导出**（T1c 的初始化和教师）哪里都没有了，重训 T1c 必须先重训 R2 和 T1b。三步的原始 Megatron 参数和逐步学习率、loss 曲线已从较早的备份恢复（2026-12-21，`docs/reproduce/artifacts/qabc/talker_tensorboard/`），和 6.1–6.3 节的命令逐项一致，可以用来逐步核对重训；两个共识标签适配器的训练参数和曲线也在那里。
 5. **5.1 节第 2–6 步的中间数据**和 **5.2 节的滚动采样转储**都没有了。
 6. **六个早期文本目录**（TTB、oracle、Vote 2 s、速率敏感性、s1/s2 的 RealSI 文本）只在较早的一份备份里；共识标签适配器和“4 ckpts”的 RealSI 文本块哪里都没有，只剩入库的汇总 `p70_text/*.txt`（“4 ckpts”用的 s0 第 400/600/800 步存档现在在 HF 上，可以用 GPU 重新解码；这些目录都不在 `qabc/decode_outputs` 里）。
 7. `p79_acl_w5_scores.jsonl`、`p73_acl_scores_s{1,2}.jsonl`、`p71_pair_rate.log` 等早期打分输出没有保留。其中 `p71_pair_rate.log` 被 `V11S/v2_extras.py` 第 152 行读取（`tab:rate`），缺了它这个脚本原样会失败；它的输入 run 在 `qabc/decode_outputs` 里，按 R.4 第 3 步可以重新写出（重构；当时比较的是哪几对是推断的，试过的两对和 `generated/v2_extras.json` 逐位相同）。

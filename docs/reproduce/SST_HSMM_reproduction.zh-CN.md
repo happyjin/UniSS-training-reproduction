@@ -7,7 +7,7 @@
 **先说结论（2026-12-20 更新）：** 只靠 clone 仍不能端到端复现，但加上作者的两个 Hugging Face 仓库（模型仓库 `happyjason/simul-s2st-checkpoints`、数据集仓库 `happyjason/simul-s2st-train-data`，目前 private，计划公开）和随仓库提供的小文件（12.4 节），现状是：
 
 - **从发布的权重复现全部测试数字（路线 A）：可行。** 所有自训模型（Talker T1c、音色编码器、音色滤波器、编码器 adapter、LM adapter、verifier LoRA）都在模型仓库里；建好的测试集（OBSI 三个条件、RealSI 干净与加噪切片、OOD 单说话人切片）在数据集的 `sst_hsmm/test_dev_bench` 包里；滤波器参数、选点文件、手工生成的条目清单在 12.4 节的小文件里。读者不再需要非公开的 `bench/meta/stats.json`，也不需要自己下载 RealSI 或 CoVoST 2。2026-12-20 在一份新 clone 里实测了主系统（表 1 的 ASC 一行，两个方向，2 张卡 68.5 分钟）：ASR-BLEU 34.51 / 25.51（论文 34.69 / 25.68），LAAL 3.248 / 3.756 秒（论文 3.232 / 3.746），差异在作者自己重复运行的范围内（A8 后的核对）。
-- **从训练数据重训（路线 B）：部分可行。** verifier、rollout、全部滤波器与估计器、反事实标签、音色滤波器可以只用数据集包重训；编码器 adapter、LM adapter、音色编码器、Talker T1c 仍不能重训，只能用发布的权重（前三者的训练加噪要读非公开的 `stats.json`，T1c 的训练命令没有留存）。cvdev 与附录 B 开发集的音频已在数据包 `sst_hsmm/dev_audio` 里（2026-12-20 上传完成），所以开发集选点、`pfb0` 参照运行和 `v2_cf.sh` 的整条流程现在都可以重做（B3 第 10 步）。各步的冒烟或小子集已在新 clone 里实测（B3 后的表），h9、h14、`p1_train` 重拟合与发布的参数差在 1e-5 量级。
+- **从训练数据重训（路线 B）：部分可行。** verifier、rollout、全部滤波器与估计器、反事实标签、音色滤波器可以只用数据集包重训；编码器 adapter、LM adapter、音色编码器仍不能重训，只能用发布的权重（训练加噪要读非公开的 `stats.json`）。Talker T1c 可以从公开的 UniSS 按 R2 → T1b → T1c 三步重训，命令和参数见 QABC 复现文档 6.1–6.3 节（2026-12-21 用备份里找到的原始 TensorBoard 参数逐项核对过，见 `docs/reproduce/artifacts/qabc/talker_tensorboard/`）。cvdev 与附录 B 开发集的音频已在数据包 `sst_hsmm/dev_audio` 里（2026-12-20 上传完成），所以开发集选点、`pfb0` 参照运行和 `v2_cf.sh` 的整条流程现在都可以重做（B3 第 10 步）。各步的冒烟或小子集已在新 clone 里实测（B3 后的表），h9、h14、`p1_train` 重拟合与发布的参数差在 1e-5 量级。
 - **只重算统计、表格和图（路线 C，不用 GPU）：大部分可行。** 数据包 `sst_hsmm/v2_test_outputs`（30 个 `p3v2*` 测试目录的非音频输出）、`sst_hsmm/hk_test_outputs`（`p3hk`、`p3hk2`、`p3h8`、`p3x` 的非音频输出）、`sst_hsmm/test_robust_scoring`（测试条目和 B、N 的打分输入）、`sst_hsmm/analysis_inputs`（外部系统逐条结果、反事实解码结果、`seqs*.pkl`、pfb0 开发运行）以及 `sst_hsmm/v2rt_timing`（Talker 计时日志）让读者不跑任何解码就能重算论文的全部 bootstrap（表 1、表 2、图 1、图 3 和附录各表）、在策略校准、标签审计、全部滤波器拟合和 `zero.json`（2026-12-20 在一份新 clone 里实测：bootstrap 与 git 里的文件逐位相同，拟合与校准只有 1e-5 以下的浮点差，重新生成的表与 git 里的逐字相同）。仍不能不用 GPU 重算的是 COMET 打分（要 GPU 和 `comet` 环境）；计算表也能原样重算：Talker 计时日志在 `sst_hsmm/v2rt_timing` 里，`ca_latency.py` 的播放模拟要读的 `p3v2la2`、`p3v2lacv`、`p3hk` 重放子集 wav（2,400 个，0.42 GB）2026-12-20 补成了数据包 `sst_hsmm/ca_replay_wav`（“复现路线”C 节的表、12.1 节）。
 - 仍然存在的障碍：没有环境安装脚本或锁定文件（第 3 节）；编排脚本写死了作者机器的绝对路径（第 4 节，最省事的办法是在同一路径下 clone）；若干条目清单是手工生成的（已随仓库提供，12.2 节）。
 
@@ -269,7 +269,7 @@ grep -rlZ -F "$OLD" --include='*.jsonl' --include='*.json' data/open_voicecond_v
 | 5 | 最大似然滤波器 h9，再锚定滤波器 h14 | `hsmm_joint fit`，然后 `hsmm_anchor fit`（它的预检默认拿 `h9/params.json` 作参照，所以 h9 必须在前） | 6.3 |
 | 6 | 其他估计器 | `mkdir -p logs/sst_hsmm_v1/v2fit logs/sst_hsmm_v1/v2q`；`v2fit build`；`v2_fits.sh` | 6.4 |
 | 7 | 音色滤波器 | `p1_train`（读 `voice_filter_data` 包里的 `p1/emb`） | 6.6 |
-| 8 | 音色编码器 V1、Talker T1c | **不能重训**，用发布权重（6.6 节） | 6.6 |
+| 8 | 音色编码器 V1 | **不能重训**，用发布权重（6.6 节）。Talker T1c 可以重训，见 QABC 复现文档 6.1–6.3 节 | 6.6 |
 | 9 | 测试数据、B 和三个依赖运行 | 路线 A 的 A5–A7，或 A7 后面的“替代做法”（解 `test_robust_scoring`，只在 CPU 上生成 `$T/views`） | 7.1 |
 | 10 | 开发参照 pfb0、反事实标签 `m_cf` 与主系统 | 按论文流程：先 `pf_pipe2.sh TAG=pfb0 ...`（7.2 节），再 `v2_cf.sh`（6.5 节，它做反事实解码、拟合 `m_cf`、开发选点和测试）。两步都要在 cvdev 上解码，cvdev 的音频现在由 B1 的 `dev_audio` 包提供；cvdev 的增强视角按第 3 步生成。pfb0 有两种做法：(a) 自己跑 pfb0（论文流程）；(b) 沿用作者的 pfb0 开发运行，只从 `analysis_inputs` 里解出 `pfb0/`（本文给出：`zstd -dc $J/hf_data/sst_hsmm/analysis_inputs-00000.tar.zst \| tar -xf - --wildcards 'eval_outputs/sst_hsmm_v1/pfb0/*'`，下载时 `--include "sst_hsmm/analysis_inputs*"`），这样 `$D0/pfb0/dev/RUNS_DONE` 已在，`v2_cf.sh` 里 `pf_pipe2.sh TAG=v2cf` 等参照的那一步会直接通过；但此时就不能再跑 `pf_pipe2.sh TAG=pfb0`（它拒绝已存在的 `$D0/pfb0`）。两种做法都**不要**解出 `analysis_inputs` 的其余部分（`v2fit/cf` 会让 `v2_cf.sh` 拒绝运行） | 7.2、6.5 |
 | 11 | 全部测试、外部系统、统计、表图 | 路线 A 的 A8–A11。按论文流程，开发选点的 10 个系统（v2cf 与 `v2_fits.sh` 写进队列的 v2lr … v2nr）由各自的 `pf_pipe2.sh … TEST=1` 在选点后自动跑测试（7.5 节），A8 的队列里要去掉它们；沿用随仓库的选点时则全部按 A8 直接运行测试脚本 | 7.3–10 |
@@ -626,7 +626,7 @@ PYTHONPATH=. $PYQ -m experiments.sst_hsmm_v1.v2_zero --out eval_outputs/sst_hsmm
 
 | 产物 | 位置 | 大小 | 怎么来的 | 能否由读者重建 | 现在从哪里取得 |
 |---|---|---|---|---|---|
-| Talker T1c | `$R/eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500/uniss` | 3.5 GB | 在 UniSS 上多阶段微调（6.6 节） | 不能：这次运行的环境变量和导出命令没有留存，初始化模型又是更早一轮自训的产物 | 模型仓库 `shared/talker_t1c/`（含 `uniss/` 和 `added.pt`） |
+| Talker T1c | `$R/eval_outputs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/autoext/export_1500/uniss` | 3.5 GB | 在 UniSS 上多阶段微调（6.6 节） | 能：从公开 UniSS 按 R2 → T1b → T1c 三步重训（QABC 复现文档 6.1–6.3 节，约 4.1 小时 × 4 卡加 T1b 的 1,000 步） | 模型仓库 `shared/talker_t1c/`（含 `uniss/` 和 `added.pt`） |
 | 音色编码器（内部名 V1） | `$R/eval_outputs/mist_w3po_v1/voicecond_idea1/m2/ctrl/encoder.pt` | 39.6 MB | 微调 BiCodec 的说话人编码器（6.6 节） | 不能：训练数据的混音强度取自非公开统计量 | 模型仓库 `sst_hsmm/voice_encoder/` |
 | 音色滤波器（Kalman） | `$R/eval_outputs/voice_onset_v1/p1/train/model.pt` | 0.2 MB | `experiments/voice_onset_v1/p1_train.py`（6.6 节） | 可以只跑 `p1_train`：它的输入（TitaNet 嵌入）已经发布；更上游的训练音频用了非公开统计量 | 模型仓库 `sst_hsmm/voice_filter/`；输入在数据包 `sst_hsmm/voice_filter_data` |
 | 抗噪编码器 adapter 及合并后的 Thinker | `$R/eval_outputs/mist_w3po_v1/wave17/{run_enc/adapters_final.pt, merged_enc_wise05/}` | adapter 21 MB；合并后只有 1 个分片与原版不同（5.0 GB） | 6.1 节 | adapter 不能重训（训练采样器读 `stats.json`）；合并可以 | 模型仓库 `sst_hsmm/enc_adapter/`，再用 6.1 节的合并命令 |
@@ -1225,7 +1225,7 @@ PYTHONPATH=. $PYQ -m experiments.sst_hsmm_v1.v2fit fit --cache $D0/v2fit/seqs_cf
 
 这三个模型是论文所有系统（包括基线 B）共用的管线部件，论文不把它们算作贡献，但没有它们任何一个语音指标都算不出来。它们都是作者自训的，权重已放在模型仓库（`shared/talker_t1c/`、`sst_hsmm/voice_encoder/`、`sst_hsmm/voice_filter/`，2.5 节）。
 
-**Talker T1c。** 在公开的 UniSS 上做流式微调，训练数据是 UniST。启动脚本是 `experiments/uniss_qwen3_omni_v1/scripts/run_si.sh`（它在 Megatron-LM 下运行 `experiments/uniss_qwen3_omni_v1/training/pretrain_si.py`）；测试流水线用的是 `checkpoints/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/iter_0001500` 导出的模型。无法复现的原因有三个：训练初始化用的是更早一轮自训的导出模型；这次运行的环境变量没有留存，而作者另一篇论文附录对它的描述（共 2,000 步、用第 1,500 步）与启动脚本的默认值（3,000 步、热身 100 步）不一致，说明当时用环境变量覆盖过；从检查点导出成推理目录的命令没有留存。`third_party/Megatron-LM` 也不在 git 里。
+**Talker T1c。** 在公开的 UniSS 上做流式微调，训练数据是 UniST。启动脚本是 `experiments/uniss_qwen3_omni_v1/scripts/run_si.sh`（它在 Megatron-LM 下运行 `experiments/uniss_qwen3_omni_v1/training/pretrain_si.py`）；测试流水线用的是 `checkpoints/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z/iter_0001500` 导出的模型。**可以重训**：完整链条是公开 UniSS → R2（离线微调 2,000 步）→ T1b（分块流式，取 3,000 步日程的第 1,000 步）→ T1c（2,000 步日程、热身 50 步，取第 1,500 步），每一步的命令、环境变量覆盖值（例如 T1c 的 `TRAIN_ITERS=2000 WARMUP_ITERS=50`，覆盖了启动脚本默认的 3,000 / 100）和导出命令（`export_e2.py`）都写在 QABC 复现文档 6.1–6.3 节，数据在 HF 数据集的 `qabc/unist_talker_index` 包和公开的 UniST parquet 里。这三步的 Megatron 参数和逐步学习率、loss 曲线是 2026-12-21 从作者较早备份里的原始 TensorBoard 文件恢复的（`docs/reproduce/artifacts/qabc/talker_tensorboard/`），和 QABC 文档的命令逐项一致，可用来逐步核对重训。`third_party/Megatron-LM` 不在 git 里，按 QABC 文档的说明准备。
 
 **音色编码器（内部名 V1）。** 微调 BiCodec 的说话人编码器，使它在有背景声的 1 秒片段上仍能给出接近干净语音的全局音色 token。训练流程脚本是 `experiments/mist_w3po_v1/scripts/idea1_m2_pipeline.sh`，输出 `eval_outputs/mist_w3po_v1/voicecond_idea1/m2/ctrl/encoder.pt`。测试流水线里 `wave5_m_v1tokens.py` 要加载它。本文没有逐步核对这条流程的每一步，只确认了脚本和输出文件的对应关系。
 
@@ -1907,7 +1907,7 @@ git diff --stat paper/sst_hsmm_iclr_v3/data
 
 | 原来的缺口 | 现在 |
 |---|---|
-| Talker T1c、音色编码器 V1、音色滤波器、编码器 adapter、LM adapter、verifier LoRA 没有发布 | 都在模型仓库（2.5 节）。T1c、V1 和两个 adapter 仍然不能重训，见下表 |
+| Talker T1c、音色编码器 V1、音色滤波器、编码器 adapter、LM adapter、verifier LoRA 没有发布 | 都在模型仓库（2.5 节）。V1 和两个 adapter 仍然不能重训，见下表；T1c 现在可以重训（6.6 节） |
 | `stats.json` 不在 git 里，测试集、开发孪生、verifier 混音都要读它 | 文件本身仍不发布；读它的构建步骤的产物（测试集、开发孪生、verifier 的 16,000 个混音）已在数据包里，这些步骤可以跳过（5.3 节的表） |
 | `ood_single_build.py build` 要 AliMeeting、AMI 和自建数据 | 建好的 `ood_single_v1/`（含 OOD-3）在数据包 `sst_hsmm/test_dev_bench` 里 |
 | `wave14_data.py`、`data.py` 的排除清单要非公开的评测数据目录 | 两者的输出在数据包 `sst_hsmm/wave14_data`、`sst_hsmm/verifier_data` 里，不必重跑 |
@@ -1923,7 +1923,7 @@ git diff --stat paper/sst_hsmm_iclr_v3/data
 | 缺口 | 影响范围 | 说明 |
 |---|---|---|
 | `data/open_voicecond_v1/bench/meta/stats.json`（619,274 字节）不发布 | 编码器 adapter、LM adapter 的重训；cvdev / 附录 B (a) 加噪音频的重建；从零重建测试集 | 其中 444 个 BVR 值来自非公开的电竞语音测量，话轮统计来自 AMI 训练集。路线 A 不受影响；路线 B 里两个 adapter 只能用发布的权重 |
-| Talker T1c 的训练 | 若要从头训练 Talker | 自训模型，训练命令的环境变量和导出命令没有留存，初始化模型也是自训的（6.6 节）；只能用发布的权重 |
+| ~~Talker T1c 的训练~~ | — | **已解决（2026-12-21）**：可从公开 UniSS 按 R2 → T1b → T1c 重训，见 QABC 复现文档 6.1–6.3 节 和 `artifacts/qabc/talker_tensorboard/` |
 | 音色编码器 V1 的训练 | 同上 | 训练数据的 BVR 分档取自电竞数据；只能用发布的权重 |
 | 增强视角没有发布：测试集的 `$T/views`、cvdev 的 `wave15/views`、e1 的 `$D0/e1/views`、edev 的 `$D0/edev/views` | 测试流水线（检查 `$T/views/en2zh/DONE.json`）、开发选点、rollout、`v2fit build` | 不是障碍：都能用 `wave15_enh_views.py` 在 CPU 上重算（5.6、5.7、5.8 节；e1 那次的日志记录 3,000 条用了 138.8 秒），要先放好 DeepFilterNet3 权重 |
 | ~~`$D0/v2rt/talk/`（Talker 单条计时日志）~~ | 计算表的 `ca_latency.py` | **已补**：数据包 `sst_hsmm/v2rt_timing`（`eval_outputs/sst_hsmm_v1/v2rt/` 的全部非音频文件，含 20 个 `talk/*/log.txt`）。注意它也会挡住路线 A 的 `v2_rt.sh`（输出目录已存在就拒绝运行），只在路线 C 解开 |
@@ -1968,7 +1968,7 @@ git diff --stat paper/sst_hsmm_iclr_v3/data
 | 路线 C 的拟合、合并与 bootstrap（输出换到 `*_repro` 目录） | `v2_cf.sh`、`v2_fits.sh` 的参数，`collect_v2.sh` 的内联 Python | “复现路线”C2–C5 |
 | A7 的替代做法（解 `test_robust_scoring`，只生成 `$T/views`） | `test_orch.sh` 里对 `wave15_enh_views.py` 的调用 | “复现路线”A7 之后 |
 | 原版 drafter 在附录 B 开发集上的运行（`wave2_S1`） | 没有找到启动命令 | 7.7 |
-| Talker T1c 的训练与导出 | 无法重建 | 6.6 |
+| Talker T1c 的训练与导出 | 已按原始 TensorBoard 参数重建（QABC 复现文档 6.1–6.3 节） | 6.6 |
 
 ### 12.4 随仓库提供的小文件（`docs/reproduce/artifacts/sst_hsmm/`）
 
@@ -2107,7 +2107,7 @@ cp -rn docs/reproduce/artifacts/sst_hsmm/eval_outputs docs/reproduce/artifacts/s
 | 9 | 交接文档：外部系统用 `ext_omni.sh`，Seamless 的打分目录是 `ext/seam/<d>` | 实际是 `ext_omni2.sh` 和 `ext/seam/run_<d>` |
 | 10 | 基线运行计划：Hy-SimulMT 的显存比例 0.6，Seamless 4–5 个分片 | 实际是 0.7 和 6 个分片 |
 | 11 | `wave14_train.py` 文件头：8 个进程 | 实际 4 个 |
-| 12 | 作者另一篇论文的附录对 Talker T1c 的描述（2,000 步） | 启动脚本默认 3,000 步，当时的覆盖值没有留存 |
+| 12 | 作者另一篇论文的附录对 Talker T1c 的描述（2,000 步） | 启动脚本默认 3,000 步；原始 TensorBoard 参数证实当时用环境变量覆盖成 2,000 步、热身 50 步，和论文附录一致（已解决） |
 | 13 | `docs/migration/new_server_run_guide.zh-CN.md`：`paper/*` 是独立仓库 | `paper/sst_hsmm_iclr_v3/` 是本仓库里的普通目录 |
 | 14 | 附录 Development Log：采样续写一致性“per-read 95th-percentile overhead of 236–286 ms” | `b38/decision.json`：236 / 286 ms 是带采样时每读总耗时的 95 分位；相对不采样的额外耗时是 82 / 91 ms |
 | 15 | 同上：强化学习预检中“null branches differ in 1.6–2.5% of units” | 这两个数（0.0247 / 0.0159）出自 change 43 的 `p0r/p0r_result.json`，含义是空操作分支里译文或时间轴发生变化的分支占比，不是单元占比；强化学习与进化策略预检自己记录的噪声是另一组数 |

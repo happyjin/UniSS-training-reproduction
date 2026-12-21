@@ -1,0 +1,1649 @@
+{
+ "event_file_pid": "4123819",
+ "megatron_args": {
+  "_is_global_batch_size_explicitly_specified": "True",
+  "account_for_embedding_in_pipeline_split": "False",
+  "account_for_loss_in_pipeline_split": "False",
+  "accumulate_allreduce_grads_in_fp32": "True",
+  "activation_func_clamp_value": "None",
+  "activation_offload_fraction": "1.0",
+  "adam_beta1": "0.9",
+  "adam_beta2": "0.95",
+  "adam_eps": "1e-08",
+  "add_bias_linear": "False",
+  "add_position_embedding": "True",
+  "add_qkv_bias": "True",
+  "adlr_autoresume": "False",
+  "adlr_autoresume_interval": "1000",
+  "align_grad_reduce": "True",
+  "align_param_gather": "False",
+  "allow_ambiguous_pad_tokens": "False",
+  "anchor_path": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/pretrained_models/UniSS_full",
+  "app_tag_run_name": "None",
+  "app_tag_run_version": "0.0.0",
+  "apply_query_key_layer_scaling": "False",
+  "apply_residual_connection_post_layernorm": "False",
+  "apply_rope_fusion": "True",
+  "apply_wd_to_qk_layernorm": "False",
+  "async_ckpt_cpu_priority": "10",
+  "async_ckpt_io_priority": "3",
+  "async_ckpt_use_cpu_shm": "False",
+  "async_save": "False",
+  "async_strategy": "mcore",
+  "attention_backend": "AttnBackend.auto",
+  "attention_dropout": "0.1",
+  "attention_output_gate": "False",
+  "attention_softmax_in_fp32": "False",
+  "auto_detect_ckpt_format": "False",
+  "barrier_with_L1_time": "True",
+  "batch_invariant_mode": "False",
+  "bert_binary_head": "True",
+  "bert_embedder_type": "megatron",
+  "bert_load": "None",
+  "bf16": "True",
+  "bias_dropout_fusion": "True",
+  "bias_gelu_fusion": "False",
+  "bias_swiglu_fusion": "True",
+  "biencoder_projection_dim": "0",
+  "biencoder_shared_query_context_model": "False",
+  "block_data_path": "None",
+  "cache_mla_latents": "False",
+  "calc_ft_timeouts": "False",
+  "calculate_per_token_loss": "False",
+  "chat_template": "None",
+  "check_for_large_grads": "False",
+  "check_for_nan_in_loss_and_grad": "True",
+  "check_for_spiky_loss": "False",
+  "check_weight_hash_across_dp_replicas_interval": "None",
+  "ckpt_assume_constant_structure": "False",
+  "ckpt_convert_format": "None",
+  "ckpt_convert_save": "None",
+  "ckpt_convert_update_legacy_dist_opt_format": "False",
+  "ckpt_format": "torch_dist",
+  "ckpt_fully_parallel_load": "False",
+  "ckpt_fully_parallel_load_exchange_algo": "broadcast",
+  "ckpt_fully_parallel_load_process_group": "dp",
+  "ckpt_fully_parallel_save": "True",
+  "ckpt_fully_parallel_save_deprecated": "False",
+  "ckpt_fully_parallel_save_process_group": "dp",
+  "ckpt_load_validate_sharding_integrity": "True",
+  "ckpt_step": "None",
+  "classes_fraction": "1.0",
+  "clip_grad": "1.0",
+  "clone_scatter_output_in_embedding": "True",
+  "config_logger_dir": "",
+  "consumed_train_samples": "0",
+  "consumed_valid_samples": "0",
+  "context_parallel_size": "1",
+  "cp_comm_type": "['p2p']",
+  "cpu_offloading_num_layers": "0",
+  "cpu_offloading_retain_pinned_cpu_buffers": "False",
+  "create_all_gather_group": "False",
+  "create_attention_mask_in_dataloader": "False",
+  "cross_entropy_fusion_impl": "native",
+  "cross_entropy_loss_fusion": "False",
+  "cuda_graph_impl": "none",
+  "cuda_graph_modules": "[]",
+  "cuda_graph_warmup_steps": "3",
+  "curr_iteration": "0",
+  "data_args_path": "None",
+  "data_cache_path": "None",
+  "data_parallel_random_init": "False",
+  "data_parallel_sharding_strategy": "optim_grads_params",
+  "data_parallel_size": "4",
+  "data_path": "None",
+  "data_per_class_fraction": "1.0",
+  "data_sharding": "False",
+  "dataloader_defer_npy_index_mmap": "False",
+  "dataloader_fast_cache_load": "False",
+  "dataloader_inter_document_masking": "False",
+  "dataloader_type": "single",
+  "ddp_average_in_collective": "False",
+  "ddp_bucket_size": "None",
+  "ddp_num_buckets": "None",
+  "ddp_pad_buckets_for_high_nccl_busbw": "False",
+  "ddp_param_name_patterns_for_fp32_local_accumulation": "[]",
+  "ddp_reduce_scatter_with_fp32_accumulation": "False",
+  "decode_only_cuda_graphs": "False",
+  "decoder_first_pipeline_num_layers": "None",
+  "decoder_last_pipeline_num_layers": "None",
+  "decoder_num_layers": "None",
+  "decoder_seq_length": "None",
+  "decoupled_lr": "None",
+  "decoupled_min_lr": "None",
+  "decrease_batch_size_if_needed": "False",
+  "defer_embedding_wgrad_compute": "False",
+  "delay_offload_until_cuda_graph": "False",
+  "delay_wgrad_compute": "False",
+  "delta_offload_bytes_across_pp_ranks": "0",
+  "deprecated_use_mcore_models": "False",
+  "deterministic_mode": "False",
+  "dino_bottleneck_size": "256",
+  "dino_freeze_last_layer": "1",
+  "dino_head_hidden_size": "2048",
+  "dino_local_crops_number": "10",
+  "dino_local_img_size": "96",
+  "dino_norm_last_layer": "False",
+  "dino_teacher_temp": "0.07",
+  "dino_warmup_teacher_temp": "0.04",
+  "dino_warmup_teacher_temp_epochs": "30",
+  "disable_bf16_reduced_precision_matmul": "False",
+  "disable_jit_fuser": "False",
+  "disable_msc_deprecated": "False",
+  "disable_straggler_on_startup": "False",
+  "disable_symmetric_registration": "False",
+  "dist_ckpt_format_deprecated": "None",
+  "dist_ckpt_optim_fully_reshardable": "False",
+  "dist_ckpt_save_pre_mcore_014": "False",
+  "dist_ckpt_strictness": "assume_ok_unexpected",
+  "dist_ckpt_workers": "1",
+  "distrib_optim_fully_reshardable_mem_efficient": "False",
+  "distribute_saved_activations": "False",
+  "distributed_backend": "nccl",
+  "distributed_timeout_minutes": "10",
+  "distributed_timeout_seconds_after_init": "None",
+  "do_test": "0",
+  "do_train": "1",
+  "do_valid": "0",
+  "dsa_indexer_head_dim": "None",
+  "dsa_indexer_k_norm_epsilon": "None",
+  "dsa_indexer_k_norm_fp32": "False",
+  "dsa_indexer_loss_coeff": "None",
+  "dsa_indexer_n_heads": "None",
+  "dsa_indexer_rope_interleaved": "False",
+  "dsa_indexer_rotate_activation": "True",
+  "dsa_indexer_scoring_relu": "True",
+  "dsa_indexer_skip_topk_offset": "0",
+  "dsa_indexer_topk": "None",
+  "dsa_indexer_topk_freq": "1",
+  "dsa_indexer_use_sparse_loss": "False",
+  "dsa_kernel_backend": "none",
+  "dump_param_to_param_group_map": "None",
+  "embedding_init_method_std": "None",
+  "embedding_path": "None",
+  "empty_unused_memory_level": "0",
+  "enable_chunked_prefill": "False",
+  "enable_cuda_graph": "False",
+  "enable_experimental": "False",
+  "enable_ft_package": "False",
+  "enable_full_sharding_in_hsdp": "False",
+  "enable_msc": "False",
+  "enable_one_logger": "True",
+  "encoder_num_layers": "24",
+  "encoder_seq_length": "640",
+  "end_weight_decay": "0.01",
+  "eod_mask_loss": "False",
+  "ep_overlap_early_attn_memory_release": "False",
+  "error_injection_rate": "0",
+  "error_injection_type": "transient_error",
+  "eval_global_batch_size": "256",
+  "eval_interval": "2000",
+  "eval_iters": "0",
+  "eval_micro_batch_size": "16",
+  "evidence_data_path": "None",
+  "exit_duration_in_mins": "None",
+  "exit_interval": "100",
+  "exit_on_missing_checkpoint": "False",
+  "exit_signal": "15",
+  "exit_signal_handler": "False",
+  "exit_signal_handler_for_dataloader": "False",
+  "exit_signal_handler_for_training": "False",
+  "exp_avg_dtype": "torch.float32",
+  "exp_avg_sq_dtype": "torch.float32",
+  "experimental_attention_variant": "None",
+  "expert_model_parallel_size": "1",
+  "expert_tensor_parallel_size": "1",
+  "external_cuda_graph": "False",
+  "fake_process_group": "False",
+  "fault_injector_delay_start_iteration": "None",
+  "fault_injector_fault_delay": "None",
+  "fault_injector_fault_probabilities": "None",
+  "fault_injector_fault_types": "None",
+  "fault_injector_mtti_seconds": "None",
+  "fault_injector_num_ranks": "None",
+  "fault_injector_offset_seconds": "None",
+  "fault_injector_ranks": "None",
+  "fault_injector_seed": "None",
+  "ffn_hidden_size": "4864",
+  "fim_data": "False",
+  "fim_eod_token": "<|endoftext|>",
+  "fim_fragment_rate": "None",
+  "fim_middle_token": "<fim_middle>",
+  "fim_no_prefix": "None",
+  "fim_pad_token": "<fim_pad>",
+  "fim_prefix_token": "<fim_prefix>",
+  "fim_rate": "0.5",
+  "fim_split_sample": "None",
+  "fim_spm_rate": "0.5",
+  "fim_suffix_token": "<fim_suffix>",
+  "fine_grained_activation_offloading": "False",
+  "fine_grained_offloading_max_inflight_offloads": "None",
+  "finetune": "False",
+  "first_last_layers_bf16": "False",
+  "flash_decode": "False",
+  "flight_recorder_dump_on_timeout": "True",
+  "flight_recorder_dump_path": "None",
+  "flight_recorder_extra_dump_on_exec": "True",
+  "flight_recorder_include_only_active": "True",
+  "flight_recorder_include_stack_trace": "False",
+  "flight_recorder_trace_buffer_size": "2000",
+  "fp16": "False",
+  "fp16_lm_cross_entropy": "False",
+  "fp32_residual_connection": "False",
+  "fp4": "None",
+  "fp4_param_gather": "False",
+  "fp4_quantizer_factory": "None",
+  "fp4_recipe": "nvfp4",
+  "fp8": "None",
+  "fp8_amax_compute_algo": "most_recent",
+  "fp8_amax_history_len": "1",
+  "fp8_interval": "1",
+  "fp8_margin": "0",
+  "fp8_output_proj": "False",
+  "fp8_param_gather": "False",
+  "fp8_quantizer_factory": "None",
+  "fp8_recipe": "delayed",
+  "fp8_wgrad": "True",
+  "freeze_all_layers": "False",
+  "fsdp_db_use_persist_buf_on_alloc_fail": "False",
+  "fsdp_double_buffer": "False",
+  "fsdp_manual_registration": "False",
+  "ft_num_warmup_iters": "5",
+  "full_validation": "False",
+  "fused_residual_rmsnorm": "False",
+  "global_batch_size": "256",
+  "glu_linear_offset": "0.0",
+  "gpu_sniff_test_interval": "None",
+  "grad_reduce_in_bf16": "False",
+  "gradient_accumulation_fusion": "False",
+  "gradient_reduce_div_fusion": "True",
+  "group_query_attention": "True",
+  "grpo_clamp_eps_lower": "0.01",
+  "grpo_clamp_eps_upper": "0.01",
+  "grpo_entropy_term_weight": "0.0",
+  "grpo_filter_groups_with_same_reward": "False",
+  "grpo_group_size": "2",
+  "grpo_iterations": "2",
+  "grpo_kl_beta": "0.001",
+  "grpo_prompts_per_step": "32",
+  "head_lr_mult": "1.0",
+  "heterogeneous_layers_config_encoded_json": "None",
+  "heterogeneous_layers_config_path": "None",
+  "hidden_dropout": "0.1",
+  "hidden_size": "896",
+  "hierarchical_context_parallel_sizes": "None",
+  "high_priority_a2a_comm_stream": "False",
+  "high_priority_stream_groups": "[]",
+  "hybrid_context_parallel": "False",
+  "hybrid_layer_pattern": "None",
+  "hybrid_override_pattern": "None",
+  "hysteresis": "2",
+  "ict_head_size": "None",
+  "ict_load": "None",
+  "img_h": "224",
+  "img_w": "224",
+  "indexer_batch_size": "128",
+  "indexer_log_interval": "1000",
+  "inference_batch_times_seqlen_threshold": "-1",
+  "inference_coordinator_port": "None",
+  "inference_cuda_graph_all_prefills": "False",
+  "inference_cuda_graph_scope": "InferenceCudaGraphScope.none",
+  "inference_disable_ep_consensus": "False",
+  "inference_disable_triton_nvls_kernels": "False",
+  "inference_dynamic_batching": "False",
+  "inference_dynamic_batching_async_sched_mode": "legacy",
+  "inference_dynamic_batching_block_size": "256",
+  "inference_dynamic_batching_buffer_size_gb": "40.0",
+  "inference_dynamic_batching_cuda_graph_mixed_prefill_count": "16",
+  "inference_dynamic_batching_cuda_graph_sizing_distribution": "exponential",
+  "inference_dynamic_batching_enable_prefix_caching": "False",
+  "inference_dynamic_batching_logprobs_mode": "raw_logprobs",
+  "inference_dynamic_batching_mamba_memory_ratio": "None",
+  "inference_dynamic_batching_max_requests": "None",
+  "inference_dynamic_batching_max_tokens": "None",
+  "inference_dynamic_batching_num_cuda_graphs": "16",
+  "inference_dynamic_batching_paused_buffer_size_gb": "None",
+  "inference_dynamic_batching_prefix_caching_coordinator_policy": "load_balanced",
+  "inference_dynamic_batching_prefix_caching_eviction_policy": "ref_zero",
+  "inference_dynamic_batching_prefix_caching_mamba_gb": "None",
+  "inference_dynamic_batching_prefix_caching_routing_alpha": "0.5",
+  "inference_dynamic_batching_sampling_backend": "torch",
+  "inference_dynamic_batching_track_generated_token_events": "False",
+  "inference_dynamic_batching_track_paused_request_events": "False",
+  "inference_dynamic_batching_unified_memory_level": "0",
+  "inference_fuse_tp_communication": "False",
+  "inference_grouped_gemm_backend": "vllm",
+  "inference_logging_step_interval": "0",
+  "inference_max_requests": "8",
+  "inference_max_seq_length": "2560",
+  "inference_moe_disable_fused_quant_kernels": "False",
+  "inference_moe_token_dispatcher_type": "nvls",
+  "inference_rng_tracker": "False",
+  "inference_shards": "None",
+  "inference_text_gen_server_logging": "False",
+  "inference_use_synchronous_zmq_collectives": "False",
+  "inference_wandb_logging": "False",
+  "init_method_std": "0.02",
+  "init_method_xavier_uniform": "False",
+  "init_model_with_meta_device": "False",
+  "initial_loss_scale": "4294967296",
+  "inprocess_active_world_size": "4",
+  "inprocess_barrier_timeout": "120",
+  "inprocess_completion_timeout": "120",
+  "inprocess_empty_cuda_cache": "False",
+  "inprocess_granularity": "node",
+  "inprocess_hard_timeout": "90",
+  "inprocess_heartbeat_interval": "30",
+  "inprocess_heartbeat_timeout": "60",
+  "inprocess_last_call_wait": "1",
+  "inprocess_max_iterations": "None",
+  "inprocess_monitor_process_interval": "1.0",
+  "inprocess_monitor_thread_interval": "1.0",
+  "inprocess_progress_watchdog_interval": "1.0",
+  "inprocess_restart": "False",
+  "inprocess_soft_timeout": "60",
+  "inprocess_termination_grace_time": "1",
+  "is_hybrid_model": "False",
+  "iter_per_epoch": "1250",
+  "iteration": "0",
+  "iterations_to_skip": "[]",
+  "keep_fp8_transpose_cache": "False",
+  "kitchen_attention_backend": "sdpa",
+  "kv_channels": "64",
+  "kv_lora_rank": "32",
+  "langrl_env_config": "None",
+  "layernorm_epsilon": "1e-05",
+  "layernorm_zero_centered_gamma": "False",
+  "lazy_mpu_init": "False",
+  "linear_attention_freq": "None",
+  "linear_conv_kernel_dim": "4",
+  "linear_key_head_dim": "128",
+  "linear_num_key_heads": "16",
+  "linear_num_value_heads": "32",
+  "linear_value_head_dim": "128",
+  "lion_beta1": "0.95",
+  "lion_beta2": "0.98",
+  "load": "None",
+  "load_main_params_from_ckpt": "False",
+  "local_rank": "3",
+  "log_device_memory_used": "False",
+  "log_energy": "False",
+  "log_interval": "10",
+  "log_loss_scale_to_tensorboard": "True",
+  "log_max_attention_logit": "False",
+  "log_memory_interval": "None",
+  "log_memory_to_tensorboard": "False",
+  "log_num_zeros_in_grad": "False",
+  "log_params_norm": "False",
+  "log_progress": "False",
+  "log_straggler": "False",
+  "log_throughput": "True",
+  "log_timers_to_tensorboard": "False",
+  "log_validation_ppl_to_tensorboard": "False",
+  "log_world_size_to_tensorboard": "False",
+  "logging_level": "None",
+  "logits_load_decode_threads": "4",
+  "logits_load_dir": "None",
+  "logits_load_ignore_errors": "False",
+  "logits_load_kd_loss_alpha": "1.0",
+  "logits_load_msc_prefetch_depth": "2",
+  "logits_load_prefetch_factor": "3",
+  "logits_save_dir": "None",
+  "logits_save_dtype": "fp16",
+  "logits_save_top_k": "None",
+  "logits_save_top_p": "None",
+  "logits_save_top_p_min_k": "1",
+  "loss_scale": "None",
+  "loss_scale_window": "1000",
+  "lr": "1e-05",
+  "lr_decay_iters": "2000",
+  "lr_decay_samples": "None",
+  "lr_decay_style": "cosine",
+  "lr_warmup_fraction": "None",
+  "lr_warmup_init": "0.0",
+  "lr_warmup_iters": "50",
+  "lr_warmup_samples": "0",
+  "lr_wsd_decay_iters": "None",
+  "lr_wsd_decay_samples": "None",
+  "lr_wsd_decay_style": "exponential",
+  "main_grads_dtype": "torch.float32",
+  "main_params_dtype": "torch.float32",
+  "make_vocab_size_divisible_by": "128",
+  "mamba_head_dim": "64",
+  "mamba_inference_conv_states_dtype": "torch.bfloat16",
+  "mamba_inference_ssm_states_dtype": "torch.bfloat16",
+  "mamba_num_groups": "8",
+  "mamba_num_heads": "None",
+  "mamba_state_dim": "128",
+  "mamba_training_ssm_states_dtype": "None",
+  "manual_gc": "False",
+  "manual_gc_eval": "True",
+  "manual_gc_interval": "0",
+  "mask_factor": "1.0",
+  "mask_prob": "0.15",
+  "mask_type": "random",
+  "masked_softmax_fusion": "True",
+  "max_position_embeddings": "32768",
+  "max_seqlen_per_dp_cp_rank": "None",
+  "max_tokens_to_oom": "12000",
+  "megatron_fsdp_enable_fine_grained_param_gather": "False",
+  "megatron_fsdp_grad_comm_dtype": "None",
+  "megatron_fsdp_main_grads_dtype": "None",
+  "megatron_fsdp_main_params_dtype": "torch.float32",
+  "megatron_fsdp_max_pool_double_buffer": "False",
+  "memory_snapshot_path": "snapshot.pickle",
+  "merge_file": "None",
+  "metadata_path": "None",
+  "micro_batch_size": "16",
+  "microbatch_group_size_per_vp_stage": "None",
+  "mid_level_dataset_surplus": "0.005",
+  "min_loss_scale": "1.0",
+  "min_lr": "1e-06",
+  "min_offloaded_tensor_size": "1048576",
+  "mla_down_proj_fusion": "False",
+  "mlp_chunks_for_prefill": "1",
+  "mlp_chunks_for_training": "1",
+  "mmap_bin_files": "True",
+  "mock_data": "False",
+  "model_type": "ModelType.encoder_or_decoder",
+  "moe_apply_probs_on_input": "False",
+  "moe_aux_loss_coeff": "0.0",
+  "moe_deepep_num_sms": "None",
+  "moe_enable_deepep": "False",
+  "moe_enable_routing_replay": "False",
+  "moe_expert_capacity_factor": "None",
+  "moe_expert_rank_capacity_factor": "None",
+  "moe_ffn_hidden_size": "None",
+  "moe_flex_dispatcher_backend": "deepep",
+  "moe_flex_dispatcher_num_sms": "None",
+  "moe_grouped_gemm": "False",
+  "moe_hybridep_num_blocks_permute": "None",
+  "moe_hybridep_num_blocks_unpermute": "None",
+  "moe_hybridep_num_sms": "None",
+  "moe_hybridep_num_sms_preprocessing": "108",
+  "moe_input_jitter_eps": "None",
+  "moe_latent_size": "None",
+  "moe_layer_freq": "1",
+  "moe_layer_recompute": "False",
+  "moe_mlp_glu_interleave_size": "None",
+  "moe_ncclep_static_shape": "False",
+  "moe_ncclep_use_symm_mem": "False",
+  "moe_pad_expert_input_to_capacity": "False",
+  "moe_pad_experts_for_cuda_graph_inference": "False",
+  "moe_paged_stash": "False",
+  "moe_paged_stash_buffer_size_factor_cpu": "0.0",
+  "moe_paged_stash_buffer_size_factor_cuda": "1.1",
+  "moe_paged_stash_page_size": "64",
+  "moe_per_layer_logging": "False",
+  "moe_permute_fusion": "False",
+  "moe_permute_fusion_into_hybridep": "False",
+  "moe_router_bias_update_rate": "0.001",
+  "moe_router_dtype": "None",
+  "moe_router_enable_expert_bias": "False",
+  "moe_router_force_biased": "None",
+  "moe_router_force_load_balancing": "False",
+  "moe_router_fusion": "False",
+  "moe_router_group_topk": "None",
+  "moe_router_load_balancing_type": "aux_loss",
+  "moe_router_num_groups": "None",
+  "moe_router_padding_for_fp8": "False",
+  "moe_router_padding_for_quantization": "False",
+  "moe_router_pre_softmax": "False",
+  "moe_router_quantile_balancing_ema": "0.0",
+  "moe_router_score_function": "softmax",
+  "moe_router_topk": "2",
+  "moe_router_topk_scaling_factor": "None",
+  "moe_routing_trace_capture_hidden_states": "False",
+  "moe_routing_trace_capture_logits": "False",
+  "moe_routing_trace_dump_weights": "False",
+  "moe_routing_trace_max_training_iters": "None",
+  "moe_routing_trace_path": "None",
+  "moe_shared_expert_gate": "False",
+  "moe_shared_expert_glu_interleave_size": "None",
+  "moe_shared_expert_intermediate_size": "None",
+  "moe_shared_expert_overlap": "False",
+  "moe_single_grouped_bias": "False",
+  "moe_single_grouped_weight": "False",
+  "moe_token_dispatcher_type": "allgather",
+  "moe_token_drop_policy": "probs",
+  "moe_upcycling_granularity": "1",
+  "moe_use_upcycling": "False",
+  "moe_z_loss_coeff": "None",
+  "mrope_section": "None",
+  "mscale": "1.0",
+  "mscale_all_dim": "0.0",
+  "mtp_detach_heads": "False",
+  "mtp_hybrid_override_pattern": "None",
+  "mtp_loss_scaling_factor": "0.1",
+  "mtp_num_layers": "None",
+  "mtp_standalone": "False",
+  "mtp_use_repeated_layer": "False",
+  "multi_latent_attention": "False",
+  "multiple_validation_sets": "False",
+  "muon_coefficient_type": "quintic",
+  "muon_extra_scale_factor": "1.0",
+  "muon_fp32_matmul_prec": "medium",
+  "muon_momentum": "0.9",
+  "muon_nesterov": "False",
+  "muon_num_ns_steps": "5",
+  "muon_scalar_optimizer": "adam",
+  "muon_scale_mode": "spectral",
+  "muon_split_qkv": "True",
+  "muon_tp_mode": "blockwise",
+  "mup_attn_scale_power": "1.0",
+  "mup_base_head_dim": "None",
+  "mup_base_hidden_size": "None",
+  "mup_embedding_mult": "1.0",
+  "mup_output_mult": "1.0",
+  "mup_width_mult": "1.0",
+  "nccl_all_reduce_for_prefill": "False",
+  "nccl_communicator_config_path": "None",
+  "nccl_ub": "False",
+  "no_load_optim": "None",
+  "no_load_rng": "None",
+  "no_persist_layer_norm": "False",
+  "no_rope_freq": "None",
+  "no_save_optim": "None",
+  "no_save_rng": "None",
+  "no_weight_decay_cond_type": "None",
+  "non_persistent_ckpt_type": "None",
+  "non_persistent_global_ckpt_dir": "None",
+  "non_persistent_local_ckpt_algo": "fully_parallel",
+  "non_persistent_local_ckpt_dir": "None",
+  "non_persistent_save_interval": "None",
+  "normalization": "RMSNorm",
+  "null_tokenizer_eod_id": "None",
+  "null_tokenizer_pad_id": "-1",
+  "num_attention_heads": "14",
+  "num_channels": "3",
+  "num_classes": "1000",
+  "num_dataset_builder_threads": "1",
+  "num_distributed_optimizer_instances": "1",
+  "num_experts": "None",
+  "num_floating_point_operations_so_far": "0",
+  "num_layers": "24",
+  "num_layers_at_end_in_bf16": "1",
+  "num_layers_at_start_in_bf16": "1",
+  "num_layers_per_virtual_pipeline_stage": "None",
+  "num_query_groups": "2",
+  "num_speculative_tokens": "0",
+  "num_virtual_stages_per_pipeline_rank": "None",
+  "num_workers": "6",
+  "nvtx_ranges": "False",
+  "object_storage_cache_path": "None",
+  "offload_modules": "[]",
+  "omni_audio_index": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/data/unist_clean_v1/audio_index_clean_v1",
+  "omni_audio_root": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/data/unist_omni_v1/speech",
+  "omni_no_recompute": "False",
+  "omni_parquet_root": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/data/raw/UniST",
+  "omni_seed": "20261021",
+  "one_logger_async": "False",
+  "one_logger_project": "megatron-lm",
+  "one_logger_run_name": "None",
+  "onnx_safe": "None",
+  "openai_gelu": "False",
+  "optimizer": "adam",
+  "optimizer_cpu_offload": "False",
+  "optimizer_cuda_graph": "False",
+  "optimizer_offload_fraction": "1.0",
+  "outer_dp_sharding_strategy": "no_shard",
+  "output_bert_embeddings": "False",
+  "overlap_cpu_optimizer_d2h_h2d": "False",
+  "overlap_dispatch_backward_with_experts_wgrad": "False",
+  "overlap_grad_reduce": "False",
+  "overlap_moe_expert_parallel_comm": "False",
+  "overlap_p2p_comm": "False",
+  "overlap_p2p_comm_warmup_flush": "False",
+  "overlap_param_gather": "False",
+  "overlap_param_gather_with_optimizer_step": "False",
+  "override_ckpt_iteration": "None",
+  "override_opt_param_scheduler": "False",
+  "pad_vocab_size": "True",
+  "padded_vocab_size": "8448",
+  "params_dtype": "torch.bfloat16",
+  "patch_dim": "16",
+  "per_dataset_sequences_path": "None",
+  "per_split_data_args_path": "None",
+  "perform_initialization": "True",
+  "perform_rl_step": "False",
+  "phase_transition_iterations": "None",
+  "pin_cpu_grads": "True",
+  "pin_cpu_params": "True",
+  "pipeline_model_parallel_comm_backend": "None",
+  "pipeline_model_parallel_layout": "None",
+  "pipeline_model_parallel_size": "1",
+  "position_embedding_type": "rope",
+  "pretrained_checkpoint": "None",
+  "profile": "False",
+  "profile_ranks": "[]",
+  "profile_step_end": "12",
+  "profile_step_start": "10",
+  "pytorch_profiler_collect_callstack": "False",
+  "pytorch_profiler_collect_chakra": "False",
+  "pytorch_profiler_collect_shapes": "False",
+  "q_lora_rank": "None",
+  "qk_clip": "False",
+  "qk_clip_alpha": "0.5",
+  "qk_clip_threshold": "100",
+  "qk_head_dim": "128",
+  "qk_l2_norm": "False",
+  "qk_layernorm": "False",
+  "qk_pos_emb_head_dim": "64",
+  "query_in_block_prob": "0.1",
+  "quick_geglu": "False",
+  "qwen3_path": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/pretrained_models/Qwen3-Omni-30B-A3B-Instruct",
+  "rampup_batch_size": "None",
+  "rank": "3",
+  "recompute_granularity": "None",
+  "recompute_method": "None",
+  "recompute_modules": "None",
+  "recompute_num_layers": "None",
+  "record_memory_history": "False",
+  "record_shapes": "False",
+  "refit_method": "gloo",
+  "relative_attention_max_distance": "128",
+  "relative_attention_num_buckets": "32",
+  "replication": "False",
+  "replication_factor": "2",
+  "replication_jump": "None",
+  "rerun_mode": "validate_results",
+  "reset_attention_mask": "False",
+  "reset_position_ids": "False",
+  "result_rejected_tracker_filename": "None",
+  "retriever_report_topk_accuracies": "[]",
+  "retriever_score_scaling": "False",
+  "reuse_grad_buf_for_mxfp8_param_ag": "False",
+  "rl_consumption_granularity": "B",
+  "rl_default_temperature": "1.0",
+  "rl_default_top_k": "-1",
+  "rl_default_top_p": "0",
+  "rl_generation_lag": "0",
+  "rl_importance_sampling_truncation_coef": "None",
+  "rl_inference_expert_model_parallel_size": "None",
+  "rl_inference_expert_tensor_model_parallel_size": "None",
+  "rl_inference_logprobs_is_correction": "False",
+  "rl_inference_model_unified_memory_level": "0",
+  "rl_inference_parsers": "[]",
+  "rl_inference_pipeline_model_parallel_size": "None",
+  "rl_inference_tensor_model_parallel_size": "None",
+  "rl_kv_cache_management_mode": "persist",
+  "rl_offload_inference_model_weights_when_idle": "False",
+  "rl_offload_optimizer_during_inference": "False",
+  "rl_partial_rollouts": "False",
+  "rl_persist_cuda_graphs": "False",
+  "rl_profile": "False",
+  "rl_profile_dir": "None",
+  "rl_prompts_per_eval": "32",
+  "rl_sequence_packing_algo": "fifo",
+  "rl_sequence_packing_max_sequences_per_bin": "50",
+  "rl_skip_bos_token": "False",
+  "rl_submission_granularity": "B",
+  "rl_training_cuda_graphs": "False",
+  "rl_use_sequence_packing": "False",
+  "rl_verify_model_weights_swap": "False",
+  "rope_scaling_factor": "8.0",
+  "rope_type": "None",
+  "rotary_base": "1000000",
+  "rotary_interleaved": "False",
+  "rotary_percent": "1.0",
+  "rotary_scaling_factor": "1.0",
+  "rotary_seq_len_interpolation_factor": "None",
+  "run_workload_inspector_server": "False",
+  "sample_rate": "1.0",
+  "save": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/checkpoints/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z",
+  "save_activations_interval": "None",
+  "save_dgrads_interval": "None",
+  "save_interval": "500",
+  "save_params_interval": "None",
+  "save_retain_interval": "None",
+  "save_tokens_per_expert_interval": "None",
+  "save_wgrads_interval": "None",
+  "seed": "20261021",
+  "seq_length": "640",
+  "sequence_parallel": "False",
+  "sft": "False",
+  "sft_tokenizer_prompt_format": "nemotron-h-aligned",
+  "sgd_momentum": "0.9",
+  "sharp_enabled_group": "None",
+  "short_seq_prob": "0.1",
+  "si_anchor_cmn_mult": "2.0",
+  "si_block_speed": "True",
+  "si_close_weight": "3.0",
+  "si_delta_ms": "200",
+  "si_holdback": "12",
+  "si_index": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/data/unist_simul_train_v2",
+  "si_init_wait_from_end": "False",
+  "si_m_max": "6",
+  "si_read_cap": "0.25",
+  "si_share": "0.7",
+  "si_w_anchor": "0.5",
+  "si_w_future": "0.5",
+  "si_word_min": "1,2,3",
+  "si_word_share": "0.5",
+  "si_word_windows": "1,2,3",
+  "skip_train": "False",
+  "skipped_train_samples": "0",
+  "softmax_type": "vanilla",
+  "spec": "None",
+  "special_tokens": "None",
+  "split": "None",
+  "squared_relu": "False",
+  "start_eval_at_iter": "None",
+  "start_weight_decay": "0.01",
+  "step_batch_size_schedule": "None",
+  "straggler_ctrlr_port": "65535",
+  "straggler_minmax_count": "1",
+  "strict_fsdp_dtensor_load": "True",
+  "suggested_communication_unit_size": "None",
+  "swiglu": "True",
+  "swin_backbone_type": "tiny",
+  "symmetric_ar_type": "None",
+  "te_precision_config_file": "None",
+  "te_rng_tracker": "False",
+  "teacher_path": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/eval_outputs/uniss_qwen3_omni_v1/e2_clean1_kl05_teacher_20261021T095400Z/full_iter2000_natclip_loop8_min30/export/uniss",
+  "tensor_model_parallel_size": "1",
+  "tensorboard_dir": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/runs/uniss_qwen3_omni_v1/si_t1c_20261021T181440Z",
+  "tensorboard_log_interval": "1",
+  "tensorboard_queue_size": "1000",
+  "test_data_path": "None",
+  "test_mode": "False",
+  "tiktoken_num_special_tokens": "1000",
+  "tiktoken_pattern": "None",
+  "timing_log_level": "0",
+  "timing_log_option": "minmax",
+  "titles_data_path": "None",
+  "tokenizer_hf_no_include_special_tokens": "False",
+  "tokenizer_hf_no_use_fast": "False",
+  "tokenizer_model": "None",
+  "tokenizer_sentencepiece_ignore_extra_whitespaces": "True",
+  "tokenizer_sentencepiece_legacy": "False",
+  "tokenizer_type": "NullTokenizer",
+  "torch_fsdp2_reshard_after_forward": "True",
+  "tp_comm_bootstrap_backend": "nccl",
+  "tp_comm_bulk_dgrad": "True",
+  "tp_comm_bulk_wgrad": "True",
+  "tp_comm_overlap": "False",
+  "tp_comm_overlap_ag": "True",
+  "tp_comm_overlap_cfg": "None",
+  "tp_comm_overlap_rs": "True",
+  "tp_comm_overlap_rs_dgrad": "False",
+  "tp_comm_split_ag": "True",
+  "tp_comm_split_rs": "True",
+  "train_data_path": "None",
+  "train_iters": "2000",
+  "train_samples": "None",
+  "train_sync_interval": "None",
+  "transformer_impl": "transformer_engine",
+  "transformer_pipeline_model_parallel_size": "1",
+  "trust_remote_code": "False",
+  "uniss_path": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/eval_outputs/uniss_qwen3_omni_v1/si_t1b_20261021T164343Z/probe_iter0001000/export/uniss",
+  "untie_embeddings_and_output_weights": "False",
+  "use_checkpoint_args": "False",
+  "use_checkpoint_opt_param_scheduler": "False",
+  "use_cpu_initialization": "None",
+  "use_dist_ckpt": "True",
+  "use_dist_ckpt_deprecated": "False",
+  "use_distributed_optimizer": "True",
+  "use_flash_attn": "False",
+  "use_fused_weighted_squared_relu": "False",
+  "use_gloo_process_groups": "True",
+  "use_grouped_gemm_for_dense_mlp": "False",
+  "use_grouped_gemm_for_shared_expert": "False",
+  "use_kitchen_attention": "False",
+  "use_layer_wise_distributed_optimizer": "False",
+  "use_layer_wise_param_layout": "True",
+  "use_legacy_static_engine": "False",
+  "use_mamba_mem_eff_path": "True",
+  "use_megatron_fsdp": "False",
+  "use_mp_args_from_checkpoint_args": "False",
+  "use_mup": "False",
+  "use_one_sent_docs": "False",
+  "use_persistent_ckpt_worker": "False",
+  "use_precision_aware_optimizer": "False",
+  "use_pytorch_profiler": "False",
+  "use_ring_exchange_p2p": "False",
+  "use_rope_scaling": "False",
+  "use_rotary_position_embeddings": "False",
+  "use_sharp": "False",
+  "use_te_activation_func": "False",
+  "use_tokenizer_model_from_checkpoint_args": "True",
+  "use_torch_fsdp2": "False",
+  "use_torch_optimizer_for_cpu_offload": "False",
+  "use_tp_pp_dp_mapping": "False",
+  "use_transformer_engine_op_fuser": "False",
+  "v_head_dim": "128",
+  "valid_data_path": "None",
+  "validation_set_names": "None",
+  "variable_seq_lengths": "False",
+  "verify_integrity": "False",
+  "virtual_pipeline_model_parallel_size": "None",
+  "vision_backbone_type": "vit",
+  "vision_pretraining": "False",
+  "vision_pretraining_type": "classify",
+  "vocab_extra_ids": "0",
+  "vocab_file": "None",
+  "vocab_size": "8448",
+  "wandb_entity": "None",
+  "wandb_exp_name": "None",
+  "wandb_project": "None",
+  "wandb_save_dir": "None",
+  "weight_decay": "0.01",
+  "weight_decay_incr_style": "constant",
+  "wgrad_deferral_limit": "0",
+  "window_attn_skip_freq": "None",
+  "window_size": "None",
+  "world_size": "4",
+  "yaml_cfg": "None",
+  "yarn_beta_fast": "None",
+  "yarn_beta_slow": "None",
+  "yarn_correction_range_round_to_int": "None",
+  "yarn_original_max_position_embeddings": "None"
+ },
+ "run": "si_t1c_20261021T181440Z",
+ "scalars": {
+  "learning-rate": [
+   [
+    1,
+    2.0000000233721948e-07
+   ],
+   [
+    2,
+    4.0000000467443897e-07
+   ],
+   [
+    3,
+    6.000000212225132e-07
+   ],
+   [
+    4,
+    8.000000093488779e-07
+   ],
+   [
+    5,
+    9.999999974752427e-07
+   ],
+   [
+    6,
+    1.2000000424450263e-06
+   ],
+   [
+    7,
+    1.3999999737279722e-06
+   ],
+   [
+    8,
+    1.6000000186977559e-06
+   ],
+   [
+    9,
+    1.7999999499807018e-06
+   ],
+   [
+    10,
+    1.9999999949504854e-06
+   ],
+   [
+    11,
+    2.1999999262334313e-06
+   ],
+   [
+    12,
+    2.4000000848900527e-06
+   ],
+   [
+    13,
+    2.6000000161729986e-06
+   ],
+   [
+    14,
+    2.7999999474559445e-06
+   ],
+   [
+    15,
+    3.000000106112566e-06
+   ],
+   [
+    16,
+    3.2000000373955118e-06
+   ],
+   [
+    17,
+    3.3999999686784577e-06
+   ],
+   [
+    18,
+    3.5999998999614036e-06
+   ],
+   [
+    19,
+    3.800000058618025e-06
+   ],
+   [
+    20,
+    3.999999989900971e-06
+   ],
+   [
+    21,
+    4.200000148557592e-06
+   ],
+   [
+    22,
+    4.399999852466863e-06
+   ],
+   [
+    23,
+    4.600000011123484e-06
+   ],
+   [
+    24,
+    4.800000169780105e-06
+   ],
+   [
+    25,
+    4.999999873689376e-06
+   ],
+   [
+    26,
+    5.200000032345997e-06
+   ],
+   [
+    27,
+    5.4000001910026185e-06
+   ],
+   [
+    28,
+    5.599999894911889e-06
+   ],
+   [
+    29,
+    5.80000005356851e-06
+   ],
+   [
+    30,
+    6.000000212225132e-06
+   ],
+   [
+    31,
+    6.199999916134402e-06
+   ],
+   [
+    32,
+    6.4000000747910235e-06
+   ],
+   [
+    33,
+    6.599999778700294e-06
+   ],
+   [
+    34,
+    6.799999937356915e-06
+   ],
+   [
+    35,
+    7.000000096013537e-06
+   ],
+   [
+    36,
+    7.199999799922807e-06
+   ],
+   [
+    37,
+    7.3999999585794285e-06
+   ],
+   [
+    38,
+    7.60000011723605e-06
+   ],
+   [
+    39,
+    7.800000275892671e-06
+   ],
+   [
+    40,
+    7.999999979801942e-06
+   ],
+   [
+    41,
+    8.199999683711212e-06
+   ],
+   [
+    42,
+    8.400000297115184e-06
+   ],
+   [
+    43,
+    8.600000001024455e-06
+   ],
+   [
+    44,
+    8.799999704933725e-06
+   ],
+   [
+    45,
+    9.000000318337698e-06
+   ],
+   [
+    46,
+    9.200000022246968e-06
+   ],
+   [
+    47,
+    9.399999726156238e-06
+   ],
+   [
+    48,
+    9.60000033956021e-06
+   ],
+   [
+    49,
+    9.800000043469481e-06
+   ],
+   [
+    50,
+    9.999999747378752e-06
+   ],
+   [
+    51,
+    9.999994290410541e-06
+   ],
+   [
+    52,
+    9.999977010011207e-06
+   ],
+   [
+    53,
+    9.999946996686049e-06
+   ],
+   [
+    54,
+    9.99990697891917e-06
+   ],
+   [
+    55,
+    9.999854228226468e-06
+   ],
+   [
+    56,
+    9.999789654102642e-06
+   ],
+   [
+    57,
+    9.999714166042395e-06
+   ],
+   [
+    58,
+    9.999625945056323e-06
+   ],
+   [
+    59,
+    9.99952681013383e-06
+   ],
+   [
+    60,
+    9.999415851780213e-06
+   ],
+   [
+    61,
+    9.999293069995474e-06
+   ],
+   [
+    62,
+    9.999159374274313e-06
+   ],
+   [
+    63,
+    9.999012945627328e-06
+   ],
+   [
+    64,
+    9.998855603043921e-06
+   ],
+   [
+    65,
+    9.998686437029392e-06
+   ],
+   [
+    66,
+    9.998505447583739e-06
+   ],
+   [
+    67,
+    9.998312634706963e-06
+   ],
+   [
+    68,
+    9.998107998399064e-06
+   ],
+   [
+    69,
+    9.997891538660042e-06
+   ],
+   [
+    70,
+    9.997664164984599e-06
+   ],
+   [
+    71,
+    9.997424967878032e-06
+   ],
+   [
+    72,
+    9.997173947340343e-06
+   ],
+   [
+    73,
+    9.99691110337153e-06
+   ],
+   [
+    74,
+    9.996636435971595e-06
+   ],
+   [
+    75,
+    9.996350854635239e-06
+   ],
+   [
+    76,
+    9.996052540373057e-06
+   ],
+   [
+    77,
+    9.995743312174454e-06
+   ],
+   [
+    78,
+    9.995422260544728e-06
+   ],
+   [
+    79,
+    9.99508938548388e-06
+   ],
+   [
+    80,
+    9.994744686991908e-06
+   ],
+   [
+    81,
+    9.994389074563514e-06
+   ],
+   [
+    82,
+    9.994020729209296e-06
+   ],
+   [
+    83,
+    9.993641469918657e-06
+   ],
+   [
+    84,
+    9.993250387196895e-06
+   ],
+   [
+    85,
+    9.99284748104401e-06
+   ],
+   [
+    86,
+    9.992433660954703e-06
+   ],
+   [
+    87,
+    9.992007107939571e-06
+   ],
+   [
+    88,
+    9.991569640988018e-06
+   ],
+   [
+    89,
+    9.991120350605343e-06
+   ],
+   [
+    90,
+    9.990659236791544e-06
+   ],
+   [
+    91,
+    9.990186299546622e-06
+   ],
+   [
+    92,
+    9.989702448365279e-06
+   ],
+   [
+    93,
+    9.98920586425811e-06
+   ],
+   [
+    94,
+    9.988698366214521e-06
+   ],
+   [
+    95,
+    9.988179044739809e-06
+   ],
+   [
+    96,
+    9.987647899833973e-06
+   ],
+   [
+    97,
+    9.987105840991717e-06
+   ],
+   [
+    98,
+    9.986551049223635e-06
+   ],
+   [
+    99,
+    9.985985343519133e-06
+   ],
+   [
+    100,
+    9.985407814383507e-06
+   ]
+  ],
+  "loss": [
+   [
+    1,
+    4.029261589050293
+   ],
+   [
+    2,
+    3.9432625770568848
+   ],
+   [
+    3,
+    4.030440807342529
+   ],
+   [
+    4,
+    3.9586572647094727
+   ],
+   [
+    5,
+    3.9623143672943115
+   ],
+   [
+    6,
+    3.9577317237854004
+   ],
+   [
+    7,
+    3.8129913806915283
+   ],
+   [
+    8,
+    3.783651828765869
+   ],
+   [
+    9,
+    4.002652168273926
+   ],
+   [
+    10,
+    3.810516834259033
+   ],
+   [
+    11,
+    3.963749647140503
+   ],
+   [
+    12,
+    4.045244216918945
+   ],
+   [
+    13,
+    3.9110937118530273
+   ],
+   [
+    14,
+    3.7969517707824707
+   ],
+   [
+    15,
+    3.9628939628601074
+   ],
+   [
+    16,
+    3.931008815765381
+   ],
+   [
+    17,
+    3.831177234649658
+   ],
+   [
+    18,
+    3.9409706592559814
+   ],
+   [
+    19,
+    3.9472451210021973
+   ],
+   [
+    20,
+    3.9499802589416504
+   ],
+   [
+    21,
+    3.900521755218506
+   ],
+   [
+    22,
+    3.9442901611328125
+   ],
+   [
+    23,
+    3.922515869140625
+   ],
+   [
+    24,
+    3.783562183380127
+   ],
+   [
+    25,
+    3.9059317111968994
+   ],
+   [
+    26,
+    3.9824957847595215
+   ],
+   [
+    27,
+    3.884214162826538
+   ],
+   [
+    28,
+    3.8656721115112305
+   ],
+   [
+    29,
+    3.9521450996398926
+   ],
+   [
+    30,
+    3.929572582244873
+   ],
+   [
+    31,
+    3.92496657371521
+   ],
+   [
+    32,
+    3.849931240081787
+   ],
+   [
+    33,
+    3.9733715057373047
+   ],
+   [
+    34,
+    3.8559188842773438
+   ],
+   [
+    35,
+    3.93595027923584
+   ],
+   [
+    36,
+    3.8950257301330566
+   ],
+   [
+    37,
+    3.8532114028930664
+   ],
+   [
+    38,
+    3.891556978225708
+   ],
+   [
+    39,
+    3.791555166244507
+   ],
+   [
+    40,
+    3.7902636528015137
+   ],
+   [
+    41,
+    3.886457920074463
+   ],
+   [
+    42,
+    3.9381155967712402
+   ],
+   [
+    43,
+    3.91078782081604
+   ],
+   [
+    44,
+    3.85917592048645
+   ],
+   [
+    45,
+    3.8753883838653564
+   ],
+   [
+    46,
+    3.7822039127349854
+   ],
+   [
+    47,
+    3.9182868003845215
+   ],
+   [
+    48,
+    3.8340225219726562
+   ],
+   [
+    49,
+    3.8744049072265625
+   ],
+   [
+    50,
+    3.8851516246795654
+   ],
+   [
+    51,
+    3.753434419631958
+   ],
+   [
+    52,
+    3.898003578186035
+   ],
+   [
+    53,
+    3.84206485748291
+   ],
+   [
+    54,
+    3.870572566986084
+   ],
+   [
+    55,
+    3.8927817344665527
+   ],
+   [
+    56,
+    3.874748945236206
+   ],
+   [
+    57,
+    3.8457305431365967
+   ],
+   [
+    58,
+    3.8904237747192383
+   ],
+   [
+    59,
+    3.885317802429199
+   ],
+   [
+    60,
+    3.8743276596069336
+   ],
+   [
+    61,
+    3.8700613975524902
+   ],
+   [
+    62,
+    3.832162380218506
+   ],
+   [
+    63,
+    3.869743824005127
+   ],
+   [
+    64,
+    3.860867977142334
+   ],
+   [
+    65,
+    3.887214422225952
+   ],
+   [
+    66,
+    3.8233225345611572
+   ],
+   [
+    67,
+    3.8425073623657227
+   ],
+   [
+    68,
+    3.8926520347595215
+   ],
+   [
+    69,
+    3.8725075721740723
+   ],
+   [
+    70,
+    3.9118504524230957
+   ],
+   [
+    71,
+    3.8895251750946045
+   ],
+   [
+    72,
+    3.897308111190796
+   ],
+   [
+    73,
+    3.9101994037628174
+   ],
+   [
+    74,
+    3.840888261795044
+   ],
+   [
+    75,
+    3.9190149307250977
+   ],
+   [
+    76,
+    3.893810272216797
+   ],
+   [
+    77,
+    3.814831018447876
+   ],
+   [
+    78,
+    3.9327950477600098
+   ],
+   [
+    79,
+    3.920701503753662
+   ],
+   [
+    80,
+    3.8278958797454834
+   ],
+   [
+    81,
+    3.8991551399230957
+   ],
+   [
+    82,
+    3.7757911682128906
+   ],
+   [
+    83,
+    3.8061976432800293
+   ],
+   [
+    84,
+    3.8391315937042236
+   ],
+   [
+    85,
+    3.932687997817993
+   ],
+   [
+    86,
+    3.897712230682373
+   ],
+   [
+    87,
+    3.7858314514160156
+   ],
+   [
+    88,
+    3.893561840057373
+   ],
+   [
+    89,
+    3.920076608657837
+   ],
+   [
+    90,
+    3.909778118133545
+   ],
+   [
+    91,
+    3.761059284210205
+   ],
+   [
+    92,
+    3.884770154953003
+   ],
+   [
+    93,
+    3.8794026374816895
+   ],
+   [
+    94,
+    3.796877861022949
+   ],
+   [
+    95,
+    3.822072744369507
+   ],
+   [
+    96,
+    3.8338282108306885
+   ],
+   [
+    97,
+    3.822106122970581
+   ],
+   [
+    98,
+    3.8659844398498535
+   ],
+   [
+    99,
+    3.8330695629119873
+   ],
+   [
+    100,
+    3.872375011444092
+   ]
+  ]
+ }
+}

@@ -1,0 +1,2752 @@
+{
+ "event_file_pid": "1684110",
+ "megatron_args": {
+  "_is_global_batch_size_explicitly_specified": "True",
+  "account_for_embedding_in_pipeline_split": "False",
+  "account_for_loss_in_pipeline_split": "False",
+  "accumulate_allreduce_grads_in_fp32": "True",
+  "activation_func_clamp_value": "None",
+  "activation_offload_fraction": "1.0",
+  "adam_beta1": "0.9",
+  "adam_beta2": "0.95",
+  "adam_eps": "1e-08",
+  "add_bias_linear": "False",
+  "add_position_embedding": "True",
+  "add_qkv_bias": "True",
+  "adlr_autoresume": "False",
+  "adlr_autoresume_interval": "1000",
+  "align_grad_reduce": "True",
+  "align_param_gather": "False",
+  "allow_ambiguous_pad_tokens": "False",
+  "app_tag_run_name": "None",
+  "app_tag_run_version": "0.0.0",
+  "apply_query_key_layer_scaling": "False",
+  "apply_residual_connection_post_layernorm": "False",
+  "apply_rope_fusion": "True",
+  "apply_wd_to_qk_layernorm": "False",
+  "async_ckpt_cpu_priority": "10",
+  "async_ckpt_io_priority": "3",
+  "async_ckpt_use_cpu_shm": "False",
+  "async_save": "False",
+  "async_strategy": "mcore",
+  "attention_backend": "AttnBackend.auto",
+  "attention_dropout": "0.1",
+  "attention_output_gate": "False",
+  "attention_softmax_in_fp32": "False",
+  "auto_detect_ckpt_format": "False",
+  "barrier_with_L1_time": "True",
+  "batch_invariant_mode": "False",
+  "bert_binary_head": "True",
+  "bert_embedder_type": "megatron",
+  "bert_load": "None",
+  "bf16": "True",
+  "bias_dropout_fusion": "True",
+  "bias_gelu_fusion": "False",
+  "bias_swiglu_fusion": "True",
+  "biencoder_projection_dim": "0",
+  "biencoder_shared_query_context_model": "False",
+  "block_data_path": "None",
+  "cache_mla_latents": "False",
+  "calc_ft_timeouts": "False",
+  "calculate_per_token_loss": "False",
+  "chat_template": "None",
+  "check_for_large_grads": "False",
+  "check_for_nan_in_loss_and_grad": "True",
+  "check_for_spiky_loss": "False",
+  "check_weight_hash_across_dp_replicas_interval": "None",
+  "ckpt_assume_constant_structure": "False",
+  "ckpt_convert_format": "None",
+  "ckpt_convert_save": "None",
+  "ckpt_convert_update_legacy_dist_opt_format": "False",
+  "ckpt_format": "torch_dist",
+  "ckpt_fully_parallel_load": "False",
+  "ckpt_fully_parallel_load_exchange_algo": "broadcast",
+  "ckpt_fully_parallel_load_process_group": "dp",
+  "ckpt_fully_parallel_save": "True",
+  "ckpt_fully_parallel_save_deprecated": "False",
+  "ckpt_fully_parallel_save_process_group": "dp",
+  "ckpt_load_validate_sharding_integrity": "True",
+  "ckpt_step": "None",
+  "classes_fraction": "1.0",
+  "clip_grad": "1.0",
+  "clone_scatter_output_in_embedding": "True",
+  "config_logger_dir": "",
+  "consumed_train_samples": "0",
+  "consumed_valid_samples": "0",
+  "context_parallel_size": "1",
+  "cp_comm_type": "['p2p']",
+  "cpu_offloading_num_layers": "0",
+  "cpu_offloading_retain_pinned_cpu_buffers": "False",
+  "create_all_gather_group": "False",
+  "create_attention_mask_in_dataloader": "False",
+  "cross_entropy_fusion_impl": "native",
+  "cross_entropy_loss_fusion": "False",
+  "cuda_graph_impl": "none",
+  "cuda_graph_modules": "[]",
+  "cuda_graph_warmup_steps": "3",
+  "curr_iteration": "0",
+  "data_args_path": "None",
+  "data_cache_path": "None",
+  "data_parallel_random_init": "False",
+  "data_parallel_sharding_strategy": "optim_grads_params",
+  "data_parallel_size": "8",
+  "data_path": "None",
+  "data_per_class_fraction": "1.0",
+  "data_sharding": "False",
+  "dataloader_defer_npy_index_mmap": "False",
+  "dataloader_fast_cache_load": "False",
+  "dataloader_inter_document_masking": "False",
+  "dataloader_type": "single",
+  "ddp_average_in_collective": "False",
+  "ddp_bucket_size": "None",
+  "ddp_num_buckets": "None",
+  "ddp_pad_buckets_for_high_nccl_busbw": "False",
+  "ddp_param_name_patterns_for_fp32_local_accumulation": "[]",
+  "ddp_reduce_scatter_with_fp32_accumulation": "False",
+  "decode_only_cuda_graphs": "False",
+  "decoder_first_pipeline_num_layers": "None",
+  "decoder_last_pipeline_num_layers": "None",
+  "decoder_num_layers": "None",
+  "decoder_seq_length": "None",
+  "decoupled_lr": "None",
+  "decoupled_min_lr": "None",
+  "decrease_batch_size_if_needed": "False",
+  "defer_embedding_wgrad_compute": "False",
+  "delay_offload_until_cuda_graph": "False",
+  "delay_wgrad_compute": "False",
+  "delta_offload_bytes_across_pp_ranks": "0",
+  "deprecated_use_mcore_models": "False",
+  "deterministic_mode": "False",
+  "dino_bottleneck_size": "256",
+  "dino_freeze_last_layer": "1",
+  "dino_head_hidden_size": "2048",
+  "dino_local_crops_number": "10",
+  "dino_local_img_size": "96",
+  "dino_norm_last_layer": "False",
+  "dino_teacher_temp": "0.07",
+  "dino_warmup_teacher_temp": "0.04",
+  "dino_warmup_teacher_temp_epochs": "30",
+  "disable_bf16_reduced_precision_matmul": "False",
+  "disable_jit_fuser": "False",
+  "disable_msc_deprecated": "False",
+  "disable_straggler_on_startup": "False",
+  "disable_symmetric_registration": "False",
+  "dist_ckpt_format_deprecated": "None",
+  "dist_ckpt_optim_fully_reshardable": "False",
+  "dist_ckpt_save_pre_mcore_014": "False",
+  "dist_ckpt_strictness": "assume_ok_unexpected",
+  "dist_ckpt_workers": "1",
+  "distrib_optim_fully_reshardable_mem_efficient": "False",
+  "distribute_saved_activations": "False",
+  "distributed_backend": "nccl",
+  "distributed_timeout_minutes": "10",
+  "distributed_timeout_seconds_after_init": "None",
+  "do_test": "0",
+  "do_train": "1",
+  "do_valid": "0",
+  "dsa_indexer_head_dim": "None",
+  "dsa_indexer_k_norm_epsilon": "None",
+  "dsa_indexer_k_norm_fp32": "False",
+  "dsa_indexer_loss_coeff": "None",
+  "dsa_indexer_n_heads": "None",
+  "dsa_indexer_rope_interleaved": "False",
+  "dsa_indexer_rotate_activation": "True",
+  "dsa_indexer_scoring_relu": "True",
+  "dsa_indexer_skip_topk_offset": "0",
+  "dsa_indexer_topk": "None",
+  "dsa_indexer_topk_freq": "1",
+  "dsa_indexer_use_sparse_loss": "False",
+  "dsa_kernel_backend": "none",
+  "dump_param_to_param_group_map": "None",
+  "embedding_init_method_std": "None",
+  "embedding_path": "None",
+  "empty_unused_memory_level": "0",
+  "enable_chunked_prefill": "False",
+  "enable_cuda_graph": "False",
+  "enable_experimental": "False",
+  "enable_ft_package": "False",
+  "enable_full_sharding_in_hsdp": "False",
+  "enable_msc": "False",
+  "enable_one_logger": "True",
+  "encoder_num_layers": "24",
+  "encoder_seq_length": "640",
+  "end_weight_decay": "0.0",
+  "eod_mask_loss": "False",
+  "ep_overlap_early_attn_memory_release": "False",
+  "error_injection_rate": "0",
+  "error_injection_type": "transient_error",
+  "eval_global_batch_size": "768",
+  "eval_interval": "240",
+  "eval_iters": "0",
+  "eval_micro_batch_size": "96",
+  "evidence_data_path": "None",
+  "exit_duration_in_mins": "None",
+  "exit_interval": "None",
+  "exit_on_missing_checkpoint": "False",
+  "exit_signal": "15",
+  "exit_signal_handler": "False",
+  "exit_signal_handler_for_dataloader": "False",
+  "exit_signal_handler_for_training": "False",
+  "exp_avg_dtype": "torch.float32",
+  "exp_avg_sq_dtype": "torch.float32",
+  "experimental_attention_variant": "None",
+  "expert_model_parallel_size": "1",
+  "expert_tensor_parallel_size": "1",
+  "external_cuda_graph": "False",
+  "fake_process_group": "False",
+  "fault_injector_delay_start_iteration": "None",
+  "fault_injector_fault_delay": "None",
+  "fault_injector_fault_probabilities": "None",
+  "fault_injector_fault_types": "None",
+  "fault_injector_mtti_seconds": "None",
+  "fault_injector_num_ranks": "None",
+  "fault_injector_offset_seconds": "None",
+  "fault_injector_ranks": "None",
+  "fault_injector_seed": "None",
+  "ffn_hidden_size": "4864",
+  "fim_data": "False",
+  "fim_eod_token": "<|endoftext|>",
+  "fim_fragment_rate": "None",
+  "fim_middle_token": "<fim_middle>",
+  "fim_no_prefix": "None",
+  "fim_pad_token": "<fim_pad>",
+  "fim_prefix_token": "<fim_prefix>",
+  "fim_rate": "0.5",
+  "fim_split_sample": "None",
+  "fim_spm_rate": "0.5",
+  "fim_suffix_token": "<fim_suffix>",
+  "fine_grained_activation_offloading": "False",
+  "fine_grained_offloading_max_inflight_offloads": "None",
+  "finetune": "False",
+  "first_last_layers_bf16": "False",
+  "flash_decode": "False",
+  "flight_recorder_dump_on_timeout": "True",
+  "flight_recorder_dump_path": "None",
+  "flight_recorder_extra_dump_on_exec": "True",
+  "flight_recorder_include_only_active": "True",
+  "flight_recorder_include_stack_trace": "False",
+  "flight_recorder_trace_buffer_size": "2000",
+  "fp16": "False",
+  "fp16_lm_cross_entropy": "False",
+  "fp32_residual_connection": "False",
+  "fp4": "None",
+  "fp4_param_gather": "False",
+  "fp4_quantizer_factory": "None",
+  "fp4_recipe": "nvfp4",
+  "fp8": "None",
+  "fp8_amax_compute_algo": "most_recent",
+  "fp8_amax_history_len": "1",
+  "fp8_interval": "1",
+  "fp8_margin": "0",
+  "fp8_output_proj": "False",
+  "fp8_param_gather": "False",
+  "fp8_quantizer_factory": "None",
+  "fp8_recipe": "delayed",
+  "fp8_wgrad": "True",
+  "freeze_all_layers": "False",
+  "fsdp_db_use_persist_buf_on_alloc_fail": "False",
+  "fsdp_double_buffer": "False",
+  "fsdp_manual_registration": "False",
+  "ft_num_warmup_iters": "5",
+  "full_validation": "False",
+  "fused_residual_rmsnorm": "False",
+  "global_batch_size": "768",
+  "glu_linear_offset": "0.0",
+  "gpu_sniff_test_interval": "None",
+  "grad_reduce_in_bf16": "False",
+  "gradient_accumulation_fusion": "False",
+  "gradient_reduce_div_fusion": "True",
+  "group_query_attention": "True",
+  "grpo_clamp_eps_lower": "0.01",
+  "grpo_clamp_eps_upper": "0.01",
+  "grpo_entropy_term_weight": "0.0",
+  "grpo_filter_groups_with_same_reward": "False",
+  "grpo_group_size": "2",
+  "grpo_iterations": "2",
+  "grpo_kl_beta": "0.001",
+  "grpo_prompts_per_step": "32",
+  "head_lr_mult": "1.0",
+  "heterogeneous_layers_config_encoded_json": "None",
+  "heterogeneous_layers_config_path": "None",
+  "hidden_dropout": "0.1",
+  "hidden_size": "896",
+  "hierarchical_context_parallel_sizes": "None",
+  "high_priority_a2a_comm_stream": "False",
+  "high_priority_stream_groups": "[]",
+  "hybrid_context_parallel": "False",
+  "hybrid_layer_pattern": "None",
+  "hybrid_override_pattern": "None",
+  "hysteresis": "2",
+  "ict_head_size": "None",
+  "ict_load": "None",
+  "img_h": "224",
+  "img_w": "224",
+  "indexer_batch_size": "128",
+  "indexer_log_interval": "1000",
+  "inference_batch_times_seqlen_threshold": "-1",
+  "inference_coordinator_port": "None",
+  "inference_cuda_graph_all_prefills": "False",
+  "inference_cuda_graph_scope": "InferenceCudaGraphScope.none",
+  "inference_disable_ep_consensus": "False",
+  "inference_disable_triton_nvls_kernels": "False",
+  "inference_dynamic_batching": "False",
+  "inference_dynamic_batching_async_sched_mode": "legacy",
+  "inference_dynamic_batching_block_size": "256",
+  "inference_dynamic_batching_buffer_size_gb": "40.0",
+  "inference_dynamic_batching_cuda_graph_mixed_prefill_count": "16",
+  "inference_dynamic_batching_cuda_graph_sizing_distribution": "exponential",
+  "inference_dynamic_batching_enable_prefix_caching": "False",
+  "inference_dynamic_batching_logprobs_mode": "raw_logprobs",
+  "inference_dynamic_batching_mamba_memory_ratio": "None",
+  "inference_dynamic_batching_max_requests": "None",
+  "inference_dynamic_batching_max_tokens": "None",
+  "inference_dynamic_batching_num_cuda_graphs": "16",
+  "inference_dynamic_batching_paused_buffer_size_gb": "None",
+  "inference_dynamic_batching_prefix_caching_coordinator_policy": "load_balanced",
+  "inference_dynamic_batching_prefix_caching_eviction_policy": "ref_zero",
+  "inference_dynamic_batching_prefix_caching_mamba_gb": "None",
+  "inference_dynamic_batching_prefix_caching_routing_alpha": "0.5",
+  "inference_dynamic_batching_sampling_backend": "torch",
+  "inference_dynamic_batching_track_generated_token_events": "False",
+  "inference_dynamic_batching_track_paused_request_events": "False",
+  "inference_dynamic_batching_unified_memory_level": "0",
+  "inference_fuse_tp_communication": "False",
+  "inference_grouped_gemm_backend": "vllm",
+  "inference_logging_step_interval": "0",
+  "inference_max_requests": "8",
+  "inference_max_seq_length": "2560",
+  "inference_moe_disable_fused_quant_kernels": "False",
+  "inference_moe_token_dispatcher_type": "nvls",
+  "inference_rng_tracker": "False",
+  "inference_shards": "None",
+  "inference_text_gen_server_logging": "False",
+  "inference_use_synchronous_zmq_collectives": "False",
+  "inference_wandb_logging": "False",
+  "init_method_std": "0.02",
+  "init_method_xavier_uniform": "False",
+  "init_model_with_meta_device": "False",
+  "initial_loss_scale": "4294967296",
+  "inprocess_active_world_size": "8",
+  "inprocess_barrier_timeout": "120",
+  "inprocess_completion_timeout": "120",
+  "inprocess_empty_cuda_cache": "False",
+  "inprocess_granularity": "node",
+  "inprocess_hard_timeout": "90",
+  "inprocess_heartbeat_interval": "30",
+  "inprocess_heartbeat_timeout": "60",
+  "inprocess_last_call_wait": "1",
+  "inprocess_max_iterations": "None",
+  "inprocess_monitor_process_interval": "1.0",
+  "inprocess_monitor_thread_interval": "1.0",
+  "inprocess_progress_watchdog_interval": "1.0",
+  "inprocess_restart": "False",
+  "inprocess_soft_timeout": "60",
+  "inprocess_termination_grace_time": "1",
+  "is_hybrid_model": "False",
+  "iter_per_epoch": "1250",
+  "iteration": "0",
+  "iterations_to_skip": "[]",
+  "keep_fp8_transpose_cache": "False",
+  "kitchen_attention_backend": "sdpa",
+  "kv_channels": "64",
+  "kv_lora_rank": "32",
+  "langrl_env_config": "None",
+  "layernorm_epsilon": "1e-05",
+  "layernorm_zero_centered_gamma": "False",
+  "lazy_mpu_init": "False",
+  "linear_attention_freq": "None",
+  "linear_conv_kernel_dim": "4",
+  "linear_key_head_dim": "128",
+  "linear_num_key_heads": "16",
+  "linear_num_value_heads": "32",
+  "linear_value_head_dim": "128",
+  "lion_beta1": "0.95",
+  "lion_beta2": "0.98",
+  "load": "None",
+  "load_main_params_from_ckpt": "False",
+  "local_rank": "7",
+  "log_device_memory_used": "False",
+  "log_energy": "False",
+  "log_interval": "10",
+  "log_loss_scale_to_tensorboard": "True",
+  "log_max_attention_logit": "False",
+  "log_memory_interval": "None",
+  "log_memory_to_tensorboard": "False",
+  "log_num_zeros_in_grad": "False",
+  "log_params_norm": "False",
+  "log_progress": "False",
+  "log_straggler": "False",
+  "log_throughput": "True",
+  "log_timers_to_tensorboard": "False",
+  "log_validation_ppl_to_tensorboard": "False",
+  "log_world_size_to_tensorboard": "False",
+  "logging_level": "None",
+  "logits_load_decode_threads": "4",
+  "logits_load_dir": "None",
+  "logits_load_ignore_errors": "False",
+  "logits_load_kd_loss_alpha": "1.0",
+  "logits_load_msc_prefetch_depth": "2",
+  "logits_load_prefetch_factor": "3",
+  "logits_save_dir": "None",
+  "logits_save_dtype": "fp16",
+  "logits_save_top_k": "None",
+  "logits_save_top_p": "None",
+  "logits_save_top_p_min_k": "1",
+  "loss_scale": "None",
+  "loss_scale_window": "1000",
+  "lr": "5e-05",
+  "lr_decay_iters": "240",
+  "lr_decay_samples": "None",
+  "lr_decay_style": "cosine",
+  "lr_warmup_fraction": "None",
+  "lr_warmup_init": "0.0",
+  "lr_warmup_iters": "10",
+  "lr_warmup_samples": "0",
+  "lr_wsd_decay_iters": "None",
+  "lr_wsd_decay_samples": "None",
+  "lr_wsd_decay_style": "exponential",
+  "main_grads_dtype": "torch.float32",
+  "main_params_dtype": "torch.float32",
+  "make_vocab_size_divisible_by": "128",
+  "mamba_head_dim": "64",
+  "mamba_inference_conv_states_dtype": "torch.bfloat16",
+  "mamba_inference_ssm_states_dtype": "torch.bfloat16",
+  "mamba_num_groups": "8",
+  "mamba_num_heads": "None",
+  "mamba_state_dim": "128",
+  "mamba_training_ssm_states_dtype": "None",
+  "manual_gc": "False",
+  "manual_gc_eval": "True",
+  "manual_gc_interval": "0",
+  "mask_factor": "1.0",
+  "mask_prob": "0.15",
+  "mask_type": "random",
+  "masked_softmax_fusion": "True",
+  "max_position_embeddings": "32768",
+  "max_seqlen_per_dp_cp_rank": "None",
+  "max_tokens_to_oom": "12000",
+  "megatron_fsdp_enable_fine_grained_param_gather": "False",
+  "megatron_fsdp_grad_comm_dtype": "None",
+  "megatron_fsdp_main_grads_dtype": "None",
+  "megatron_fsdp_main_params_dtype": "torch.float32",
+  "megatron_fsdp_max_pool_double_buffer": "False",
+  "memory_snapshot_path": "snapshot.pickle",
+  "merge_file": "None",
+  "metadata_path": "None",
+  "micro_batch_size": "96",
+  "microbatch_group_size_per_vp_stage": "None",
+  "mid_level_dataset_surplus": "0.005",
+  "min_loss_scale": "1.0",
+  "min_lr": "5e-06",
+  "min_offloaded_tensor_size": "1048576",
+  "mla_down_proj_fusion": "False",
+  "mlp_chunks_for_prefill": "1",
+  "mlp_chunks_for_training": "1",
+  "mmap_bin_files": "True",
+  "mock_data": "False",
+  "model_type": "ModelType.encoder_or_decoder",
+  "moe_apply_probs_on_input": "False",
+  "moe_aux_loss_coeff": "0.0",
+  "moe_deepep_num_sms": "None",
+  "moe_enable_deepep": "False",
+  "moe_enable_routing_replay": "False",
+  "moe_expert_capacity_factor": "None",
+  "moe_expert_rank_capacity_factor": "None",
+  "moe_ffn_hidden_size": "None",
+  "moe_flex_dispatcher_backend": "deepep",
+  "moe_flex_dispatcher_num_sms": "None",
+  "moe_grouped_gemm": "False",
+  "moe_hybridep_num_blocks_permute": "None",
+  "moe_hybridep_num_blocks_unpermute": "None",
+  "moe_hybridep_num_sms": "None",
+  "moe_hybridep_num_sms_preprocessing": "108",
+  "moe_input_jitter_eps": "None",
+  "moe_latent_size": "None",
+  "moe_layer_freq": "1",
+  "moe_layer_recompute": "False",
+  "moe_mlp_glu_interleave_size": "None",
+  "moe_ncclep_static_shape": "False",
+  "moe_ncclep_use_symm_mem": "False",
+  "moe_pad_expert_input_to_capacity": "False",
+  "moe_pad_experts_for_cuda_graph_inference": "False",
+  "moe_paged_stash": "False",
+  "moe_paged_stash_buffer_size_factor_cpu": "0.0",
+  "moe_paged_stash_buffer_size_factor_cuda": "1.1",
+  "moe_paged_stash_page_size": "64",
+  "moe_per_layer_logging": "False",
+  "moe_permute_fusion": "False",
+  "moe_permute_fusion_into_hybridep": "False",
+  "moe_router_bias_update_rate": "0.001",
+  "moe_router_dtype": "None",
+  "moe_router_enable_expert_bias": "False",
+  "moe_router_force_biased": "None",
+  "moe_router_force_load_balancing": "False",
+  "moe_router_fusion": "False",
+  "moe_router_group_topk": "None",
+  "moe_router_load_balancing_type": "aux_loss",
+  "moe_router_num_groups": "None",
+  "moe_router_padding_for_fp8": "False",
+  "moe_router_padding_for_quantization": "False",
+  "moe_router_pre_softmax": "False",
+  "moe_router_quantile_balancing_ema": "0.0",
+  "moe_router_score_function": "softmax",
+  "moe_router_topk": "2",
+  "moe_router_topk_scaling_factor": "None",
+  "moe_routing_trace_capture_hidden_states": "False",
+  "moe_routing_trace_capture_logits": "False",
+  "moe_routing_trace_dump_weights": "False",
+  "moe_routing_trace_max_training_iters": "None",
+  "moe_routing_trace_path": "None",
+  "moe_shared_expert_gate": "False",
+  "moe_shared_expert_glu_interleave_size": "None",
+  "moe_shared_expert_intermediate_size": "None",
+  "moe_shared_expert_overlap": "False",
+  "moe_single_grouped_bias": "False",
+  "moe_single_grouped_weight": "False",
+  "moe_token_dispatcher_type": "allgather",
+  "moe_token_drop_policy": "probs",
+  "moe_upcycling_granularity": "1",
+  "moe_use_upcycling": "False",
+  "moe_z_loss_coeff": "None",
+  "mrope_section": "None",
+  "mscale": "1.0",
+  "mscale_all_dim": "0.0",
+  "mtp_detach_heads": "False",
+  "mtp_hybrid_override_pattern": "None",
+  "mtp_loss_scaling_factor": "0.1",
+  "mtp_num_layers": "None",
+  "mtp_standalone": "False",
+  "mtp_use_repeated_layer": "False",
+  "multi_latent_attention": "False",
+  "multiple_validation_sets": "False",
+  "muon_coefficient_type": "quintic",
+  "muon_extra_scale_factor": "1.0",
+  "muon_fp32_matmul_prec": "medium",
+  "muon_momentum": "0.9",
+  "muon_nesterov": "False",
+  "muon_num_ns_steps": "5",
+  "muon_scalar_optimizer": "adam",
+  "muon_scale_mode": "spectral",
+  "muon_split_qkv": "True",
+  "muon_tp_mode": "blockwise",
+  "mup_attn_scale_power": "1.0",
+  "mup_base_head_dim": "None",
+  "mup_base_hidden_size": "None",
+  "mup_embedding_mult": "1.0",
+  "mup_output_mult": "1.0",
+  "mup_width_mult": "1.0",
+  "nccl_all_reduce_for_prefill": "False",
+  "nccl_communicator_config_path": "None",
+  "nccl_ub": "False",
+  "no_load_optim": "None",
+  "no_load_rng": "None",
+  "no_persist_layer_norm": "False",
+  "no_rope_freq": "None",
+  "no_save_optim": "True",
+  "no_save_rng": "True",
+  "no_weight_decay_cond_type": "None",
+  "non_persistent_ckpt_type": "None",
+  "non_persistent_global_ckpt_dir": "None",
+  "non_persistent_local_ckpt_algo": "fully_parallel",
+  "non_persistent_local_ckpt_dir": "None",
+  "non_persistent_save_interval": "None",
+  "normalization": "RMSNorm",
+  "null_tokenizer_eod_id": "None",
+  "null_tokenizer_pad_id": "-1",
+  "num_attention_heads": "14",
+  "num_channels": "3",
+  "num_classes": "1000",
+  "num_dataset_builder_threads": "1",
+  "num_distributed_optimizer_instances": "1",
+  "num_experts": "None",
+  "num_floating_point_operations_so_far": "0",
+  "num_layers": "24",
+  "num_layers_at_end_in_bf16": "1",
+  "num_layers_at_start_in_bf16": "1",
+  "num_layers_per_virtual_pipeline_stage": "None",
+  "num_query_groups": "2",
+  "num_speculative_tokens": "0",
+  "num_virtual_stages_per_pipeline_rank": "None",
+  "num_workers": "24",
+  "nvtx_ranges": "False",
+  "object_storage_cache_path": "None",
+  "offload_modules": "[]",
+  "omni_no_recompute": "False",
+  "one_logger_async": "False",
+  "one_logger_project": "megatron-lm",
+  "one_logger_run_name": "None",
+  "onnx_safe": "None",
+  "openai_gelu": "False",
+  "optimizer": "adam",
+  "optimizer_cpu_offload": "False",
+  "optimizer_cuda_graph": "False",
+  "optimizer_offload_fraction": "1.0",
+  "outer_dp_sharding_strategy": "no_shard",
+  "output_bert_embeddings": "False",
+  "overlap_cpu_optimizer_d2h_h2d": "False",
+  "overlap_dispatch_backward_with_experts_wgrad": "False",
+  "overlap_grad_reduce": "False",
+  "overlap_moe_expert_parallel_comm": "False",
+  "overlap_p2p_comm": "False",
+  "overlap_p2p_comm_warmup_flush": "False",
+  "overlap_param_gather": "False",
+  "overlap_param_gather_with_optimizer_step": "False",
+  "override_ckpt_iteration": "None",
+  "override_opt_param_scheduler": "False",
+  "pad_vocab_size": "True",
+  "padded_vocab_size": "8448",
+  "params_dtype": "torch.bfloat16",
+  "patch_dim": "16",
+  "per_dataset_sequences_path": "None",
+  "per_split_data_args_path": "None",
+  "perform_initialization": "True",
+  "perform_rl_step": "False",
+  "phase_transition_iterations": "None",
+  "pin_cpu_grads": "True",
+  "pin_cpu_params": "True",
+  "pipeline_model_parallel_comm_backend": "None",
+  "pipeline_model_parallel_layout": "None",
+  "pipeline_model_parallel_size": "1",
+  "position_embedding_type": "rope",
+  "pretrained_checkpoint": "None",
+  "profile": "False",
+  "profile_ranks": "[]",
+  "profile_step_end": "12",
+  "profile_step_start": "10",
+  "pytorch_profiler_collect_callstack": "False",
+  "pytorch_profiler_collect_chakra": "False",
+  "pytorch_profiler_collect_shapes": "False",
+  "q_lora_rank": "None",
+  "qk_clip": "False",
+  "qk_clip_alpha": "0.5",
+  "qk_clip_threshold": "100",
+  "qk_head_dim": "128",
+  "qk_l2_norm": "False",
+  "qk_layernorm": "False",
+  "qk_pos_emb_head_dim": "64",
+  "query_in_block_prob": "0.1",
+  "quick_geglu": "False",
+  "qwen3_path": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/pretrained_models/Qwen3-Omni-30B-A3B-Instruct",
+  "rampup_batch_size": "None",
+  "rank": "7",
+  "recompute_granularity": "None",
+  "recompute_method": "None",
+  "recompute_modules": "None",
+  "recompute_num_layers": "None",
+  "record_memory_history": "False",
+  "record_shapes": "False",
+  "refit_method": "gloo",
+  "relative_attention_max_distance": "128",
+  "relative_attention_num_buckets": "32",
+  "replication": "False",
+  "replication_factor": "2",
+  "replication_jump": "None",
+  "rerun_mode": "validate_results",
+  "reset_attention_mask": "False",
+  "reset_position_ids": "False",
+  "result_rejected_tracker_filename": "None",
+  "retriever_report_topk_accuracies": "[]",
+  "retriever_score_scaling": "False",
+  "reuse_grad_buf_for_mxfp8_param_ag": "False",
+  "rl_consumption_granularity": "B",
+  "rl_default_temperature": "1.0",
+  "rl_default_top_k": "-1",
+  "rl_default_top_p": "0",
+  "rl_generation_lag": "0",
+  "rl_importance_sampling_truncation_coef": "None",
+  "rl_inference_expert_model_parallel_size": "None",
+  "rl_inference_expert_tensor_model_parallel_size": "None",
+  "rl_inference_logprobs_is_correction": "False",
+  "rl_inference_model_unified_memory_level": "0",
+  "rl_inference_parsers": "[]",
+  "rl_inference_pipeline_model_parallel_size": "None",
+  "rl_inference_tensor_model_parallel_size": "None",
+  "rl_kv_cache_management_mode": "persist",
+  "rl_offload_inference_model_weights_when_idle": "False",
+  "rl_offload_optimizer_during_inference": "False",
+  "rl_partial_rollouts": "False",
+  "rl_persist_cuda_graphs": "False",
+  "rl_profile": "False",
+  "rl_profile_dir": "None",
+  "rl_prompts_per_eval": "32",
+  "rl_sequence_packing_algo": "fifo",
+  "rl_sequence_packing_max_sequences_per_bin": "50",
+  "rl_skip_bos_token": "False",
+  "rl_submission_granularity": "B",
+  "rl_training_cuda_graphs": "False",
+  "rl_use_sequence_packing": "False",
+  "rl_verify_model_weights_swap": "False",
+  "rope_scaling_factor": "8.0",
+  "rope_type": "None",
+  "rotary_base": "1000000",
+  "rotary_interleaved": "False",
+  "rotary_percent": "1.0",
+  "rotary_scaling_factor": "1.0",
+  "rotary_seq_len_interpolation_factor": "None",
+  "run_workload_inspector_server": "False",
+  "sample_rate": "1.0",
+  "save": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/checkpoints/uniss_qwen3_omni_v1/thinker_sd_v2_20261022T113337Z",
+  "save_activations_interval": "None",
+  "save_dgrads_interval": "None",
+  "save_interval": "240",
+  "save_params_interval": "None",
+  "save_retain_interval": "None",
+  "save_tokens_per_expert_interval": "None",
+  "save_wgrads_interval": "None",
+  "sd_lora_alpha": "64.0",
+  "sd_lora_from": "32",
+  "sd_lora_rank": "32",
+  "sd_rows": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/data/si_thinker_selfdistill_v2/rows_train.jsonl",
+  "sd_seed": "20261022",
+  "seed": "20261022",
+  "seq_length": "640",
+  "sequence_parallel": "False",
+  "sft": "False",
+  "sft_tokenizer_prompt_format": "nemotron-h-aligned",
+  "sgd_momentum": "0.9",
+  "sharp_enabled_group": "None",
+  "short_seq_prob": "0.1",
+  "skip_train": "False",
+  "skipped_train_samples": "0",
+  "softmax_type": "vanilla",
+  "spec": "None",
+  "special_tokens": "None",
+  "split": "None",
+  "squared_relu": "False",
+  "start_eval_at_iter": "None",
+  "start_weight_decay": "0.0",
+  "step_batch_size_schedule": "None",
+  "straggler_ctrlr_port": "65535",
+  "straggler_minmax_count": "1",
+  "strict_fsdp_dtensor_load": "True",
+  "suggested_communication_unit_size": "None",
+  "swiglu": "True",
+  "swin_backbone_type": "tiny",
+  "symmetric_ar_type": "None",
+  "te_precision_config_file": "None",
+  "te_rng_tracker": "False",
+  "tensor_model_parallel_size": "1",
+  "tensorboard_dir": "/opt/dlami/nvme/jasonleeeli/projects/UniSS/runs/uniss_qwen3_omni_v1/thinker_sd_v2_20261022T113337Z",
+  "tensorboard_log_interval": "1",
+  "tensorboard_queue_size": "1000",
+  "test_data_path": "None",
+  "test_mode": "False",
+  "tiktoken_num_special_tokens": "1000",
+  "tiktoken_pattern": "None",
+  "timing_log_level": "0",
+  "timing_log_option": "minmax",
+  "titles_data_path": "None",
+  "tokenizer_hf_no_include_special_tokens": "False",
+  "tokenizer_hf_no_use_fast": "False",
+  "tokenizer_model": "None",
+  "tokenizer_sentencepiece_ignore_extra_whitespaces": "True",
+  "tokenizer_sentencepiece_legacy": "False",
+  "tokenizer_type": "NullTokenizer",
+  "torch_fsdp2_reshard_after_forward": "True",
+  "tp_comm_bootstrap_backend": "nccl",
+  "tp_comm_bulk_dgrad": "True",
+  "tp_comm_bulk_wgrad": "True",
+  "tp_comm_overlap": "False",
+  "tp_comm_overlap_ag": "True",
+  "tp_comm_overlap_cfg": "None",
+  "tp_comm_overlap_rs": "True",
+  "tp_comm_overlap_rs_dgrad": "False",
+  "tp_comm_split_ag": "True",
+  "tp_comm_split_rs": "True",
+  "train_data_path": "None",
+  "train_iters": "240",
+  "train_samples": "None",
+  "train_sync_interval": "None",
+  "transformer_impl": "transformer_engine",
+  "transformer_pipeline_model_parallel_size": "1",
+  "trust_remote_code": "False",
+  "untie_embeddings_and_output_weights": "False",
+  "use_checkpoint_args": "False",
+  "use_checkpoint_opt_param_scheduler": "False",
+  "use_cpu_initialization": "None",
+  "use_dist_ckpt": "True",
+  "use_dist_ckpt_deprecated": "False",
+  "use_distributed_optimizer": "False",
+  "use_flash_attn": "False",
+  "use_fused_weighted_squared_relu": "False",
+  "use_gloo_process_groups": "True",
+  "use_grouped_gemm_for_dense_mlp": "False",
+  "use_grouped_gemm_for_shared_expert": "False",
+  "use_kitchen_attention": "False",
+  "use_layer_wise_distributed_optimizer": "False",
+  "use_layer_wise_param_layout": "True",
+  "use_legacy_static_engine": "False",
+  "use_mamba_mem_eff_path": "True",
+  "use_megatron_fsdp": "False",
+  "use_mp_args_from_checkpoint_args": "False",
+  "use_mup": "False",
+  "use_one_sent_docs": "False",
+  "use_persistent_ckpt_worker": "False",
+  "use_precision_aware_optimizer": "False",
+  "use_pytorch_profiler": "False",
+  "use_ring_exchange_p2p": "False",
+  "use_rope_scaling": "False",
+  "use_rotary_position_embeddings": "False",
+  "use_sharp": "False",
+  "use_te_activation_func": "False",
+  "use_tokenizer_model_from_checkpoint_args": "True",
+  "use_torch_fsdp2": "False",
+  "use_torch_optimizer_for_cpu_offload": "False",
+  "use_tp_pp_dp_mapping": "False",
+  "use_transformer_engine_op_fuser": "False",
+  "v_head_dim": "128",
+  "valid_data_path": "None",
+  "validation_set_names": "None",
+  "variable_seq_lengths": "False",
+  "verify_integrity": "False",
+  "virtual_pipeline_model_parallel_size": "None",
+  "vision_backbone_type": "vit",
+  "vision_pretraining": "False",
+  "vision_pretraining_type": "classify",
+  "vocab_extra_ids": "0",
+  "vocab_file": "None",
+  "vocab_size": "8448",
+  "wandb_entity": "None",
+  "wandb_exp_name": "None",
+  "wandb_project": "None",
+  "wandb_save_dir": "None",
+  "weight_decay": "0.0",
+  "weight_decay_incr_style": "constant",
+  "wgrad_deferral_limit": "0",
+  "window_attn_skip_freq": "None",
+  "window_size": "None",
+  "world_size": "8",
+  "yaml_cfg": "None",
+  "yarn_beta_fast": "None",
+  "yarn_beta_slow": "None",
+  "yarn_correction_range_round_to_int": "None",
+  "yarn_original_max_position_embeddings": "None"
+ },
+ "run": "thinker_sd_v2_20261022T113337Z",
+ "scalars": {
+  "learning-rate": [
+   [
+    1,
+    4.999999873689376e-06
+   ],
+   [
+    2,
+    9.999999747378752e-06
+   ],
+   [
+    3,
+    1.4999999621068127e-05
+   ],
+   [
+    4,
+    1.9999999494757503e-05
+   ],
+   [
+    5,
+    2.499999936844688e-05
+   ],
+   [
+    6,
+    2.9999999242136255e-05
+   ],
+   [
+    7,
+    3.5000000934815034e-05
+   ],
+   [
+    8,
+    3.9999998989515007e-05
+   ],
+   [
+    9,
+    4.5000000682193786e-05
+   ],
+   [
+    10,
+    4.999999873689376e-05
+   ],
+   [
+    11,
+    4.9997899623122066e-05
+   ],
+   [
+    12,
+    4.99916059197858e-05
+   ],
+   [
+    13,
+    4.9981113988906145e-05
+   ],
+   [
+    14,
+    4.996642383048311e-05
+   ],
+   [
+    15,
+    4.994754635845311e-05
+   ],
+   [
+    16,
+    4.992448157281615e-05
+   ],
+   [
+    17,
+    4.9897229473572224e-05
+   ],
+   [
+    18,
+    4.986580097465776e-05
+   ],
+   [
+    19,
+    4.983019971405156e-05
+   ],
+   [
+    20,
+    4.979043296771124e-05
+   ],
+   [
+    21,
+    4.9746508011594415e-05
+   ],
+   [
+    22,
+    4.96984321216587e-05
+   ],
+   [
+    23,
+    4.96462125738617e-05
+   ],
+   [
+    24,
+    4.958986392011866e-05
+   ],
+   [
+    25,
+    4.952939343638718e-05
+   ],
+   [
+    26,
+    4.946481203660369e-05
+   ],
+   [
+    27,
+    4.9396130634704605e-05
+   ],
+   [
+    28,
+    4.9323367420583963e-05
+   ],
+   [
+    29,
+    4.9246533308178186e-05
+   ],
+   [
+    30,
+    4.9165639211423695e-05
+   ],
+   [
+    31,
+    4.9080703320214525e-05
+   ],
+   [
+    32,
+    4.899174382444471e-05
+   ],
+   [
+    33,
+    4.8898771638050675e-05
+   ],
+   [
+    34,
+    4.880180858890526e-05
+   ],
+   [
+    35,
+    4.870086922892369e-05
+   ],
+   [
+    36,
+    4.8595979023957625e-05
+   ],
+   [
+    37,
+    4.8487148887943476e-05
+   ],
+   [
+    38,
+    4.83744042867329e-05
+   ],
+   [
+    39,
+    4.825776704819873e-05
+   ],
+   [
+    40,
+    4.813725536223501e-05
+   ],
+   [
+    41,
+    4.801289105671458e-05
+   ],
+   [
+    42,
+    4.7884703235467896e-05
+   ],
+   [
+    43,
+    4.7752710088388994e-05
+   ],
+   [
+    44,
+    4.761694071930833e-05
+   ],
+   [
+    45,
+    4.747741695609875e-05
+   ],
+   [
+    46,
+    4.733416790259071e-05
+   ],
+   [
+    47,
+    4.7187215386657044e-05
+   ],
+   [
+    48,
+    4.7036592150107026e-05
+   ],
+   [
+    49,
+    4.68823236587923e-05
+   ],
+   [
+    50,
+    4.672443537856452e-05
+   ],
+   [
+    51,
+    4.6562963689211756e-05
+   ],
+   [
+    52,
+    4.639793769456446e-05
+   ],
+   [
+    53,
+    4.622938286047429e-05
+   ],
+   [
+    54,
+    4.60573319287505e-05
+   ],
+   [
+    55,
+    4.588182127918117e-05
+   ],
+   [
+    56,
+    4.5702883653575554e-05
+   ],
+   [
+    57,
+    4.552054451778531e-05
+   ],
+   [
+    58,
+    4.533484752755612e-05
+   ],
+   [
+    59,
+    4.514582178671844e-05
+   ],
+   [
+    60,
+    4.495350367506035e-05
+   ],
+   [
+    61,
+    4.47579295723699e-05
+   ],
+   [
+    62,
+    4.4559135858435184e-05
+   ],
+   [
+    63,
+    4.435715891304426e-05
+   ],
+   [
+    64,
+    4.415203875396401e-05
+   ],
+   [
+    65,
+    4.394380812300369e-05
+   ],
+   [
+    66,
+    4.3732514313887805e-05
+   ],
+   [
+    67,
+    4.3518186430446804e-05
+   ],
+   [
+    68,
+    4.330087540438399e-05
+   ],
+   [
+    69,
+    4.308061397750862e-05
+   ],
+   [
+    70,
+    4.2857445805566385e-05
+   ],
+   [
+    71,
+    4.263141090632416e-05
+   ],
+   [
+    72,
+    4.2402556573506445e-05
+   ],
+   [
+    73,
+    4.21709191869013e-05
+   ],
+   [
+    74,
+    4.1936546040233225e-05
+   ],
+   [
+    75,
+    4.169947715126909e-05
+   ],
+   [
+    76,
+    4.1459763451712206e-05
+   ],
+   [
+    77,
+    4.1217441321350634e-05
+   ],
+   [
+    78,
+    4.097256169188768e-05
+   ],
+   [
+    79,
+    4.072516821906902e-05
+   ],
+   [
+    80,
+    4.047530819661915e-05
+   ],
+   [
+    81,
+    4.0223025280283764e-05
+   ],
+   [
+    82,
+    3.996837040176615e-05
+   ],
+   [
+    83,
+    3.9711387216812e-05
+   ],
+   [
+    84,
+    3.9452130295103416e-05
+   ],
+   [
+    85,
+    3.919063965440728e-05
+   ],
+   [
+    86,
+    3.8926966226426885e-05
+   ],
+   [
+    87,
+    3.866116458084434e-05
+   ],
+   [
+    88,
+    3.839327837340534e-05
+   ],
+   [
+    89,
+    3.8123362173791975e-05
+   ],
+   [
+    90,
+    3.785146327572875e-05
+   ],
+   [
+    91,
+    3.7577632610918954e-05
+   ],
+   [
+    92,
+    3.7301921111065894e-05
+   ],
+   [
+    93,
+    3.7024383345851675e-05
+   ],
+   [
+    94,
+    3.674506660900079e-05
+   ],
+   [
+    95,
+    3.646402547019534e-05
+   ],
+   [
+    96,
+    3.618131086113863e-05
+   ],
+   [
+    97,
+    3.589697735151276e-05
+   ],
+   [
+    98,
+    3.5611075873021036e-05
+   ],
+   [
+    99,
+    3.532366463332437e-05
+   ],
+   [
+    100,
+    3.503479092614725e-05
+   ],
+   [
+    101,
+    3.47445129591506e-05
+   ],
+   [
+    102,
+    3.4452881664037704e-05
+   ],
+   [
+    103,
+    3.415995524846949e-05
+   ],
+   [
+    104,
+    3.3865784644149244e-05
+   ],
+   [
+    105,
+    3.357042805873789e-05
+   ],
+   [
+    106,
+    3.327393642393872e-05
+   ],
+   [
+    107,
+    3.297637158539146e-05
+   ],
+   [
+    108,
+    3.26777808368206e-05
+   ],
+   [
+    109,
+    3.2378226023865864e-05
+   ],
+   [
+    110,
+    3.207776171620935e-05
+   ],
+   [
+    111,
+    3.1776442483533174e-05
+   ],
+   [
+    112,
+    3.1474322895519435e-05
+   ],
+   [
+    113,
+    3.117146479780786e-05
+   ],
+   [
+    114,
+    3.0867922760080546e-05
+   ],
+   [
+    115,
+    3.056375135201961e-05
+   ],
+   [
+    116,
+    3.025900514330715e-05
+   ],
+   [
+    117,
+    2.9953747798572294e-05
+   ],
+   [
+    118,
+    2.9648032068507746e-05
+   ],
+   [
+    119,
+    2.9341914341785014e-05
+   ],
+   [
+    120,
+    2.9035454645054415e-05
+   ],
+   [
+    121,
+    2.8728707547998056e-05
+   ],
+   [
+    122,
+    2.842173125827685e-05
+   ],
+   [
+    123,
+    2.8114582164562307e-05
+   ],
+   [
+    124,
+    2.7807320293504745e-05
+   ],
+   [
+    125,
+    2.750000021478627e-05
+   ],
+   [
+    126,
+    2.7192680136067793e-05
+   ],
+   [
+    127,
+    2.6885416446020827e-05
+   ],
+   [
+    128,
+    2.6578269171295688e-05
+   ],
+   [
+    129,
+    2.6271292881574482e-05
+   ],
+   [
+    130,
+    2.5964545784518123e-05
+   ],
+   [
+    131,
+    2.5658086087787524e-05
+   ],
+   [
+    132,
+    2.535196836106479e-05
+   ],
+   [
+    133,
+    2.5046252631000243e-05
+   ],
+   [
+    134,
+    2.4740993467275985e-05
+   ],
+   [
+    135,
+    2.4436250896542333e-05
+   ],
+   [
+    136,
+    2.413207766949199e-05
+   ],
+   [
+    137,
+    2.382853563176468e-05
+   ],
+   [
+    138,
+    2.35256757150637e-05
+   ],
+   [
+    139,
+    2.3223559765028767e-05
+   ],
+   [
+    140,
+    2.292224053235259e-05
+   ],
+   [
+    141,
+    2.2621774405706674e-05
+   ],
+   [
+    142,
+    2.2322219592751935e-05
+   ],
+   [
+    143,
+    2.202363066317048e-05
+   ],
+   [
+    144,
+    2.1726062186644413e-05
+   ],
+   [
+    145,
+    2.142957237083465e-05
+   ],
+   [
+    146,
+    2.1134215785423294e-05
+   ],
+   [
+    147,
+    2.084004518110305e-05
+   ],
+   [
+    148,
+    2.054711694654543e-05
+   ],
+   [
+    149,
+    2.025548747042194e-05
+   ],
+   [
+    150,
+    1.9965209503425285e-05
+   ],
+   [
+    151,
+    1.9676335796248168e-05
+   ],
+   [
+    152,
+    1.9388922737562098e-05
+   ],
+   [
+    153,
+    1.9103023078059778e-05
+   ],
+   [
+    154,
+    1.881868956843391e-05
+   ],
+   [
+    155,
+    1.85359749593772e-05
+   ],
+   [
+    156,
+    1.825493382057175e-05
+   ],
+   [
+    157,
+    1.7975617083720863e-05
+   ],
+   [
+    158,
+    1.769807749951724e-05
+   ],
+   [
+    159,
+    1.7422367818653584e-05
+   ],
+   [
+    160,
+    1.714853715384379e-05
+   ],
+   [
+    161,
+    1.687663643679116e-05
+   ],
+   [
+    162,
+    1.6606720237177797e-05
+   ],
+   [
+    163,
+    1.633883402973879e-05
+   ],
+   [
+    164,
+    1.607303238415625e-05
+   ],
+   [
+    165,
+    1.580936077516526e-05
+   ],
+   [
+    166,
+    1.5547871953458525e-05
+   ],
+   [
+    167,
+    1.5288611393771134e-05
+   ],
+   [
+    168,
+    1.5031630027806386e-05
+   ],
+   [
+    169,
+    1.4776974239794072e-05
+   ],
+   [
+    170,
+    1.4524693142448086e-05
+   ],
+   [
+    171,
+    1.4274832210503519e-05
+   ],
+   [
+    172,
+    1.402743873768486e-05
+   ],
+   [
+    173,
+    1.3782558198727202e-05
+   ],
+   [
+    174,
+    1.3540237887355033e-05
+   ],
+   [
+    175,
+    1.330052145931404e-05
+   ],
+   [
+    176,
+    1.3063454389339313e-05
+   ],
+   [
+    177,
+    1.2829080333176535e-05
+   ],
+   [
+    178,
+    1.2597443856066093e-05
+   ],
+   [
+    179,
+    1.2368587704258971e-05
+   ],
+   [
+    180,
+    1.2142554624006152e-05
+   ],
+   [
+    181,
+    1.1919386452063918e-05
+   ],
+   [
+    182,
+    1.169912502518855e-05
+   ],
+   [
+    183,
+    1.148181218013633e-05
+   ],
+   [
+    184,
+    1.1267487025179435e-05
+   ],
+   [
+    185,
+    1.1056190487579443e-05
+   ],
+   [
+    186,
+    1.0847962585103232e-05
+   ],
+   [
+    187,
+    1.0642840607033577e-05
+   ],
+   [
+    188,
+    1.0440863661642652e-05
+   ],
+   [
+    189,
+    1.0242069947707932e-05
+   ],
+   [
+    190,
+    1.0046495845017489e-05
+   ],
+   [
+    191,
+    9.854177733359393e-06
+   ],
+   [
+    192,
+    9.665151992521714e-06
+   ],
+   [
+    193,
+    9.479454092797823e-06
+   ],
+   [
+    194,
+    9.297117685491685e-06
+   ],
+   [
+    195,
+    9.118177331401967e-06
+   ],
+   [
+    196,
+    8.942666681832634e-06
+   ],
+   [
+    197,
+    8.770618478592951e-06
+   ],
+   [
+    198,
+    8.602063644502778e-06
+   ],
+   [
+    199,
+    8.437034921371378e-06
+   ],
+   [
+    200,
+    8.275563232018612e-06
+   ],
+   [
+    201,
+    8.117677680274937e-06
+   ],
+   [
+    202,
+    7.963409188960213e-06
+   ],
+   [
+    203,
+    7.812785042915493e-06
+   ],
+   [
+    204,
+    7.665833436476532e-06
+   ],
+   [
+    205,
+    7.5225825639790855e-06
+   ],
+   [
+    206,
+    7.383058800769504e-06
+   ],
+   [
+    207,
+    7.24728852219414e-06
+   ],
+   [
+    208,
+    7.11529628460994e-06
+   ],
+   [
+    209,
+    6.9871075538685545e-06
+   ],
+   [
+    210,
+    6.862745522084879e-06
+   ],
+   [
+    211,
+    6.7422342908685096e-06
+   ],
+   [
+    212,
+    6.625595233344939e-06
+   ],
+   [
+    213,
+    6.51285108688171e-06
+   ],
+   [
+    214,
+    6.404022315109614e-06
+   ],
+   [
+    215,
+    6.299129381659441e-06
+   ],
+   [
+    216,
+    6.1981918406672776e-06
+   ],
+   [
+    217,
+    6.101228336774511e-06
+   ],
+   [
+    218,
+    6.008257514622528e-06
+   ],
+   [
+    219,
+    5.919296199863311e-06
+   ],
+   [
+    220,
+    5.8343612181488425e-06
+   ],
+   [
+    221,
+    5.753468030889053e-06
+   ],
+   [
+    222,
+    5.676632554241223e-06
+   ],
+   [
+    223,
+    5.60386843062588e-06
+   ],
+   [
+    224,
+    5.53518930246355e-06
+   ],
+   [
+    225,
+    5.470607902680058e-06
+   ],
+   [
+    226,
+    5.410136964201229e-06
+   ],
+   [
+    227,
+    5.3537869462161325e-06
+   ],
+   [
+    228,
+    5.301568762661191e-06
+   ],
+   [
+    229,
+    5.253492417978123e-06
+   ],
+   [
+    230,
+    5.209566097619245e-06
+   ],
+   [
+    231,
+    5.1697988965315744e-06
+   ],
+   [
+    232,
+    5.134197635925375e-06
+   ],
+   [
+    233,
+    5.10276913701091e-06
+   ],
+   [
+    234,
+    5.075518856756389e-06
+   ],
+   [
+    235,
+    5.052452706877375e-06
+   ],
+   [
+    236,
+    5.033574325352674e-06
+   ],
+   [
+    237,
+    5.018887804908445e-06
+   ],
+   [
+    238,
+    5.008394964534091e-06
+   ],
+   [
+    239,
+    5.002098987461068e-06
+   ],
+   [
+    240,
+    4.999999873689376e-06
+   ]
+  ],
+  "loss": [
+   [
+    1,
+    2.9939796924591064
+   ],
+   [
+    2,
+    2.4841151237487793
+   ],
+   [
+    3,
+    3.1596508026123047
+   ],
+   [
+    4,
+    2.4542391300201416
+   ],
+   [
+    5,
+    2.4437482357025146
+   ],
+   [
+    6,
+    3.205150842666626
+   ],
+   [
+    7,
+    2.535512685775757
+   ],
+   [
+    8,
+    2.684039831161499
+   ],
+   [
+    9,
+    1.8995020389556885
+   ],
+   [
+    10,
+    2.2505736351013184
+   ],
+   [
+    11,
+    2.1972596645355225
+   ],
+   [
+    12,
+    2.658264398574829
+   ],
+   [
+    13,
+    2.0110037326812744
+   ],
+   [
+    14,
+    2.8825738430023193
+   ],
+   [
+    15,
+    2.15765643119812
+   ],
+   [
+    16,
+    2.917513847351074
+   ],
+   [
+    17,
+    1.7235400676727295
+   ],
+   [
+    18,
+    2.311943769454956
+   ],
+   [
+    19,
+    2.127481460571289
+   ],
+   [
+    20,
+    2.075779914855957
+   ],
+   [
+    21,
+    1.6500823497772217
+   ],
+   [
+    22,
+    1.4226325750350952
+   ],
+   [
+    23,
+    1.5313307046890259
+   ],
+   [
+    24,
+    1.067559003829956
+   ],
+   [
+    25,
+    1.260100245475769
+   ],
+   [
+    26,
+    0.9713264107704163
+   ],
+   [
+    27,
+    1.0322799682617188
+   ],
+   [
+    28,
+    1.1662667989730835
+   ],
+   [
+    29,
+    1.2649294137954712
+   ],
+   [
+    30,
+    1.2761211395263672
+   ],
+   [
+    31,
+    1.7843636274337769
+   ],
+   [
+    32,
+    1.4508957862854004
+   ],
+   [
+    33,
+    1.1916792392730713
+   ],
+   [
+    34,
+    1.010827898979187
+   ],
+   [
+    35,
+    1.0054455995559692
+   ],
+   [
+    36,
+    0.9202278852462769
+   ],
+   [
+    37,
+    0.7297512292861938
+   ],
+   [
+    38,
+    0.7868568301200867
+   ],
+   [
+    39,
+    0.6697056889533997
+   ],
+   [
+    40,
+    1.0506051778793335
+   ],
+   [
+    41,
+    0.9276150465011597
+   ],
+   [
+    42,
+    0.8725396990776062
+   ],
+   [
+    43,
+    0.79273521900177
+   ],
+   [
+    44,
+    0.8650934100151062
+   ],
+   [
+    45,
+    0.7879449725151062
+   ],
+   [
+    46,
+    0.7116337418556213
+   ],
+   [
+    47,
+    0.7531262636184692
+   ],
+   [
+    48,
+    0.7560923099517822
+   ],
+   [
+    49,
+    0.8234591484069824
+   ],
+   [
+    50,
+    0.7723816633224487
+   ],
+   [
+    51,
+    0.8975388407707214
+   ],
+   [
+    52,
+    0.5932349562644958
+   ],
+   [
+    53,
+    0.7031697034835815
+   ],
+   [
+    54,
+    0.5668305158615112
+   ],
+   [
+    55,
+    0.7479668855667114
+   ],
+   [
+    56,
+    0.760272741317749
+   ],
+   [
+    57,
+    0.6093834042549133
+   ],
+   [
+    58,
+    0.725479781627655
+   ],
+   [
+    59,
+    0.8008030652999878
+   ],
+   [
+    60,
+    0.7471276521682739
+   ],
+   [
+    61,
+    0.7370985150337219
+   ],
+   [
+    62,
+    0.6965898871421814
+   ],
+   [
+    63,
+    0.7113073468208313
+   ],
+   [
+    64,
+    0.6737456917762756
+   ],
+   [
+    65,
+    0.646491527557373
+   ],
+   [
+    66,
+    0.7319326996803284
+   ],
+   [
+    67,
+    0.7253839373588562
+   ],
+   [
+    68,
+    0.6193442940711975
+   ],
+   [
+    69,
+    0.6692420840263367
+   ],
+   [
+    70,
+    0.6391308307647705
+   ],
+   [
+    71,
+    0.720820426940918
+   ],
+   [
+    72,
+    0.6946644186973572
+   ],
+   [
+    73,
+    0.6091856956481934
+   ],
+   [
+    74,
+    0.6656522154808044
+   ],
+   [
+    75,
+    0.6992107629776001
+   ],
+   [
+    76,
+    0.6540289521217346
+   ],
+   [
+    77,
+    0.6194557547569275
+   ],
+   [
+    78,
+    0.7079131007194519
+   ],
+   [
+    79,
+    0.6466333866119385
+   ],
+   [
+    80,
+    0.7347471714019775
+   ],
+   [
+    81,
+    0.6343859434127808
+   ],
+   [
+    82,
+    0.6017311215400696
+   ],
+   [
+    83,
+    0.5943735837936401
+   ],
+   [
+    84,
+    0.6066178679466248
+   ],
+   [
+    85,
+    0.72735995054245
+   ],
+   [
+    86,
+    0.6690099835395813
+   ],
+   [
+    87,
+    0.5782318711280823
+   ],
+   [
+    88,
+    0.6462548971176147
+   ],
+   [
+    89,
+    0.5062751770019531
+   ],
+   [
+    90,
+    0.7089619636535645
+   ],
+   [
+    91,
+    0.6980047225952148
+   ],
+   [
+    92,
+    0.6173757314682007
+   ],
+   [
+    93,
+    0.5875687003135681
+   ],
+   [
+    94,
+    0.6145181059837341
+   ],
+   [
+    95,
+    0.5995829701423645
+   ],
+   [
+    96,
+    0.6905813217163086
+   ],
+   [
+    97,
+    0.6765190362930298
+   ],
+   [
+    98,
+    0.6264834403991699
+   ],
+   [
+    99,
+    0.5506213903427124
+   ],
+   [
+    100,
+    0.6494063138961792
+   ],
+   [
+    101,
+    0.6135720610618591
+   ],
+   [
+    102,
+    0.6169949173927307
+   ],
+   [
+    103,
+    0.661690890789032
+   ],
+   [
+    104,
+    0.5841233730316162
+   ],
+   [
+    105,
+    0.5393439531326294
+   ],
+   [
+    106,
+    0.6821795701980591
+   ],
+   [
+    107,
+    0.5814113020896912
+   ],
+   [
+    108,
+    0.6866098046302795
+   ],
+   [
+    109,
+    0.5190659165382385
+   ],
+   [
+    110,
+    0.5720254182815552
+   ],
+   [
+    111,
+    0.6185507774353027
+   ],
+   [
+    112,
+    0.49651119112968445
+   ],
+   [
+    113,
+    0.5903974175453186
+   ],
+   [
+    114,
+    0.6567081809043884
+   ],
+   [
+    115,
+    0.7242145538330078
+   ],
+   [
+    116,
+    0.5570390224456787
+   ],
+   [
+    117,
+    0.5832833051681519
+   ],
+   [
+    118,
+    0.7614980340003967
+   ],
+   [
+    119,
+    0.5716505646705627
+   ],
+   [
+    120,
+    0.49092531204223633
+   ],
+   [
+    121,
+    0.5800821185112
+   ],
+   [
+    122,
+    0.6030670404434204
+   ],
+   [
+    123,
+    0.5642924904823303
+   ],
+   [
+    124,
+    0.5681771039962769
+   ],
+   [
+    125,
+    0.5174590945243835
+   ],
+   [
+    126,
+    0.5856450796127319
+   ],
+   [
+    127,
+    0.6285362839698792
+   ],
+   [
+    128,
+    0.6256944537162781
+   ],
+   [
+    129,
+    0.6317203044891357
+   ],
+   [
+    130,
+    0.5993018746376038
+   ],
+   [
+    131,
+    0.8004180788993835
+   ],
+   [
+    132,
+    0.5159543752670288
+   ],
+   [
+    133,
+    0.6248305439949036
+   ],
+   [
+    134,
+    0.6570209860801697
+   ],
+   [
+    135,
+    0.5832938551902771
+   ],
+   [
+    136,
+    0.5001859664916992
+   ],
+   [
+    137,
+    0.5788548588752747
+   ],
+   [
+    138,
+    0.576781690120697
+   ],
+   [
+    139,
+    0.617064356803894
+   ],
+   [
+    140,
+    0.5448724031448364
+   ],
+   [
+    141,
+    0.5499097108840942
+   ],
+   [
+    142,
+    0.6794392466545105
+   ],
+   [
+    143,
+    0.5745151042938232
+   ],
+   [
+    144,
+    0.5395218133926392
+   ],
+   [
+    145,
+    0.6364582777023315
+   ],
+   [
+    146,
+    0.539178729057312
+   ],
+   [
+    147,
+    0.5182967185974121
+   ],
+   [
+    148,
+    0.5078070163726807
+   ],
+   [
+    149,
+    0.7121988534927368
+   ],
+   [
+    150,
+    0.5254109501838684
+   ],
+   [
+    151,
+    0.581375777721405
+   ],
+   [
+    152,
+    0.5741987228393555
+   ],
+   [
+    153,
+    0.5448601245880127
+   ],
+   [
+    154,
+    0.6689825654029846
+   ],
+   [
+    155,
+    0.5699261426925659
+   ],
+   [
+    156,
+    0.5514623522758484
+   ],
+   [
+    157,
+    0.5203444957733154
+   ],
+   [
+    158,
+    0.5804331302642822
+   ],
+   [
+    159,
+    0.6133318543434143
+   ],
+   [
+    160,
+    0.5209265947341919
+   ],
+   [
+    161,
+    0.4760333001613617
+   ],
+   [
+    162,
+    0.5959144830703735
+   ],
+   [
+    163,
+    0.5725134611129761
+   ],
+   [
+    164,
+    0.561988890171051
+   ],
+   [
+    165,
+    0.526311993598938
+   ],
+   [
+    166,
+    0.526452898979187
+   ],
+   [
+    167,
+    0.5475006699562073
+   ],
+   [
+    168,
+    0.556949257850647
+   ],
+   [
+    169,
+    0.5903690457344055
+   ],
+   [
+    170,
+    0.6182382702827454
+   ],
+   [
+    171,
+    0.6062063574790955
+   ],
+   [
+    172,
+    0.5659575462341309
+   ],
+   [
+    173,
+    0.517737865447998
+   ],
+   [
+    174,
+    0.6518440842628479
+   ],
+   [
+    175,
+    0.5866956114768982
+   ],
+   [
+    176,
+    0.5765751600265503
+   ],
+   [
+    177,
+    0.5738822817802429
+   ],
+   [
+    178,
+    0.5767775177955627
+   ],
+   [
+    179,
+    0.4229515492916107
+   ],
+   [
+    180,
+    0.47361740469932556
+   ],
+   [
+    181,
+    0.5564008355140686
+   ],
+   [
+    182,
+    0.47354158759117126
+   ],
+   [
+    183,
+    0.5574430823326111
+   ],
+   [
+    184,
+    0.522164523601532
+   ],
+   [
+    185,
+    0.5515692830085754
+   ],
+   [
+    186,
+    0.6539871096611023
+   ],
+   [
+    187,
+    0.5172105431556702
+   ],
+   [
+    188,
+    0.5234423279762268
+   ],
+   [
+    189,
+    0.50616455078125
+   ],
+   [
+    190,
+    0.5966042280197144
+   ],
+   [
+    191,
+    0.6276370882987976
+   ],
+   [
+    192,
+    0.4627193212509155
+   ],
+   [
+    193,
+    0.5880549550056458
+   ],
+   [
+    194,
+    0.4654948115348816
+   ],
+   [
+    195,
+    0.43926042318344116
+   ],
+   [
+    196,
+    0.4780930280685425
+   ],
+   [
+    197,
+    0.5461020469665527
+   ],
+   [
+    198,
+    0.5407761931419373
+   ],
+   [
+    199,
+    0.5180246233940125
+   ],
+   [
+    200,
+    0.6500856280326843
+   ],
+   [
+    201,
+    0.551237165927887
+   ],
+   [
+    202,
+    0.5841537714004517
+   ],
+   [
+    203,
+    0.6411304473876953
+   ],
+   [
+    204,
+    0.5584995746612549
+   ],
+   [
+    205,
+    0.6258971095085144
+   ],
+   [
+    206,
+    0.5262053608894348
+   ],
+   [
+    207,
+    0.5413775444030762
+   ],
+   [
+    208,
+    0.5467949509620667
+   ],
+   [
+    209,
+    0.47275424003601074
+   ],
+   [
+    210,
+    0.524469792842865
+   ],
+   [
+    211,
+    0.6652055382728577
+   ],
+   [
+    212,
+    0.5103816986083984
+   ],
+   [
+    213,
+    0.6256210207939148
+   ],
+   [
+    214,
+    0.4836839437484741
+   ],
+   [
+    215,
+    0.5923227071762085
+   ],
+   [
+    216,
+    0.5491724014282227
+   ],
+   [
+    217,
+    0.4959889352321625
+   ],
+   [
+    218,
+    0.5751591920852661
+   ],
+   [
+    219,
+    0.5084438323974609
+   ],
+   [
+    220,
+    0.506838321685791
+   ],
+   [
+    221,
+    0.5597355961799622
+   ],
+   [
+    222,
+    0.5721640586853027
+   ],
+   [
+    223,
+    0.5468881726264954
+   ],
+   [
+    224,
+    0.5841187834739685
+   ],
+   [
+    225,
+    0.570558488368988
+   ],
+   [
+    226,
+    0.600883424282074
+   ],
+   [
+    227,
+    0.4849855899810791
+   ],
+   [
+    228,
+    0.41814857721328735
+   ],
+   [
+    229,
+    0.6048809885978699
+   ],
+   [
+    230,
+    0.5365140438079834
+   ],
+   [
+    231,
+    0.6511691212654114
+   ],
+   [
+    232,
+    0.611828625202179
+   ],
+   [
+    233,
+    0.48386478424072266
+   ],
+   [
+    234,
+    0.47681230306625366
+   ],
+   [
+    235,
+    0.44595304131507874
+   ],
+   [
+    236,
+    0.5947630405426025
+   ],
+   [
+    237,
+    0.5226637125015259
+   ],
+   [
+    238,
+    0.5609025359153748
+   ],
+   [
+    239,
+    0.46857863664627075
+   ],
+   [
+    240,
+    0.5383042693138123
+   ]
+  ]
+ }
+}
