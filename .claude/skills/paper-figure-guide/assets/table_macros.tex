@@ -1,0 +1,33 @@
+% Table macros from MAE, as recommended by the Zhuang Liu Lab figure guide
+% (github.com/zlab-princeton-internal/figure-guide, CC BY 4.0).
+
+% Fixed-width centered column, e.g., x{40}
+\usepackage{array}
+\newcolumntype{x}[1]{>{\centering\arraybackslash}p{#1pt}}
+
+% Thicker horizontal line, e.g., under the header
+\newlength\savewidth
+\newcommand\shline{\noalign{\global\savewidth\arrayrulewidth
+  \global\arrayrulewidth 1pt}\hline\noalign{\global\arrayrulewidth\savewidth}}
+
+% Column padding and row spacing, e.g., \tablestyle{4pt}{1.05}
+\newcommand{\tablestyle}[2]{\setlength{\tabcolsep}{#1}%
+  \renewcommand{\arraystretch}{#2}\centering\footnotesize}
+
+% Captions one or two sizes below body text, below the float
+\usepackage[font=footnotesize]{caption}
+
+% Example: no vertical lines, equal numeric columns, bold only the best per column
+% \begin{table}[t]
+% {\tablestyle{4pt}{1.1}
+% \begin{tabular}{lx{54}x{54}x{54}}
+% method & top-1 acc. (\%) & params (M) & FLOPs (G) \\
+% \shline
+% ResNet-50 & 76.1 & 25.6 & 4.1 \\
+% ViT-B & 81.8 & 86.6 & 17.6 \\
+% ours & \textbf{83.1} & 28.4 & 4.5 \\
+% \shline
+% \end{tabular}}
+% \caption{Comparison with previous methods on ImageNet. ...detailed caption...}
+% \label{tab:main}
+% \end{table}
